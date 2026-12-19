@@ -208,10 +208,11 @@
 								{#if file.type === 'image' || isRasterImageContentType(file?.content_type)}
 									<Image
 										src={fileUrl}
+										alt={file.name ?? ''}
 										mask={file.file?.meta?.data?.mask
 											? `${WEBUI_API_BASE_URL}/files/${file.file.meta.data.mask}/content`
 											: ''}
-										imageClassName=" max-h-96 rounded-lg"
+										imageClassName=" size-10 rounded-xl object-cover"
 									/>
 								{:else}
 									<!-- A saved view of a chat has no tabs to open a file in -->
