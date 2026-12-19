@@ -10,10 +10,29 @@ permissions:
 on:
   push:
     branches: [main, dev]
-    paths-ignore: ['backend/**', 'pyproject.toml', 'uv.lock']
+    paths: &frontend-paths
+      - 'src/**'
+      - 'static/**'
+      - 'scripts/**'
+      - 'crypto/**'
+      - 'test/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'svelte.config.js'
+      - 'tailwind.config.js'
+      - 'postcss.config.js'
+      - 'tsconfig.json'
+      - 'i18next-parser.config.ts'
+      - '.eslintrc.cjs'
+      - '.eslintignore'
+      - '.prettierrc'
+      - '.prettierignore'
+      - '.npmrc'
+      - '.github/workflows/frontend.yaml'
   pull_request:
     branches: [main, dev]
-    paths-ignore: ['backend/**', 'pyproject.toml', 'uv.lock']
+    paths: *frontend-paths
 
 concurrency:
   group: frontend-${{ github.ref }}
