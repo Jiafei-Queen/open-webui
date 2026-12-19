@@ -21,7 +21,9 @@ The backend installs `backend/requirements-custom.lock`; no torch wheels or mode
 weights are downloaded during the build.
 
 The **Custom Docker Image** GitHub Actions workflow can also build and push a
-multi-architecture image to `ghcr.io/<owner>/<repo>:custom` when run manually.
+multi-architecture image to `ghcr.io/<owner>/<repo>:custom` when run manually. It builds
+`linux/amd64` and `linux/arm64` on native `ubuntu-latest` and `ubuntu-24.04-arm` runners,
+then merges the pushed digests into a single manifest.
 
 ## Required runtime configuration
 
