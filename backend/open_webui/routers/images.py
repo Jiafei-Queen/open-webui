@@ -10,7 +10,7 @@ import uuid
 from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Optional
+from typing import Literal, Optional
 from urllib.parse import quote, urlparse
 
 import aiofiles
@@ -22,6 +22,10 @@ from open_webui.config import (
     ENABLE_OPENAI_IMAGE_EDIT_NORMALIZATION,
     IMAGE_AUTO_SIZE_MODELS_REGEX_PATTERN,
     IMAGE_URL_RESPONSE_MODELS_REGEX_PATTERN,
+    MODEL_IMAGE_OPTIMIZE_ENABLED as DEFAULT_MODEL_IMAGE_OPTIMIZE_ENABLED,
+    MODEL_IMAGE_OPTIMIZE_FORMAT as DEFAULT_MODEL_IMAGE_OPTIMIZE_FORMAT,
+    MODEL_IMAGE_OPTIMIZE_MAX_SIDE as DEFAULT_MODEL_IMAGE_OPTIMIZE_MAX_SIDE,
+    MODEL_IMAGE_OPTIMIZE_QUALITY as DEFAULT_MODEL_IMAGE_OPTIMIZE_QUALITY,
 )
 from open_webui.constants import ERROR_MESSAGES
 from open_webui.env import AIOHTTP_CLIENT_ALLOW_REDIRECTS, AIOHTTP_CLIENT_SESSION_SSL
@@ -56,11 +60,17 @@ from open_webui.utils.images.connections import (
     normalize_image_connection,
     resolve_image_model,
 )
+from open_webui.utils.images.outbound import (
+    CONFIG_ENABLED_KEY as MODEL_IMAGE_OPTIMIZE_ENABLED_KEY,
+    CONFIG_FORMAT_KEY as MODEL_IMAGE_OPTIMIZE_FORMAT_KEY,
+    CONFIG_MAX_SIDE_KEY as MODEL_IMAGE_OPTIMIZE_MAX_SIDE_KEY,
+    CONFIG_QUALITY_KEY as MODEL_IMAGE_OPTIMIZE_QUALITY_KEY,
+)
 from open_webui.utils.json_codec import JSONCodec
 from open_webui.utils.session_pool import get_session
 from open_webui.utils.validate import IMAGE_FORMATS
 from PIL import Image, ImageOps
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 log = logging.getLogger(__name__)
@@ -97,6 +107,10 @@ IMAGE_CONFIG_KEYS = {
     'IMAGE_GENERATION_DEFAULT_MODEL': IMAGE_GENERATION_DEFAULT_MODEL_CONFIG_KEY,
     'IMAGE_EDIT_DEFAULT_MODEL': IMAGE_EDIT_DEFAULT_MODEL_CONFIG_KEY,
     'IMAGE_CONNECTIONS': IMAGE_CONNECTIONS_CONFIG_KEY,
+    'MODEL_IMAGE_OPTIMIZE_ENABLED': MODEL_IMAGE_OPTIMIZE_ENABLED_KEY,
+    'MODEL_IMAGE_OPTIMIZE_MAX_SIDE': MODEL_IMAGE_OPTIMIZE_MAX_SIDE_KEY,
+    'MODEL_IMAGE_OPTIMIZE_FORMAT': MODEL_IMAGE_OPTIMIZE_FORMAT_KEY,
+    'MODEL_IMAGE_OPTIMIZE_QUALITY': MODEL_IMAGE_OPTIMIZE_QUALITY_KEY,
 }
 
 
@@ -260,6 +274,10 @@ class ImagesConfig(BaseModel):
     IMAGE_GENERATION_DEFAULT_MODEL: str = ''
     IMAGE_EDIT_DEFAULT_MODEL: str = ''
     IMAGE_CONNECTIONS: list[ImageConnection] = []
+    MODEL_IMAGE_OPTIMIZE_ENABLED: bool = DEFAULT_MODEL_IMAGE_OPTIMIZE_ENABLED
+    MODEL_IMAGE_OPTIMIZE_MAX_SIDE: int = Field(default=DEFAULT_MODEL_IMAGE_OPTIMIZE_MAX_SIDE, ge=256, le=4096)
+    MODEL_IMAGE_OPTIMIZE_FORMAT: Literal['jpeg', 'webp', 'png'] = DEFAULT_MODEL_IMAGE_OPTIMIZE_FORMAT
+    MODEL_IMAGE_OPTIMIZE_QUALITY: int = Field(default=DEFAULT_MODEL_IMAGE_OPTIMIZE_QUALITY, ge=40, le=95)
 
 
 @router.get('/config', response_model=ImagesConfig)

@@ -271,6 +271,7 @@ from open_webui.utils.chat_variables import (
 from open_webui.utils.embeddings import generate_embeddings
 from open_webui.utils.headers import get_headers_and_cookies
 from open_webui.utils.images.connections import migrate_legacy_image_config
+from open_webui.utils.images.outbound import optimize_anthropic_payload_images
 from open_webui.utils.json_codec import JSONCodec
 from open_webui.utils.json_response import apply_jiter_request_json
 from open_webui.utils.logger import start_logger
@@ -2069,6 +2070,7 @@ async def passthrough_anthropic_messages(request: Request, form_data: dict, user
     requested_model, payload, url, key, headers, cookies = await openai.get_anthropic_request_target(
         request, form_data, user
     )
+    payload = await optimize_anthropic_payload_images(payload)
     request_url = f'{url.rstrip("/")}/messages'
     response = None
     streaming = False

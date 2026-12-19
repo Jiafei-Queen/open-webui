@@ -1024,6 +1024,13 @@ FILE_IMAGE_COMPRESSION_HEIGHT = (
     int(os.getenv('FILE_IMAGE_COMPRESSION_HEIGHT')) if os.getenv('FILE_IMAGE_COMPRESSION_HEIGHT') else None
 )
 
+MODEL_IMAGE_OPTIMIZE_ENABLED = os.getenv('MODEL_IMAGE_OPTIMIZE_ENABLED', 'False').lower() == 'true'
+MODEL_IMAGE_OPTIMIZE_MAX_SIDE = max(256, min(4096, int(os.getenv('MODEL_IMAGE_OPTIMIZE_MAX_SIDE', '1568'))))
+MODEL_IMAGE_OPTIMIZE_FORMAT = os.getenv('MODEL_IMAGE_OPTIMIZE_FORMAT', 'jpeg').strip().lower()
+if MODEL_IMAGE_OPTIMIZE_FORMAT not in ('jpeg', 'webp', 'png'):
+    MODEL_IMAGE_OPTIMIZE_FORMAT = 'jpeg'
+MODEL_IMAGE_OPTIMIZE_QUALITY = max(40, min(95, int(os.getenv('MODEL_IMAGE_OPTIMIZE_QUALITY', '85'))))
+
 
 ALLOWED_FILE_EXTENSIONS = [
     ext.strip()
@@ -3253,6 +3260,10 @@ DEFAULT_CONFIG = {
     'rag.file.max_size': FILE_MAX_SIZE,
     'file.image_compression_width': FILE_IMAGE_COMPRESSION_WIDTH,
     'file.image_compression_height': FILE_IMAGE_COMPRESSION_HEIGHT,
+    'model_images.optimize.enabled': MODEL_IMAGE_OPTIMIZE_ENABLED,
+    'model_images.optimize.max_side': MODEL_IMAGE_OPTIMIZE_MAX_SIDE,
+    'model_images.optimize.format': MODEL_IMAGE_OPTIMIZE_FORMAT,
+    'model_images.optimize.quality': MODEL_IMAGE_OPTIMIZE_QUALITY,
     'rag.file.allowed_extensions': ALLOWED_FILE_EXTENSIONS,
     'rag.embedding_engine': EMBEDDING_ENGINE,
     'rag.pdf_extract_images': PDF_EXTRACT_IMAGES,

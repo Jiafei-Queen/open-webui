@@ -29,6 +29,7 @@ from open_webui.utils.filter import (
     get_filter_functions,
     process_filter_functions,
 )
+from open_webui.utils.images.outbound import optimize_chat_payload_images
 from open_webui.utils.json_codec import JSONCodec
 from open_webui.utils.models import check_model_access, get_all_models, add_tether_model
 from open_webui.utils.payload import apply_system_prompt_to_body, convert_chat_completions_payload_to_ollama
@@ -211,6 +212,8 @@ async def dispatch_chat_completion(
             if not isinstance(response, dict):
                 return response
             return {**response, 'selected_model_id': selected_model_id, 'strategy': strategy}
+
+    form_data = await optimize_chat_payload_images(form_data)
 
     if model.get('pipe'):
         # Below does not require bypass_filter because this is the only route the uses this function and it is already bypassing the filter

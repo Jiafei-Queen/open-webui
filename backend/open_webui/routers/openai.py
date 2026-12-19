@@ -45,6 +45,7 @@ from open_webui.utils.audit import set_audit_model
 from open_webui.utils.auth import get_admin_user, get_verified_user
 from open_webui.utils.cache import cached
 from open_webui.utils.headers import bearer_auth_header, get_headers_and_cookies, include_user_info_headers
+from open_webui.utils.images.outbound import optimize_anthropic_payload_images
 from open_webui.utils.json_codec import JSONCodec
 from open_webui.utils.misc import convert_logit_bias_input_to_json, get_provider_function, merge_tool_call_batches
 from open_webui.utils.model_ids import strip_provider_model_prefix
@@ -456,6 +457,7 @@ async def get_anthropic_request_target(request: Request, form_data: dict, user: 
 async def count_anthropic_tokens(request: Request, form_data: dict, user: UserModel) -> int:
     """Forward an Anthropic token-count request through an OpenAI-compatible connection."""
     requested_model, payload, url, key, headers, cookies = await get_anthropic_request_target(request, form_data, user)
+    payload = await optimize_anthropic_payload_images(payload)
     request_url = f'{url.rstrip("/")}/messages/count_tokens'
     response = None
 

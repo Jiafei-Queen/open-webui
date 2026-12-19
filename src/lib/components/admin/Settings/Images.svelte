@@ -31,7 +31,14 @@
 		IMAGE_GENERATION_DEFAULT_MODEL: string;
 		IMAGE_EDIT_DEFAULT_MODEL: string;
 		IMAGE_CONNECTIONS: any[];
+		MODEL_IMAGE_OPTIMIZE_ENABLED: boolean;
+		MODEL_IMAGE_OPTIMIZE_MAX_SIDE: number;
+		MODEL_IMAGE_OPTIMIZE_FORMAT: 'jpeg' | 'webp' | 'png';
+		MODEL_IMAGE_OPTIMIZE_QUALITY: number;
 	};
+
+	const inputClass =
+		'w-full h-7 rounded-lg border border-base-100/50 bg-base-50/40 px-2 text-xs text-base-700 outline-hidden transition-colors placeholder:text-base-300 focus:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:text-base-300 dark:placeholder:text-base-700 dark:focus:border-blue-500';
 
 	let loading = false;
 	let config: ImagesConfig | null = null;
@@ -59,7 +66,17 @@
 		ENABLE_IMAGE_EDIT: $i18n.t('settings.admin.images.imageEdit.label'),
 		IMAGE_GENERATION_DEFAULT_MODEL: $i18n.t('settings.admin.images.defaultGenerationModel.label'),
 		IMAGE_EDIT_DEFAULT_MODEL: $i18n.t('settings.admin.images.defaultEditModel.label'),
-		ENABLE_IMAGE_PROMPT_GENERATION: $i18n.t('settings.admin.images.imagePromptGeneration.label')
+		ENABLE_IMAGE_PROMPT_GENERATION: $i18n.t('settings.admin.images.imagePromptGeneration.label'),
+		MODEL_IMAGE_OPTIMIZE_ENABLED: $i18n.t('settings.admin.images.modelImageOptimization.label'),
+		MODEL_IMAGE_OPTIMIZE_MAX_SIDE: $i18n.t(
+			'settings.admin.images.modelImageOptimization.maxSide.label'
+		),
+		MODEL_IMAGE_OPTIMIZE_FORMAT: $i18n.t(
+			'settings.admin.images.modelImageOptimization.format.label'
+		),
+		MODEL_IMAGE_OPTIMIZE_QUALITY: $i18n.t(
+			'settings.admin.images.modelImageOptimization.quality.label'
+		)
 	};
 
 	let connectionModels: ImageModel[] = [];
@@ -259,6 +276,83 @@
 								</AdminSettingRow>
 							</div>
 						</ModelSettingsSection>
+					{/if}
+				</AdminSettingSection>
+
+				<AdminSettingSection title={$i18n.t('settings.admin.images.sections.outbound.title')}>
+					<AdminSettingRow
+						label={$i18n.t('settings.admin.images.modelImageOptimization.label')}
+						description={$i18n.t('settings.admin.images.modelImageOptimization.description')}
+						let:labelId
+					>
+						<Switch bind:state={config.MODEL_IMAGE_OPTIMIZE_ENABLED} ariaLabelledbyId={labelId} />
+					</AdminSettingRow>
+
+					{#if config.MODEL_IMAGE_OPTIMIZE_ENABLED}
+						<div class="flex flex-col gap-2">
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.images.modelImageOptimization.maxSide.label')}
+								description={$i18n.t(
+									'settings.admin.images.modelImageOptimization.maxSide.description'
+								)}
+								let:labelId
+							>
+								<input
+									id={`${labelId}-control`}
+									class="{inputClass} w-28!"
+									type="number"
+									bind:value={config.MODEL_IMAGE_OPTIMIZE_MAX_SIDE}
+									autocomplete="off"
+									min="256"
+									max="4096"
+									step="1"
+								/>
+							</AdminSettingRow>
+
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.images.modelImageOptimization.format.label')}
+								description={$i18n.t(
+									'settings.admin.images.modelImageOptimization.format.description'
+								)}
+								let:labelId
+							>
+								<SettingsSelect
+									id={`${labelId}-control`}
+									bind:value={config.MODEL_IMAGE_OPTIMIZE_FORMAT}
+								>
+									<option value="jpeg">
+										{$i18n.t('settings.admin.images.modelImageOptimization.formatOptions.jpeg')}
+									</option>
+									<option value="webp">
+										{$i18n.t('settings.admin.images.modelImageOptimization.formatOptions.webp')}
+									</option>
+									<option value="png">
+										{$i18n.t('settings.admin.images.modelImageOptimization.formatOptions.png')}
+									</option>
+								</SettingsSelect>
+							</AdminSettingRow>
+
+							{#if config.MODEL_IMAGE_OPTIMIZE_FORMAT !== 'png'}
+								<AdminSettingRow
+									label={$i18n.t('settings.admin.images.modelImageOptimization.quality.label')}
+									description={$i18n.t(
+										'settings.admin.images.modelImageOptimization.quality.description'
+									)}
+									let:labelId
+								>
+									<input
+										id={`${labelId}-control`}
+										class="{inputClass} w-28!"
+										type="number"
+										bind:value={config.MODEL_IMAGE_OPTIMIZE_QUALITY}
+										autocomplete="off"
+										min="40"
+										max="95"
+										step="1"
+									/>
+								</AdminSettingRow>
+							{/if}
+						</div>
 					{/if}
 				</AdminSettingSection>
 

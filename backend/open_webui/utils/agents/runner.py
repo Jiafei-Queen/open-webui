@@ -15,6 +15,7 @@ from open_webui.routers.mcp import turns
 from open_webui.utils.machines import machine_id_of
 from open_webui.models.chats import Chats
 from open_webui.utils.chat_id import is_saved_chat_id
+from open_webui.utils.images.outbound import optimize_image_data_urls
 from open_webui.utils.middleware import convert_url_images_to_base64, publish_chat_finished_event
 from open_webui.utils.misc import get_message_list
 from open_webui.utils.machines import get_machine_file, get_machine_json, upload_files_to_machine
@@ -234,6 +235,7 @@ async def run(request, form_data, user, metadata, model):
                 remaining -= len(data)
                 images.append(f'data:{image_type};base64,{base64.b64encode(data).decode()}')
     images = list(dict.fromkeys(images))
+    images = await optimize_image_data_urls(images)
     instructions = '\n\n'.join(text(m.get('content')) for m in messages if m.get('role') == 'system')
     options = {
         'request_id': metadata['message_id'],
