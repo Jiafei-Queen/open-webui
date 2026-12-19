@@ -4538,6 +4538,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Переписує намір користувача на підказку для генерації зображень.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Підказка для генерації зображень",
 	"settings.admin.interface.localSystemModel.label": "Локальна системна модель",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Дозволити моделі писати коротку програму, яка викликає її інструменти, щоб до чату повертався лише результат програми. Заощаджує токени та виклики моделі, коли завдання потребує багатьох викликів інструментів.",
 	"settings.admin.interface.programmaticToolCalling.label": "Програмний виклик інструментів",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Час у секундах, протягом якого програма може виконуватися, без урахування часу очікування інструментів.",

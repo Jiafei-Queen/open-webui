@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Athscríobhann sé intinn an úsáideora i leid giniúna íomhá.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Treoir Giniúna Treoracha Íomhá",
 	"settings.admin.interface.localSystemModel.label": "Samhail Chórais Áitiúil",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Lig don tsamhail clár gearr a scríobh a ghlaonn ar a cuid uirlisí, ionas nach bhfillfidh ach aschur an chláir ar an gcomhrá. Sábhálann sé comharthaí agus glaonna samhla nuair a bhíonn go leor glaonna uirlisí ag teastáil le haghaidh taisc.",
 	"settings.admin.interface.programmaticToolCalling.label": "Glaonna Uirlisí trí Chlár",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Líon na soicindí ar féidir le clár rith, gan an t-am a chaitear ag fanacht le huirlisí a áireamh.",

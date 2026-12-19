@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Viết lại ý định của người dùng thành prompt tạo ảnh.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Prompt Tạo Prompt Ảnh",
 	"settings.admin.interface.localSystemModel.label": "Mô hình hệ thống cục bộ",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Cho phép mô hình viết một chương trình ngắn gọi các tool của nó, nhờ đó chỉ đầu ra của chương trình được trả về chat. Tiết kiệm token và số lần gọi mô hình khi một tác vụ cần nhiều lệnh gọi tool.",
 	"settings.admin.interface.programmaticToolCalling.label": "Gọi tool bằng chương trình",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Số giây chương trình được phép chạy, không tính thời gian đợi các tool trả kết quả.",

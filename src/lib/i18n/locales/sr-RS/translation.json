@@ -4497,6 +4497,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Преобликује намеру корисника у упит за генерисање слике.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Упит за генерисање упита за слике",
 	"settings.admin.interface.localSystemModel.label": "Локални системски модел",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Омогућава моделу да напише кратак програм који позива његове алате, тако да се у ћаскање враћа само излаз програма. Штеди токене и позиве модела када задатак захтева много позива алата.",
 	"settings.admin.interface.programmaticToolCalling.label": "Програмско позивање алата",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Број секунди током којих програм може да се извршава, не рачунајући време чекања на алате.",

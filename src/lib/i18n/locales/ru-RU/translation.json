@@ -4538,6 +4538,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Переписывает намерение пользователя в промпт для генерации изображений.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Промпт для создание промпта изображения",
 	"settings.admin.interface.localSystemModel.label": "Локальная системная модель",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Разрешить модели писать короткую программу, которая вызывает её инструменты, чтобы в чат возвращался только результат программы. Это экономит токены и сокращает число вызовов модели, когда для задачи требуется много вызовов инструментов.",
 	"settings.admin.interface.programmaticToolCalling.label": "Программный вызов инструментов",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Время в секундах, в течение которого программа может выполняться, без учёта ожидания инструментов.",

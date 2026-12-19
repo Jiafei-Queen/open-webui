@@ -4497,6 +4497,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Preformuliše korisničku namjeru u prompt za generiranje slike.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Prompt za generiranje prompta za sliku",
 	"settings.admin.interface.localSystemModel.label": "Lokalni sistemski model",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Dozvolite modelu da napiše kratak program koji poziva njegove alate, tako da se u razgovor vraća samo izlaz programa. Štedi tokene i pozive modela kada zadatak zahtijeva mnogo poziva alata.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programsko pozivanje alata",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Broj sekundi tokom kojih se program može izvršavati, ne računajući vrijeme provedeno u čekanju na alate.",

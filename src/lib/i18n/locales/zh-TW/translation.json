@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "將使用者意圖重寫為圖片生成提示詞。",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "生成圖片提示詞的提示詞",
 	"settings.admin.interface.localSystemModel.label": "系統模型（本機）",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "讓模型撰寫簡短程式來呼叫工具，只有程式的輸出會回傳到對話中。當任務需要多次工具呼叫時，可節省 Token 和模型呼叫次數。",
 	"settings.admin.interface.programmaticToolCalling.label": "程式化工具呼叫",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "程式可執行的秒數，不包括等待工具所花費的時間。",

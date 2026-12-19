@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Kirjutab kasutaja kavatsuse ümber pildi genereerimise sisendiks.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Pildi sisendi genereerimise sisend",
 	"settings.admin.interface.localSystemModel.label": "Kohalik süsteemimudel",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Luba mudelil kirjutada lühike programm, mis kutsub mudeli tööriistu, nii et vestlusesse jõuab ainult programmi väljund. Säästab tokeneid ja mudeli päringuid, kui ülesanne vajab palju tööriista kutseid.",
 	"settings.admin.interface.programmaticToolCalling.label": "Tööriistade programmiline kutsumine",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Sekundite arv, mille jooksul programm võib töötada, arvestamata tööriistade ootamisele kuluvat aega.",

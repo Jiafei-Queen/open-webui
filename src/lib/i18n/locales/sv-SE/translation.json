@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Skriver om användarens avsikt till en prompt för bildgenerering.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Prompt för generering av bildprompt",
 	"settings.admin.interface.localSystemModel.label": "Lokal systemmodell",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Låt modellen skriva ett kort program som anropar dess verktyg, så att bara programmets utdata returneras till chatten. Sparar token och modellanrop när en uppgift kräver många verktygsanrop.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programmatiska verktygsanrop",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Antal sekunder som ett program får köras, utan att räkna tiden som går åt till att vänta på verktyg.",

@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Muotoilee käyttäjän aikomuksen kuvan generoinnin kehotteeksi.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Kuvan generoinnin kehote",
 	"settings.admin.interface.localSystemModel.label": "Paikallinen järjestelmämalli",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Anna mallin kirjoittaa lyhyt ohjelma, joka kutsuu sen työkaluja, jolloin keskusteluun palautetaan vain ohjelman tuloste. Säästää tokeneita ja mallikutsuja, kun tehtävä vaatii useita työkalukutsuja.",
 	"settings.admin.interface.programmaticToolCalling.label": "Ohjelmalliset työkalukutsut",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Aika sekunteina, jonka ohjelma saa olla käynnissä, pois lukien työkalujen odottamiseen käytetty aika.",

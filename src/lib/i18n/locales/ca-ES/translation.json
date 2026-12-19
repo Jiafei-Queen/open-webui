@@ -4497,6 +4497,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Reescriure la intenció de l'usuari en un missatge de generació d'imatges.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Indicació per a la generació d'indicacions d'imatge",
 	"settings.admin.interface.localSystemModel.label": "Model local del sistema",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Permetre que el model escrigui un programa breu que cridi les seves eines, de manera que només la sortida del programa torni al xat. Estalvia tokens i crides al model quan una tasca necessita moltes crides d'eina.",
 	"settings.admin.interface.programmaticToolCalling.label": "Crida programàtica d'eines",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Segons que pot durar un programa, sense comptar el temps d'espera de les eines.",

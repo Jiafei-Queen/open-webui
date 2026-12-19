@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Skriver om brukerens hensikt til en ledetekst for bildegenerering.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Ledetekst for generering av bilde",
 	"settings.admin.interface.localSystemModel.label": "Lokal systemmodell",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "La modellen skrive et kort program som kaller verktøyene sine, slik at bare programmets utdata returneres til chatten. Sparer tokener og modellkall når en oppgave krever mange verktøykall.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programmatiske verktøykall",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Antall sekunder et program kan kjøre, uten å regne med tiden det venter på verktøy.",

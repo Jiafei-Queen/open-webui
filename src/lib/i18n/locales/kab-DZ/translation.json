@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Yettaru tikkelt nniḍen ayen yebɣa useqdac d aneftaɣ n usirew n tugniwin.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Aneftaɣ n usirew n yineftaɣen n tugniwin",
 	"settings.admin.interface.localSystemModel.label": "Tamudemt n unagraw tadigant",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Sireg tamudemt ad taru ahil wezzilen i yessawalen i yifecka-ines, akken ala tuffɣa n wahil ara d-yuɣalen ɣer udiwenni. Yessenqas ijiṭunen d yisiwlen n tmudemt mi ara tesra temsekrit aṭas n yisiwlen n yifecka.",
 	"settings.admin.interface.programmaticToolCalling.label": "Asiwel n yifecka s wahil",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Amḍan n tsinin i yezmer wahil ad yeddu, war ma yettwaḥseb wakud n uraǧu n yifecka.",

@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Foydalanuvçi niyatini tasvir yaratiş promptiga aylantiradi.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Tasvir promptini yaratiş prompti",
 	"settings.admin.interface.localSystemModel.label": "Tizim modeli (mahalliy)",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Modelga öz vositalarini çaqiradigan qisqa dastur yozişga ruxsat bering, şunda chatga faqat dastur natijasi qaytadi. Vazifa köp vosita çaqiruvlarini talab qilganda tokenlar va model çaqiruvlarini tejaydi.",
 	"settings.admin.interface.programmaticToolCalling.label": "Vositalarni dastur orqali çaqiriş",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Vositalarni kutiş vaqtini hisobga olmaganda, dastur işlaşi mumkin bölgan vaqt, soniyalarda.",

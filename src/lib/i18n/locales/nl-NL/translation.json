@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Zet de bedoeling van de gebruiker om in een prompt voor het genereren van afbeeldingen.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Afbeeldingspromptgeneratie prompt",
 	"settings.admin.interface.localSystemModel.label": "Lokaal systeemmodel",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Laat het model een kort programma schrijven dat zijn gereedschappen aanroept, zodat alleen de uitvoer van het programma terugkomt in de chat. Bespaart tokens en modelaanroepen wanneer een taak veel gereedschapsaanroepen vereist.",
 	"settings.admin.interface.programmaticToolCalling.label": "Gereedschappen programmatisch aanroepen",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Aantal seconden dat een programma mag draaien, exclusief de tijd dat het op gereedschappen wacht.",

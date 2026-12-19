@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "İstifadəçinin niyyətini şəkil yaratma göstərişinə çevirir.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Şəkil göstərişi yaratma göstərişi",
 	"settings.admin.interface.localSystemModel.label": "Yerli sistem modeli",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Modelə alətlərini çağıran qısa proqram yazmağa imkan verin ki, çata yalnız proqramın çıxışı qaytarılsın. Tapşırıq çoxlu alət çağırışı tələb etdikdə tokenlərə və model çağırışlarına qənaət edir.",
 	"settings.admin.interface.programmaticToolCalling.label": "Proqram vasitəsilə alət çağırma",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Alətləri gözləmə müddəti nəzərə alınmadan proqramın işləyə biləcəyi saniyə sayı.",

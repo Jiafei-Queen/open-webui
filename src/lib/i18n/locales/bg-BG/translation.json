@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Пренаписва намерението на потребителя като промпт за генериране на изображение.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Промпт за генериране на промпт за изображения",
 	"settings.admin.interface.localSystemModel.label": "Локален системен модел",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Разрешете на модела да напише кратка програма, която извиква инструментите му, така че само резултатът от програмата да се връща в чата. Спестява токени и извиквания на модела, когато задачата изисква много извиквания на инструменти.",
 	"settings.admin.interface.programmaticToolCalling.label": "Програмно извикване на инструменти",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Брой секунди, през които програмата може да се изпълнява, без да се брои времето за изчакване на инструментите.",

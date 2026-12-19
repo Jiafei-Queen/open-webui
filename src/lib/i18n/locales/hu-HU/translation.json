@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "A felhasználói szándék átírása képgenerálási prompttá.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Kép prompt generálási prompt",
 	"settings.admin.interface.localSystemModel.label": "Helyi rendszermodell",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "A modell rövid programot írhat, amely meghívja az eszközeit, így csak a program kimenete kerül vissza a beszélgetésbe. Tokeneket és modellhívásokat takarít meg, ha egy feladathoz sok eszközhívás szükséges.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programozott eszközhívás",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "A program ennyi másodpercig futhat, az eszközökre várakozás idejét nem számítva.",

@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Formuliert das Anliegen des Benutzers in einen Prompt zur Bildgenerierung um.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Prompt für Bild-Prompt-Generierung",
 	"settings.admin.interface.localSystemModel.label": "Lokales Systemmodell",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Erlaubt dem Modell, ein kurzes Programm zu schreiben, das seine Werkzeuge aufruft, sodass nur die Ausgabe des Programms an den Chat zurückgegeben wird. Spart Token und Modellaufrufe, wenn eine Aufgabe viele Werkzeugaufrufe erfordert.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programmatischer Werkzeugaufruf",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Maximale Laufzeit eines Programms in Sekunden, ohne Wartezeiten auf Werkzeuge.",

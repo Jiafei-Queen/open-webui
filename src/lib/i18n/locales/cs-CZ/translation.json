@@ -4538,6 +4538,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Převádí záměr uživatele na instrukci pro generování obrázku.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Instrukce pro generování instrukcí pro obrázek",
 	"settings.admin.interface.localSystemModel.label": "Místní systémový model",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Povolte modelu napsat krátký program, který volá jeho nástroje, takže se do konverzace vrátí pouze výstup programu. Šetří tokeny a volání modelu, když úloha vyžaduje mnoho volání nástrojů.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programové volání nástrojů",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Doba v sekundách, po kterou může program běžet, bez započítání času stráveného čekáním na nástroje.",

@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "བེད་སྤྱོད་མཁན་གྱི་དགོངས་དོན་པར་རིས་བཟོ་སྐྲུན་གྱི་འགུལ་སློང་དུ་བསྐྱར་འབྲི་བྱེད།",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "པར་འགུལ་སློང་བཟོ་སྐྲུན་གྱི་འགུལ་སློང་།",
 	"settings.admin.interface.localSystemModel.label": "མ་ལག་གི་དཔེ་དབྱིབས། (ས་གནས།)",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "དཔེ་དབྱིབས་ཀྱིས་རང་གི་ལག་ཆ་འབོད་པའི་ལས་རིམ་ཐུང་ངུ་ཞིག་འབྲི་ཆོག་པ། དེས་ལས་རིམ་གྱི་ཐོན་འབྲས་ཁོ་ན་ཁ་བརྡར་ཕྱིར་ལོག་པར་བྱེད། ལས་ཀ་ཞིག་ལ་ལག་ཆ་ཐེངས་མང་པོ་འབོད་དགོས་སྐབས་འདིས་ཊོཀ་ཀེན་དང་དཔེ་དབྱིབས་འབོད་ཐེངས་ཉུང་དུ་གཏོང་གི་ཡོད།",
 	"settings.admin.interface.programmaticToolCalling.label": "ལས་རིམ་བརྒྱུད་ནས་ལག་ཆ་འབོད་པ།",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "ལག་ཆར་སྒུག་པའི་དུས་ཚོད་མ་བརྩིས་པར་ལས་རིམ་ཞིག་ལག་བསྟར་བྱེད་ཆོག་པའི་སྐར་ཆའི་གྲངས།",

@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "उपयोगकर्ता के आशय को चित्र जनरेशन प्रॉम्प्ट में दोबारा लिखता है.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "चित्र प्रॉम्प्ट जनरेशन का प्रॉम्प्ट",
 	"settings.admin.interface.localSystemModel.label": "स्थानीय सिस्टम मॉडल",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "मॉडल को एक छोटा प्रोग्राम लिखने दें जो उसके टूल कॉल करता है, ताकि केवल प्रोग्राम का आउटपुट चैट में लौटे. जब किसी कार्य के लिए कई टूल कॉल की ज़रूरत होती है, तो इससे टोकन और मॉडल कॉल की बचत होती है.",
 	"settings.admin.interface.programmaticToolCalling.label": "प्रोग्राम के ज़रिए टूल कॉलिंग",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "प्रोग्राम कितने सेकंड तक चल सकता है, इसमें टूल की प्रतीक्षा में बिताया गया समय शामिल नहीं है.",

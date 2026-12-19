@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Rewrites user intent into an image-generation prompt.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Image Prompt Generation Prompt",
 	"settings.admin.interface.localSystemModel.label": "Local System Model",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Let the model write a short program that calls its tools, so only the program's output returns to the chat. Saves tokens and model calls when a task needs many tool calls.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programmatic Tool Calling",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Seconds a program may run, not counting time spent waiting on tools.",

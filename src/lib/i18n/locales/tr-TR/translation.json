@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Kullanıcı niyetini görsel oluşturma promptuna dönüştürür.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Görüntü Prompt Oluşturma Promptu",
 	"settings.admin.interface.localSystemModel.label": "Yerel Sistem Modeli",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Modelin araçlarını çağıran kısa bir program yazmasına izin ver; böylece sohbete yalnızca programın çıktısı döner. Bir görev çok sayıda araç çağrısı gerektirdiğinde tokenden ve model çağrılarından tasarruf sağlar.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programlı Araç Çağırma",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Araçların yanıtını bekleme süresi hariç, bir programın çalışabileceği saniye cinsinden süre.",

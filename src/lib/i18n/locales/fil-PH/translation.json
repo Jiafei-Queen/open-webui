@@ -4458,6 +4458,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Ginagawang prompt para sa pagbuo ng larawan ang layunin ng gumagamit.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Prompt sa Pagbuo ng Prompt para sa Larawan",
 	"settings.admin.interface.localSystemModel.label": "Lokal na Modelo ng Sistema",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Payagan ang modelo na sumulat ng maikling programa na tumatawag sa mga tool nito, para output lang ng programa ang bumalik sa chat. Nakakatipid ng mga token at model call kapag maraming tool call ang kailangan ng isang gawain.",
 	"settings.admin.interface.programmaticToolCalling.label": "Tool Calling Gamit ang Programa",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Bilang ng segundo na maaaring tumakbo ang programa, hindi kasama ang oras ng paghihintay sa mga tool.",

@@ -4538,6 +4538,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Prepiše namero uporabnika v poziv za ustvarjanje slik.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Poziv za ustvarjanje poziva slike",
 	"settings.admin.interface.localSystemModel.label": "Lokalni sistemski model",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Dovoli modelu, da napiše kratek program, ki kliče njegova orodja, tako da se v pogovor vrne samo izhod programa. Prihrani žetone in klice modela, kadar opravilo zahteva veliko klicev orodij.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programsko klicanje orodij",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Največji čas izvajanja programa v sekundah, brez časa čakanja na orodja.",

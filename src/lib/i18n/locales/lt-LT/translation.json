@@ -4538,6 +4538,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Perrašo naudotojo ketinimą į vaizdų generavimo raginimą.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Vaizdo raginimo generavimo raginimas",
 	"settings.admin.interface.localSystemModel.label": "Vietinis sistemos modelis",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Leidžia modeliui parašyti trumpą programą, kuri iškviečia jo įrankius, kad į pokalbį būtų grąžinta tik programos išvestis. Taupo žetonus ir mažina modelio iškvietimų skaičių, kai užduočiai reikia daug įrankių iškvietimų.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programinis įrankių iškvietimas",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Ilgiausia programos vykdymo trukmė sekundėmis, neįskaitant laiko, praleisto laukiant įrankių rezultatų.",

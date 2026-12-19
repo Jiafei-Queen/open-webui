@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "เขียนเจตนาของผู้ใช้ขึ้นใหม่เป็นพรอมต์สำหรับการสร้างภาพ",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "พรอมต์สำหรับสร้างคำสั่งภาพ",
 	"settings.admin.interface.localSystemModel.label": "โมเดลระบบบนเครื่อง",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "ให้โมเดลเขียนโปรแกรมสั้นๆ เพื่อเรียกใช้เครื่องมือของโมเดล โดยส่งกลับเฉพาะผลลัพธ์ของโปรแกรมไปยังแชท วิธีนี้ช่วยประหยัดโทเค็นและลดจำนวนการเรียกใช้โมเดลเมื่องานต้องเรียกใช้เครื่องมือหลายครั้ง",
 	"settings.admin.interface.programmaticToolCalling.label": "การเรียกใช้เครื่องมือผ่านโปรแกรม",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "จำนวนวินาทีที่โปรแกรมสามารถรันได้ โดยไม่นับเวลาที่รอเครื่องมือ",

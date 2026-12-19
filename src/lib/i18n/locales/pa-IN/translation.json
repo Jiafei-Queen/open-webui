@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "ਉਪਭੋਗਤਾ ਦੇ ਇਰਾਦੇ ਨੂੰ ਚਿੱਤਰ ਜਨਰੇਸ਼ਨ ਪ੍ਰੰਪਟ ਵਜੋਂ ਮੁੜ ਲਿਖਦਾ ਹੈ।",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "ਚਿੱਤਰ ਪ੍ਰੰਪਟ ਜਨਰੇਸ਼ਨ ਪ੍ਰੰਪਟ",
 	"settings.admin.interface.localSystemModel.label": "ਸਥਾਨਕ ਸਿਸਟਮ ਮਾਡਲ",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "ਮਾਡਲ ਨੂੰ ਇੱਕ ਛੋਟਾ ਪ੍ਰੋਗਰਾਮ ਲਿਖਣ ਦਿਓ ਜੋ ਇਸ ਦੇ ਟੂਲਾਂ ਨੂੰ ਕਾਲ ਕਰੇ, ਤਾਂ ਜੋ ਗੱਲਬਾਤ ਵਿੱਚ ਸਿਰਫ਼ ਪ੍ਰੋਗਰਾਮ ਦਾ ਆਉਟਪੁੱਟ ਵਾਪਸ ਆਵੇ। ਜਦੋਂ ਕਿਸੇ ਕਾਰਜ ਲਈ ਬਹੁਤ ਸਾਰੀਆਂ ਟੂਲ ਕਾਲਾਂ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ ਤਾਂ ਇਹ ਟੋਕਨ ਅਤੇ ਮਾਡਲ ਕਾਲਾਂ ਬਚਾਉਂਦਾ ਹੈ।",
 	"settings.admin.interface.programmaticToolCalling.label": "ਪ੍ਰੋਗਰਾਮ ਰਾਹੀਂ ਟੂਲ ਕਾਲਿੰਗ",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "ਪ੍ਰੋਗਰਾਮ ਦੇ ਚੱਲਣ ਦਾ ਸਕਿੰਟਾਂ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ ਸਮਾਂ, ਟੂਲਾਂ ਦੀ ਉਡੀਕ ਵਿੱਚ ਬਿਤਾਏ ਸਮੇਂ ਨੂੰ ਛੱਡ ਕੇ।",

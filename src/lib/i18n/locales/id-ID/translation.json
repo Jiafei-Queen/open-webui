@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Menulis ulang maksud pengguna menjadi prompt pembuatan gambar.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Prompt Pembuatan Prompt Gambar",
 	"settings.admin.interface.localSystemModel.label": "Model Sistem Lokal",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Izinkan model menulis program singkat yang memanggil alatnya, sehingga hanya keluaran program yang dikembalikan ke obrolan. Menghemat token dan pemanggilan model saat tugas memerlukan banyak pemanggilan alat.",
 	"settings.admin.interface.programmaticToolCalling.label": "Pemanggilan Alat Terprogram",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Jumlah detik program dapat berjalan, tidak termasuk waktu yang digunakan untuk menunggu alat.",

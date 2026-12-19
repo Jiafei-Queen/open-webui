@@ -4538,6 +4538,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Przekształca intencję użytkownika na prompt generowania obrazu.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Prompt generujący prompt dla obrazu",
 	"settings.admin.interface.localSystemModel.label": "Lokalny model systemowy",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Zezwól modelowi na napisanie krótkiego programu, który wywołuje jego narzędzia, aby do czatu wracał tylko wynik programu. Oszczędza tokeny i ogranicza liczbę wywołań modelu, gdy zadanie wymaga wielu wywołań narzędzi.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programowe wywoływanie narzędzi",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Maksymalny czas działania programu w sekundach, nie licząc czasu oczekiwania na narzędzia.",

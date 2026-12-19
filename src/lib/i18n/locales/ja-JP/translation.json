@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "ユーザーの意図を画像生成用のプロンプトに書き換えます。",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "画像プロンプト生成プロンプト",
 	"settings.admin.interface.localSystemModel.label": "ローカルシステムモデル",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "モデルがツールを呼び出す短いプログラムを作成し、プログラムの出力のみをチャットに返すようにします。多くのツール呼び出しが必要なタスクで、トークンとモデルの呼び出し回数を節約します。",
 	"settings.admin.interface.programmaticToolCalling.label": "プログラムによるツール呼び出し",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "プログラムが実行できる秒数です。ツールの応答を待つ時間は含みません。",

@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Endurskrivar ætlanina hjá brúkaranum til ein prompt til myndagerð.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Prompt til gerð av myndaprompti",
 	"settings.admin.interface.localSystemModel.label": "Lokalt systemmodell",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Lat modellið skriva eitt stutt forrit, sum kallar amboðini hjá tí, soleiðis at bara úttakið hjá forritinum kemur aftur í kjattið. Sparir tokens og modellkall, tá ein uppgáva krevur nógv amboðskall.",
 	"settings.admin.interface.programmaticToolCalling.label": "Amboðskall við forriti",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Mesta koyritíð í sekundum fyri eitt forrit, uttan tíðina, tað bíðar eftir amboðum.",

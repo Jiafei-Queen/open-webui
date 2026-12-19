@@ -20,6 +20,9 @@ docker buildx build --platform linux/arm64 \
 The backend installs `backend/requirements-custom.lock`; no torch wheels or model
 weights are downloaded during the build.
 
+The **Custom Docker Image** GitHub Actions workflow can also build and push a
+multi-architecture image to `ghcr.io/<owner>/<repo>:custom` when run manually.
+
 ## Required runtime configuration
 
 Local embeddings are unavailable. Configure an external embedding engine before
@@ -58,16 +61,16 @@ capability. It can also be set with `PAGE_IMAGE_MODEL` (or
 Set these as environment variables. The page-image keys except the timeout are also
 exposed by the retrieval config API:
 
-| Setting | Default | Description |
-| --- | --- | --- |
-| `RAG_PAGE_IMAGES_ENABLED` | `true` | Enable page summaries and query-time page images |
-| `RAG_PAGE_IMAGES_PAGES` | `scanned` | `scanned` attaches only scanned pages; `all` attaches any retrieved PDF page image |
-| `RAG_PAGE_IMAGES_MAX_PER_QUERY` | `3` | Maximum page images attached to one request |
-| `RAG_PAGE_IMAGES_MAX_WIDTH` | `1280` | Maximum rendered JPEG width in pixels |
-| `RAG_PAGE_IMAGES_QUALITY` | `78` | JPEG quality (1-95) |
-| `RAG_PAGE_IMAGES_MIN_TEXT_CHARS` | `20` | Pages below this extracted text length are treated as scanned |
-| `RAG_PAGE_IMAGES_SUMMARY_PROMPT` | built-in | Prompt used for scanned page summaries |
-| `RAG_PAGE_IMAGES_SUMMARY_TIMEOUT` | `180` | Vision summary request timeout in seconds |
+| Setting                           | Default   | Description                                                                        |
+| --------------------------------- | --------- | ---------------------------------------------------------------------------------- |
+| `RAG_PAGE_IMAGES_ENABLED`         | `true`    | Enable page summaries and query-time page images                                   |
+| `RAG_PAGE_IMAGES_PAGES`           | `scanned` | `scanned` attaches only scanned pages; `all` attaches any retrieved PDF page image |
+| `RAG_PAGE_IMAGES_MAX_PER_QUERY`   | `3`       | Maximum page images attached to one request                                        |
+| `RAG_PAGE_IMAGES_MAX_WIDTH`       | `1280`    | Maximum rendered JPEG width in pixels                                              |
+| `RAG_PAGE_IMAGES_QUALITY`         | `78`      | JPEG quality (1-95)                                                                |
+| `RAG_PAGE_IMAGES_MIN_TEXT_CHARS`  | `20`      | Pages below this extracted text length are treated as scanned                      |
+| `RAG_PAGE_IMAGES_SUMMARY_PROMPT`  | built-in  | Prompt used for scanned page summaries                                             |
+| `RAG_PAGE_IMAGES_SUMMARY_TIMEOUT` | `180`     | Vision summary request timeout in seconds                                          |
 
 Page images are cached under `DATA_DIR/page_images/<file_id>/`, and summaries are cached
 alongside them keyed by file hash, page, model, prompt, and image settings. Re-indexing

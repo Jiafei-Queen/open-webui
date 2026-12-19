@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Menulis semula niat pengguna ke dalam gesaan penjanaan imej.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Gesaan untuk Penjanaan Gesaan Imej",
 	"settings.admin.interface.localSystemModel.label": "Model Sistem Tempatan",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Benarkan model menulis program ringkas yang memanggil alatnya, supaya hanya output program dikembalikan ke chat. Menjimatkan token dan panggilan model apabila tugasan memerlukan banyak panggilan alat.",
 	"settings.admin.interface.programmaticToolCalling.label": "Pemanggilan Alat Secara Programatik",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Bilangan saat program boleh berjalan, tidak termasuk masa menunggu alat.",

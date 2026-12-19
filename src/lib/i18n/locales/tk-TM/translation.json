@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Ulanyjynyň niýetini surat döretme prompty görnüşinde gaýtadan ýazýar.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Surat Prompty Döretme Prompty",
 	"settings.admin.interface.localSystemModel.label": "Ýerli Ulgam Modeli",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Modeliň öz gurallaryny çagyrýan gysga programma ýazmagyna rugsat beriň, şonda çata diňe programmanyň çykyşy gaýdyp geler. Wezipe köp gural çagyryşy talap edende, tokenleri we model çagyryşlaryny tygşytlaýar.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programma arkaly Gural Çagyryşy",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Gurallara garaşylýan wagt hasaba alynmazdan, programmanyň işläp biljek wagty, sekunt bilen.",

@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Erabiltzailearen asmoa berridazten du irudiak sortzeko prompt bihurtuz.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Irudietarako promptak sortzeko prompta",
 	"settings.admin.interface.localSystemModel.label": "Sistema-modelo lokala",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Baimendu modeloari bere tresnei deitzen dien programa labur bat idaztea, programaren irteera soilik itzul dadin txatera. Tokenak eta modelo-deiak aurrezten ditu ataza batek tresna-dei asko behar dituenean.",
 	"settings.admin.interface.programmaticToolCalling.label": "Tresna-dei programatikoak",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Programa batek exekutatzen eman ditzakeen segundoak, tresnen zain emandako denbora kontuan hartu gabe.",

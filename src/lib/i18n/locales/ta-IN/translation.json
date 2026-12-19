@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "பயனரின் நோக்கத்தைப் பட உருவாக்க ப்ராம்ட்டாக மாற்றி எழுதுகிறது.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "பட ப்ராம்ப்ட் ஜெனரேஷன் ப்ராம்ப்ட்",
 	"settings.admin.interface.localSystemModel.label": "உள்ளூர் கணினி மாதிரி",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "மாதிரி தனது கருவிகளை அழைக்கும் ஒரு சிறிய நிரலை எழுத அனுமதிக்கவும்; இதனால் நிரலின் வெளியீடு மட்டும் அரட்டைக்குத் திரும்பும். ஒரு பணிக்குப் பல கருவி அழைப்புகள் தேவைப்படும்போது டோக்கன்களையும் மாதிரி அழைப்புகளையும் சேமிக்கிறது.",
 	"settings.admin.interface.programmaticToolCalling.label": "நிரல் வழி கருவி அழைப்பு",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "கருவிகளுக்காகக் காத்திருக்கும் நேரத்தைத் தவிர்த்து, ஒரு நிரல் இயங்கக்கூடிய வினாடிகள்.",

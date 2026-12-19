@@ -4497,6 +4497,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Reformulează intenția utilizatorului într-un prompt pentru generarea de imagini.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Prompt pentru generarea prompturilor de imagine",
 	"settings.admin.interface.localSystemModel.label": "Model local de sistem",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Permite modelului să scrie un program scurt care îi apelează instrumentele, astfel încât doar rezultatul programului să fie returnat în conversație. Economisește token-uri și apeluri către model atunci când o sarcină necesită multe apeluri de instrumente.",
 	"settings.admin.interface.programmaticToolCalling.label": "Apelarea programatică a instrumentelor",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Numărul de secunde în care poate rula un program, fără a include timpul petrecut în așteptarea instrumentelor.",

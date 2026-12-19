@@ -4620,6 +4620,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "يحوّل مقصد المستخدم إلى مطالبة لتوليد الصور.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "مطالبة توليد مطالبة الصورة",
 	"settings.admin.interface.localSystemModel.label": "النموذج المحلي للنظام",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "السماح للنموذج بكتابة برنامج قصير يستدعي أدواته، بحيث تعود مخرجات البرنامج فقط إلى المحادثة. يوفر ذلك الرموز واستدعاءات النموذج عندما تتطلب المهمة استدعاءات كثيرة للأدوات.",
 	"settings.admin.interface.programmaticToolCalling.label": "استدعاء الأدوات برمجيًا",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "عدد الثواني المسموح بها لتشغيل البرنامج، دون احتساب الوقت المستغرق في انتظار الأدوات.",

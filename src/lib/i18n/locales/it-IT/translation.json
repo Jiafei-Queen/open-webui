@@ -4497,6 +4497,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Riscrive l'intento dell'utente in un prompt per la generazione di immagini.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Prompt per la Generazione di Prompt Immagine",
 	"settings.admin.interface.localSystemModel.label": "Modello di sistema (locale)",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Consenti al modello di scrivere un breve programma che chiama i suoi strumenti, in modo che solo l'output del programma venga restituito alla chat. Consente di risparmiare token e chiamate al modello quando un'attività richiede molte chiamate agli strumenti.",
 	"settings.admin.interface.programmaticToolCalling.label": "Chiamata programmatica agli strumenti",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Numero di secondi per cui un programma può essere eseguito, senza contare il tempo trascorso in attesa degli strumenti.",

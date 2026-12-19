@@ -4497,6 +4497,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Pārraksta lietotāja nodomu attēla ģenerēšanas uzvednē.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Attēla uzvednes ģenerēšanas uzvedne",
 	"settings.admin.interface.localSystemModel.label": "Lokālais sistēmas modelis",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Atļaut modelim rakstīt īsu programmu, kas izsauc tā rīkus, lai tērzēšanā atgrieztos tikai programmas izvade. Ietaupa tokenus un modeļa izsaukumus, ja uzdevumam nepieciešami daudzi rīku izsaukumi.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programmatiskā rīku izsaukšana",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Maksimālais programmas darbības laiks sekundēs, neskaitot rīku gaidīšanas laiku.",

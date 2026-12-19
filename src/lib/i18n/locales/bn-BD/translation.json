@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "ব্যবহারকারীর উদ্দেশ্যকে ছবি তৈরির প্রম্পট হিসেবে পুনরায় লেখে।",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "ছবির প্রম্পট তৈরির প্রম্পট",
 	"settings.admin.interface.localSystemModel.label": "স্থানীয় সিস্টেম মডেল",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "মডেলকে তার টুলগুলো কল করার জন্য একটি ছোট প্রোগ্রাম লিখতে দিন, যাতে শুধু প্রোগ্রামের আউটপুট চ্যাটে ফিরে আসে। কোনো কাজে অনেক টুল কলের প্রয়োজন হলে এটি টোকেন ও মডেল কল সাশ্রয় করে।",
 	"settings.admin.interface.programmaticToolCalling.label": "প্রোগ্রামের মাধ্যমে টুল কলিং",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "টুলের জন্য অপেক্ষার সময় বাদ দিয়ে একটি প্রোগ্রাম যত সেকেন্ড চলতে পারবে।",

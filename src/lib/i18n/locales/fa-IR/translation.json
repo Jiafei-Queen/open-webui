@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "هدف کاربر را به یک پرامپت تولید تصویر بازنویسی می\u200cکند.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "پرامپت تولید پرامپت تصویر",
 	"settings.admin.interface.localSystemModel.label": "مدل سیستم محلی",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "اجازه دهید مدل برنامه کوتاهی بنویسد که ابزارهای خود را فراخوانی کند، تا فقط خروجی برنامه به گفتگو بازگردد. وقتی یک وظیفه به فراخوانی\u200cهای متعدد ابزار نیاز دارد، در مصرف توکن و تعداد فراخوانی\u200cهای مدل صرفه\u200cجویی می\u200cکند.",
 	"settings.admin.interface.programmaticToolCalling.label": "فراخوانی ابزار از طریق برنامه",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "مدت مجاز اجرای برنامه به ثانیه، بدون احتساب زمان انتظار برای ابزارها.",

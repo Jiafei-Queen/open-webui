@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "صارف کے ارادے کو تصویر کی تخلیق کے پرامپٹ میں دوبارہ لکھتا ہے۔",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "تصویر کے پرامپٹ کی تخلیق کا پرامپٹ",
 	"settings.admin.interface.localSystemModel.label": "مقامی سسٹم ماڈل",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "ماڈل کو ایک مختصر پروگرام لکھنے دیں جو اس کے ٹولز کو کال کرے، تاکہ صرف پروگرام کا آؤٹ پٹ چیٹ میں واپس آئے۔ جب کسی کام کے لیے بہت سی ٹول کالز درکار ہوں تو یہ ٹوکنز اور ماڈل کالز کی بچت کرتا ہے۔",
 	"settings.admin.interface.programmaticToolCalling.label": "پروگرام کے ذریعے ٹول کالنگ",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "پروگرام کے چلنے کا زیادہ سے زیادہ وقت سیکنڈ میں، ٹولز کے انتظار میں گزارا گیا وقت شمار کیے بغیر۔",

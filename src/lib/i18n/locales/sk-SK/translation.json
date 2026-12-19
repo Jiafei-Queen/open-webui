@@ -4538,6 +4538,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Prepíše zámer používateľa na prompt na generovanie obrázka.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Prompt na generovanie promptu pre obrázok",
 	"settings.admin.interface.localSystemModel.label": "Lokálny systémový model",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Umožniť modelu napísať krátky program, ktorý volá jeho nástroje, takže sa do chatu vráti iba výstup programu. Šetrí tokeny a volania modelu, keď úloha vyžaduje veľa volaní nástrojov.",
 	"settings.admin.interface.programmaticToolCalling.label": "Programové volanie nástrojov",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Počet sekúnd, počas ktorých môže program bežať, bez započítania času čakania na nástroje.",

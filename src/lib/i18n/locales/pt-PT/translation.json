@@ -4497,6 +4497,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Reescreve a intenção do utilizador num prompt de geração de imagem.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Prompt de Geração de Imagem",
 	"settings.admin.interface.localSystemModel.label": "Modelo Local do Sistema",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Permitir que o modelo escreva um pequeno programa que chame as ferramentas de que dispõe, para que apenas o resultado do programa seja devolvido à conversa. Poupa tokens e chamadas ao modelo quando uma tarefa requer muitas chamadas de ferramentas.",
 	"settings.admin.interface.programmaticToolCalling.label": "Chamada programática de ferramentas",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Número de segundos durante os quais um programa pode ser executado, sem contar o tempo de espera pelas ferramentas.",

@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Αναδιατυπώνει την πρόθεση του χρήστη σε προτροπή δημιουργίας εικόνας.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Προτροπή Δημιουργίας Εικόνας",
 	"settings.admin.interface.localSystemModel.label": "Τοπικό μοντέλο συστήματος",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Επιτρέπει στο μοντέλο να γράφει ένα σύντομο πρόγραμμα που καλεί τα εργαλεία του, ώστε μόνο το αποτέλεσμα του προγράμματος να επιστρέφει στη συνομιλία. Εξοικονομεί token και κλήσεις μοντέλου όταν μια εργασία χρειάζεται πολλές κλήσεις εργαλείων.",
 	"settings.admin.interface.programmaticToolCalling.label": "Προγραμματιστική κλήση εργαλείων",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Δευτερόλεπτα κατά τα οποία μπορεί να εκτελείται ένα πρόγραμμα, χωρίς να υπολογίζεται ο χρόνος αναμονής για τα εργαλεία.",

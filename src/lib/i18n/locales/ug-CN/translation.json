@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "ئىشلەتكۈچى مەقسىتىنى رەسىم ھاسىل قىلىش تۈرتكەسىگە قايتا يازىدۇ.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "رەسىم تۈرتكەسى ھەققىدە تۈرتكە",
 	"settings.admin.interface.localSystemModel.label": "يەرلىك سىستېما مودېلى",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "مودېلنىڭ ئۆز قوراللىرىنى چاقىرىدىغان قىسقا پروگرامما يېزىشىغا ئىجازەت بېرىڭ، شۇنداق قىلغاندا پەقەت پروگراممىنىڭ نەتىجىسىلا سۆھبەتكە قايتىدۇ. ۋەزىپە نۇرغۇن قورال چاقىرىشنى تەلەپ قىلغاندا ئىم ۋە مودېل چاقىرىش سانىنى تېجەيدۇ.",
 	"settings.admin.interface.programmaticToolCalling.label": "پروگرامما ئارقىلىق قورال چاقىرىش",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "پروگراممىنىڭ ئىجرا قىلىنىشىغا بولىدىغان ئەڭ ئۇزۇن ۋاقىت، سېكۇنت بويىچە؛ قوراللارنى كۈتكەن ۋاقىت ھېسابلانمايدۇ.",

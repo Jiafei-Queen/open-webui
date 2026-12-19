@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "Himoang aghat sa paghimo og hulagway ang tuyo sa tiggamit.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "Aghat sa paghimo og aghat sa hulagway",
 	"settings.admin.interface.localSystemModel.label": "Lokal nga modelo sa sistema",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "Tugoti ang modelo sa pagsulat og mubo nga programa nga motawag sa mga himan niini, aron ang output lamang sa programa ang mobalik sa panaghisgot. Makadaginot kini og mga token ug pagtawag sa modelo kon ang usa ka buluhaton nanginahanglan og daghang pagtawag sa himan.",
 	"settings.admin.interface.programmaticToolCalling.label": "Pagtawag sa himan pinaagi sa programa",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "Gidaghanon sa segundo nga mahimong modagan ang programa, nga wala maglakip sa oras nga gigugol sa paghulat sa mga himan.",

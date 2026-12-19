@@ -4497,6 +4497,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "משכתבת את כוונת המשתמש להנחיה ליצירת תמונה.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "הנחיה ליצירת הנחיות לתמונות",
 	"settings.admin.interface.localSystemModel.label": "מודל מערכת מקומי",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "מתן אפשרות למודל לכתוב תוכנית קצרה שקוראת לכלים שלו, כך שרק הפלט של התוכנית חוזר לצ'אט. כך נחסכים אסימונים וקריאות למודל כשמשימה דורשת קריאות רבות לכלים.",
 	"settings.admin.interface.programmaticToolCalling.label": "קריאה לכלים באמצעות תוכנית",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "מספר השניות שתוכנית יכולה לפעול, לא כולל זמן ההמתנה לכלים.",

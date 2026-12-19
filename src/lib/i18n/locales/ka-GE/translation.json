@@ -4456,6 +4456,8 @@
 	"settings.admin.interface.imagePromptGenerationPrompt.description": "მომხმარებლის განზრახვას გამოსახულების გენერაციის მოთხოვნად გადაწერს.",
 	"settings.admin.interface.imagePromptGenerationPrompt.label": "გამოსახულების მოთხოვნის გენერაციის მოთხოვნა",
 	"settings.admin.interface.localSystemModel.label": "ლოკალური სისტემური მოდელი",
+	"settings.admin.interface.pageImageSummaryModel.description": "",
+	"settings.admin.interface.pageImageSummaryModel.label": "",
 	"settings.admin.interface.programmaticToolCalling.description": "მოდელს საშუალებას აძლევს, დაწეროს მოკლე პროგრამა, რომელიც მის ხელსაწყოებს გამოიძახებს, რათა ჩატში მხოლოდ პროგრამის შედეგი დაბრუნდეს. ზოგავს ტოკენებს და მოდელის გამოძახებებს, როცა ამოცანა ხელსაწყოების მრავალ გამოძახებას საჭიროებს.",
 	"settings.admin.interface.programmaticToolCalling.label": "ხელსაწყოების პროგრამული გამოძახება",
 	"settings.admin.interface.programmaticToolCallingTimeout.description": "პროგრამის მუშაობის მაქსიმალური დრო წამებში, ხელსაწყოების მოლოდინში გატარებული დროის გამოკლებით.",
