@@ -6,6 +6,7 @@ import { resolveThirdPartyNotices } from './scripts/third-party-notices.js';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 
 const backendTarget = process.env.WEBUI_BACKEND_URL || 'http://localhost:8080';
+const sourcemap = process.env.WEBUI_SOURCEMAP !== 'false';
 const buildInfo = resolveBuildInfo();
 
 const { notices, licensesText } = await resolveThirdPartyNotices();
@@ -61,7 +62,7 @@ export default defineConfig({
 	},
 	build: {
 		target: 'es2022',
-		sourcemap: true
+		sourcemap
 	},
 	optimizeDeps: {
 		esbuildOptions: { target: 'es2022' }

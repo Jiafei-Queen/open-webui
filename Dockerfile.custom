@@ -19,6 +19,9 @@ ARG GID
 
 # Set by CI as a build arg; unset leaves the Node default.
 ARG NODE_OPTIONS
+# Skip source maps in the lightweight image to cut build memory and image size.
+ARG WEBUI_SOURCEMAP=false
+ENV WEBUI_SOURCEMAP=${WEBUI_SOURCEMAP}
 
 WORKDIR /app
 

@@ -27,9 +27,17 @@ jobs:
   format-and-build:
     name: Format & Build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5.1.0
+
+      # Private repositories receive a 7 GB runner; Vite needs more memory than that.
+      - name: Increase swap space
+        run: |
+          sudo fallocate -l 6G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
 
       - uses: actions/setup-node@v5.0.0
         with:
@@ -51,6 +59,7 @@ jobs:
         run: npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=8192
+          WEBUI_SOURCEMAP: 'false'
 
   # ── Vitest unit tests ────────────────────────────────────────────────────
   unit-tests:
