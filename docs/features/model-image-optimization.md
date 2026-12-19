@@ -8,11 +8,11 @@ This is useful for slow connections when an agent repeatedly sends image-heavy h
 
 Open **Admin Settings → Images → Images Sent to Models** and turn on **Optimize Images Sent to Models**.
 
-| Setting | Default | Range / values | Description |
-| --- | --- | --- | --- |
-| Maximum Dimension (px) | 1568 | 256–4096 | Images with a longer side are scaled down proportionally. Images are never enlarged. |
-| Format | JPEG | JPEG, WebP, PNG | JPEG has the widest provider compatibility. WebP is usually smaller. PNG only downscales and keeps transparency. |
-| Quality | 85 | 40–95 | Encoding quality for JPEG and WebP. |
+| Setting                | Default | Range / values  | Description                                                                                                      |
+| ---------------------- | ------- | --------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Maximum Dimension (px) | 1568    | 256–4096        | Images with a longer side are scaled down proportionally. Images are never enlarged.                             |
+| Format                 | JPEG    | JPEG, WebP, PNG | JPEG has the widest provider compatibility. WebP is usually smaller. PNG only downscales and keeps transparency. |
+| Quality                | 85      | 40–95           | Encoding quality for JPEG and WebP.                                                                              |
 
 The same values can be seeded with environment variables:
 
