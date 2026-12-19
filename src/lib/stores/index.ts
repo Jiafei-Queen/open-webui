@@ -502,6 +502,8 @@ type Settings = {
 	iframeSandboxAllowDownloads?: boolean;
 	scrollOnBranchChange?: boolean;
 	scrollOnResponseGeneration?: boolean;
+	showMessageHistoryRail?: boolean;
+	autoHideMessageHistoryRail?: boolean;
 	machineFileDisplay?: 'sidebar' | 'inline';
 	terminalFileDisplay?: 'sidebar' | 'inline'; // former name
 	chatBubble?: boolean;

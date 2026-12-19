@@ -173,9 +173,28 @@
 		}
 	};
 
+	const getMessageDepthFromCurrent = (id: string) => {
+		let message = history.messages[history.currentId];
+		const visited = new Set<string>();
+		let depth = 0;
+
+		while (message) {
+			if (message.id === branchPointMessageId || visited.has(message.id)) return null;
+			visited.add(message.id);
+			depth += 1;
+			if (message.id === id) return depth;
+			message = message.parentId !== null ? history.messages[message.parentId] : null;
+		}
+
+		return null;
+	};
+
 	export const scrollToMessage = async (id: string) => {
-		messagesCount = null;
-		buildMessages();
+		const depth = getMessageDepthFromCurrent(id);
+		if (depth !== null && messagesCount !== null && messagesCount < depth) {
+			messagesCount = depth;
+			buildMessages();
+		}
 		await tick();
 		const element = getMessagesContainer()?.querySelector<HTMLElement>(
 			`#${CSS.escape(`message-${id}`)}`

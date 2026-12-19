@@ -104,6 +104,8 @@ class InterfaceSettings(BaseModel):
     splitLargeChunks: bool | None = None
     scrollOnBranchChange: bool | None = None
     scrollOnResponseGeneration: bool | None = None
+    showMessageHistoryRail: bool | None = None
+    autoHideMessageHistoryRail: bool | None = None
     temporaryChatByDefault: bool | None = None
     userLocation: bool | None = None
     showChatTitleInTab: bool | None = None

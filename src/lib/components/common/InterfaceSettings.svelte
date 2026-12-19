@@ -51,6 +51,8 @@
 	let splitLargeChunks = false;
 	let scrollOnBranchChange = true;
 	let scrollOnResponseGeneration = true;
+	let showMessageHistoryRail = true;
+	let autoHideMessageHistoryRail = false;
 	let machineFileDisplay: 'sidebar' | 'inline' = 'sidebar';
 	let userLocation = false;
 
@@ -180,6 +182,7 @@
 		],
 		chat: [
 			'autoFollowUps',
+			'autoHideMessageHistoryRail',
 			'autoTags',
 			'backgroundImageUrl',
 			'chatBubble',
@@ -204,6 +207,7 @@
 			'scrollOnBranchChange',
 			'scrollOnResponseGeneration',
 			'showFloatingActionButtons',
+			'showMessageHistoryRail',
 			'showUsername',
 			'stylizedPdfExport',
 			'temporaryChatByDefault',
@@ -453,6 +457,8 @@
 		splitLargeChunks = currentSettings?.splitLargeChunks ?? false;
 		scrollOnBranchChange = currentSettings?.scrollOnBranchChange ?? true;
 		scrollOnResponseGeneration = currentSettings?.scrollOnResponseGeneration ?? true;
+		showMessageHistoryRail = currentSettings?.showMessageHistoryRail ?? true;
+		autoHideMessageHistoryRail = currentSettings?.autoHideMessageHistoryRail ?? false;
 		machineFileDisplay =
 			(currentSettings?.machineFileDisplay ?? currentSettings?.terminalFileDisplay) === 'inline'
 				? 'inline'
@@ -1389,6 +1395,61 @@
 			</div>
 			<p class={settingDescriptionClass}>
 				{$i18n.t('settings.personal.interface.scrollOnBranchChange.description')}
+			</p>
+		</div>
+
+		<div>
+			<div class={settingRowClass}>
+				<label
+					id="message-history-rail-label"
+					class={settingLabelClass}
+					for="message-history-rail-label-control"
+				>
+					{$i18n.t('settings.personal.interface.messageHistoryRail.label')}
+				</label>
+
+				<div class={settingControlClass}>
+					<Switch
+						ariaLabelledbyId="message-history-rail-label"
+						tooltip={true}
+						bind:state={showMessageHistoryRail}
+						inherited={isDefaultSetting('showMessageHistoryRail')}
+						on:change={() => {
+							saveSettings({ showMessageHistoryRail });
+						}}
+					/>
+				</div>
+			</div>
+			<p class={settingDescriptionClass}>
+				{$i18n.t('settings.personal.interface.messageHistoryRail.description')}
+			</p>
+		</div>
+
+		<div>
+			<div class={settingRowClass}>
+				<label
+					id="auto-hide-message-history-rail-label"
+					class={settingLabelClass}
+					for="auto-hide-message-history-rail-label-control"
+				>
+					{$i18n.t('settings.personal.interface.messageHistoryRail.autoHide.label')}
+				</label>
+
+				<div class={settingControlClass}>
+					<Switch
+						ariaLabelledbyId="auto-hide-message-history-rail-label"
+						tooltip={true}
+						disabled={!showMessageHistoryRail}
+						bind:state={autoHideMessageHistoryRail}
+						inherited={isDefaultSetting('autoHideMessageHistoryRail')}
+						on:change={() => {
+							saveSettings({ autoHideMessageHistoryRail });
+						}}
+					/>
+				</div>
+			</div>
+			<p class={settingDescriptionClass}>
+				{$i18n.t('settings.personal.interface.messageHistoryRail.autoHide.description')}
 			</p>
 		</div>
 

@@ -175,6 +175,8 @@
 	import Banner from '../common/Banner.svelte';
 	import MessageInput from '$lib/components/chat/MessageInput.svelte';
 	import Messages from '$lib/components/chat/Messages.svelte';
+	import MessageHistoryRail from '$lib/components/chat/MessageHistoryRail.svelte';
+	import { getMessageHistoryRailEntries, type MessageHistoryRailEntry } from './messageHistoryRail';
 	import Navbar from '$lib/components/chat/Navbar.svelte';
 	import ChatStatus from './ChatStatus.svelte';
 	import { createChatThreads } from './threads';
@@ -719,6 +721,22 @@
 	let branchPointMessageId: string | null = null;
 	$: contextOnly = !!branchPointMessageId && history.currentId === branchPointMessageId;
 	$: inputHistory = contextOnly ? { messages: {}, currentId: null } : history;
+
+	let messageHistoryRailEntries: MessageHistoryRailEntry[] = [];
+	$: {
+		const enabled = !embedded && ($settings?.showMessageHistoryRail ?? true);
+		if (enabled) {
+			const next = getMessageHistoryRailEntries(
+				history,
+				history.currentId,
+				branchPointMessageId,
+				messageHistoryRailEntries
+			);
+			if (next !== messageHistoryRailEntries) messageHistoryRailEntries = next;
+		} else if (messageHistoryRailEntries.length) {
+			messageHistoryRailEntries = [];
+		}
+	}
 
 	let runIds: string[] | null = null;
 	let liveStatus = '';
@@ -4099,6 +4117,14 @@
 		}
 	};
 
+	const jumpToHistoryMessage = (entry: MessageHistoryRailEntry) => {
+		const target = messageHistoryRailEntries.find((item) => item.id === entry.id);
+		if (!target || !messagesRef) return;
+
+		autoScroll = false;
+		void messagesRef.scrollToMessage(target.id);
+	};
+
 	$: if (
 		!loading &&
 		(!fullWidthTabs || mainChatActive) &&
@@ -7022,68 +7048,85 @@
 					>
 						<div class="sr-only" aria-live="polite" aria-atomic="true">{liveStatus}</div>
 						{#if (!embedded && $settings?.landingPageMode === 'chat' && !$selectedFolder) || (!contextOnly && createMessagesList(history, history.currentId).length > 0)}
-							<div
-								class=" pb-2.5 flex flex-col justify-between w-full flex-auto overflow-auto h-0 max-w-full z-10 scrollbar-hidden"
-								class:hidden={embeddedCollapsed}
-								class:px-2={embeddedInset}
-								id={messagesContainerId}
-								bind:this={messagesContainerElement}
-								on:wheel={(e) => (userScrolled = e.deltaY < 0)}
-								on:touchmove={() => (userScrolled = true)}
-								on:scroll={(e) => {
-									if (!messagesContainerElement) return;
-									const { scrollTop, scrollHeight, clientHeight } = messagesContainerElement;
-									// Content growing below the viewport must not stop following.
-									// Safari can shift the view up while content re-renders.
-									autoScroll =
-										scrollHeight - scrollTop <= clientHeight + 5 ||
-										(autoScroll &&
-											(scrollTop >= lastScrollTop ||
-												(scrollHeight > lastScrollHeight && !userScrolled)));
-									lastScrollTop = scrollTop;
-									lastScrollHeight = scrollHeight;
-									userScrolled = false;
-								}}
-							>
-								<div class=" h-full w-full flex flex-col">
-									<Messages
-										{messagesContainerId}
-										{branchPointMessageId}
-										bind:this={messagesRef}
-										chatId={$chatId}
-										user={chatOwner ?? (chat ? { id: chat.user_id } : $user)}
-										readOnly={isShared}
-										writeAccess={!!chat?.write_access}
-										bind:history
-										bind:autoScroll
-										bind:prompt
-										setInputText={(text) => {
-											messageInput?.setTextHandler(text);
-										}}
-										bind:selectedModels
-										{atSelectedModel}
-										className={embedded || fullWidthTabs ? 'h-full flex pt-4' : 'h-full flex pt-18'}
-										{sendMessage}
-										{showMessage}
-										{submitMessage}
-										{continueResponse}
-										{regenerateResponse}
-										{mergeResponses}
-										{chatActionHandler}
-										{addMessages}
-										{onToolCallResolved}
-										allowDelete={!(generating || runIds?.length)}
-										forkHandler={$temporaryChat ? null : forkHandler}
-										topPadding={!embedded && !fullWidthTabs}
-										bottomPadding={files.length > 0}
-										{onSelect}
-										{onInsertToNote}
-										onOpenPreview={canOpenPreview ? openPreview : null}
-										onOpenPath={canOpenPath ? openPath : null}
-										threads={$chatThreads ?? []}
-										onOpenThreads={chatStatus ? () => (showChatStatus = true) : null}
-									/>
+							<div class="relative flex min-h-0 flex-col" class:flex-1={!embeddedCollapsed}>
+								<div
+									class=" pb-2.5 flex flex-col justify-between w-full flex-auto overflow-auto h-0 max-w-full z-10 scrollbar-hidden"
+									class:hidden={embeddedCollapsed}
+									class:px-2={embeddedInset}
+									id={messagesContainerId}
+									bind:this={messagesContainerElement}
+									on:wheel={(e) => (userScrolled = e.deltaY < 0)}
+									on:touchmove={() => (userScrolled = true)}
+									on:scroll={(e) => {
+										if (!messagesContainerElement) return;
+										const { scrollTop, scrollHeight, clientHeight } = messagesContainerElement;
+										// Content growing below the viewport must not stop following.
+										// Safari can shift the view up while content re-renders.
+										autoScroll =
+											scrollHeight - scrollTop <= clientHeight + 5 ||
+											(autoScroll &&
+												(scrollTop >= lastScrollTop ||
+													(scrollHeight > lastScrollHeight && !userScrolled)));
+										lastScrollTop = scrollTop;
+										lastScrollHeight = scrollHeight;
+										userScrolled = false;
+									}}
+								>
+									<div class=" h-full w-full flex flex-col">
+										<Messages
+											{messagesContainerId}
+											{branchPointMessageId}
+											bind:this={messagesRef}
+											chatId={$chatId}
+											user={chatOwner ?? (chat ? { id: chat.user_id } : $user)}
+											readOnly={isShared}
+											writeAccess={!!chat?.write_access}
+											bind:history
+											bind:autoScroll
+											bind:prompt
+											setInputText={(text) => {
+												messageInput?.setTextHandler(text);
+											}}
+											bind:selectedModels
+											{atSelectedModel}
+											className={embedded || fullWidthTabs
+												? 'h-full flex pt-4'
+												: 'h-full flex pt-18'}
+											{sendMessage}
+											{showMessage}
+											{submitMessage}
+											{continueResponse}
+											{regenerateResponse}
+											{mergeResponses}
+											{chatActionHandler}
+											{addMessages}
+											{onToolCallResolved}
+											allowDelete={!(generating || runIds?.length)}
+											forkHandler={$temporaryChat ? null : forkHandler}
+											topPadding={!embedded && !fullWidthTabs}
+											bottomPadding={files.length > 0}
+											{onSelect}
+											{onInsertToNote}
+											onOpenPreview={canOpenPreview ? openPreview : null}
+											onOpenPath={canOpenPath ? openPath : null}
+											threads={$chatThreads ?? []}
+											onOpenThreads={chatStatus ? () => (showChatStatus = true) : null}
+										/>
+									</div>
 								</div>
+
+								{#if !embedded && messageHistoryRailEntries.length > 1}
+									<MessageHistoryRail
+										chatId={$chatId}
+										{messagesContainerId}
+										entries={messageHistoryRailEntries}
+										autoHide={$settings?.autoHideMessageHistoryRail ?? false}
+										onJump={jumpToHistoryMessage}
+										onScrollIntent={(deltaY) => {
+											userScrolled = deltaY < 0;
+										}}
+									/>
+								{/if}
 							</div>
 
 							{#if isShared && !chat?.write_access}
