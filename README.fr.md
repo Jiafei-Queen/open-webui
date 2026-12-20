@@ -39,6 +39,20 @@
 
 [Découvrir Open WebUI →](https://docs.openwebui.com/)
 
+### Ce fork
+
+Ce fork s'appuie sur Open WebUI upstream et ajoute quelques fonctionnalités destinées à l'auto-hébergement sur des ressources limitées avec des services de modèles externes :
+
+- **Image Docker légère personnalisée** (`Dockerfile.custom`) : supprime les environnements d'exécution locaux des modèles (`torch`, `transformers`, `sentence-transformers`, Whisper, RapidOCR, OpenCV) tout en conservant les chargeurs de documents locaux et Chroma. Les embeddings, le reranking, la STT/TTS et la vision doivent utiliser des services externes. Le workflow **Custom Docker Image** construit manuellement des images multi-architectures (`amd64`/`arm64`) et pousse `ghcr.io/<owner>/<repo>:custom`. Voir [custom-lightweight-image.md](docs/deployment/custom-lightweight-image.md).
+- **RAG par images de pages pour les PDF scannés** : les pages scannées sont résumées par un modèle de vision lors de l'ingestion, et les images de pages récupérées sont jointes à la requête du modèle de vision sans être stockées dans l'historique du chat. Configurable via `RAG_PAGE_IMAGES_*`.
+- **Optimisation des images sortantes** : réduit et réencode éventuellement les images intégrées avant de les envoyer aux fournisseurs de modèles, sans modifier les fichiers d'origine ni les aperçus. Désactivé par défaut. Voir [model-image-optimization.md](docs/features/model-image-optimization.md).
+- **Barre d'historique des messages** : une barre déplaçable des messages utilisateur à gauche du chat avec aperçu et saut vers le message, activable/désactivable et masquable automatiquement dans les paramètres d'interface.
+- **Vignettes compactes des pièces jointes image** dans les messages du chat.
+
+**Pour qui** : les personnes qui auto-hébergent sur NAS, Raspberry Pi ou appareils ARM et utilisent des API d'IA externes plutôt que des environnements de modèles locaux ; celles qui ont besoin de rechercher dans des PDF scannés via un modèle de vision ; celles dont la connexion est lente avec un historique de chat riche en images ; et les utilisateurs intensifs de longues conversations qui naviguent entre les messages.
+
+**Limites** : l'image personnalisée n'inclut pas de modèles locaux d'embedding/reranking, ni Whisper local pour la STT/TTS, ni OCR local. Configurez des services externes avant d'utiliser les fonctions Base de connaissances dans cette image.
+
 ### Installation
 
 #### Python

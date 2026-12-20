@@ -39,6 +39,20 @@
 
 [Utforsk Open WebUI →](https://docs.openwebui.com/)
 
+### Denne forken
+
+Denne forken bygger på upstream Open WebUI og legger til noen funksjoner for selvhosting på begrensede ressurser med eksterne modelltjenester:
+
+- **Egendefinert lettvekts Docker-image** (`Dockerfile.custom`): fjerner lokale modell-runtimes (`torch`, `transformers`, `sentence-transformers`, Whisper, RapidOCR, OpenCV), men beholder lokale dokumentlastere og Chroma. Embeddings, reranking, STT/TTS og visjon må bruke eksterne tjenester. Workflowen **Custom Docker Image** bygger manuelt multi-arkitektur-images (`amd64`/`arm64`) og pusher `ghcr.io/<owner>/<repo>:custom`. Se [custom-lightweight-image.md](docs/deployment/custom-lightweight-image.md).
+- **Sidebilde-RAG for skannede PDF-er**: skannede sider oppsummeres med en visjonsmodell under innlasting, og hentede sidebilder legges ved forespørselen til visjonsmodellen uten å lagres i chatloggen. Kan konfigureres via `RAG_PAGE_IMAGES_*`.
+- **Optimering av utgående bilder**: nedskaler og rekod eventuelt innebygde bilder før de sendes til modellleverandører, mens originalfiler og forhåndsvisninger beholdes. Deaktivert som standard. Se [model-image-optimization.md](docs/features/model-image-optimization.md).
+- **Meldehistorikk-skinne**: en flyttbar skinne med brukermeldinger på venstre side av chatten med forhåndsvisning og hopp til melding, som kan slås av/på og skjules automatisk i grensesnittinnstillinger.
+- **Kompakte miniatyrbilder av bildevedlegg** i chatmeldinger.
+
+**Passer for**: de som selvhosting på NAS, Raspberry Pi eller ARM-enheter og bruker eksterne AI-API-er i stedet for lokale modell-runtimes; brukere som må søke i skannede PDF-er med visjonsmodeller; brukere med treg tilkobling og bilde tunge chatlogger; og brukere av lange chatter som ofte hopper mellom meldinger.
+
+**Begrensninger**: det egendefinerte imaget inneholder ikke lokale embedding-/reranking-modeller, lokal Whisper STT/TTS eller lokal OCR. Konfigurer eksterne tjenester før du bruker Knowledge Base-funksjoner i dette imaget.
+
 ### Installasjon
 
 #### Python

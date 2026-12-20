@@ -39,6 +39,20 @@
 
 [Open WebUI’ı keşfedin →](https://docs.openwebui.com/)
 
+### Bu fork
+
+Bu fork, upstream Open WebUI üzerine kuruludur ve dış model hizmetleriyle düşük kaynaklı kendi kendine barındırma için birkaç ekleme sunar:
+
+- **Özel hafif Docker imajı** (`Dockerfile.custom`): yerel model çalışma ortamlarını (`torch`, `transformers`, `sentence-transformers`, Whisper, RapidOCR, OpenCV) kaldırır; yerel belge yükleyicilerini ve Chroma'yı korur. Gömme, yeniden sıralama, STT/TTS ve görme yetenekleri harici hizmetler kullanmalıdır. **Custom Docker Image** iş akışı çok mimarili (`amd64`/`arm64`) imajları elle oluşturur ve `ghcr.io/<owner>/<repo>:custom` adresine gönderir. Bkz. [custom-lightweight-image.md](docs/deployment/custom-lightweight-image.md).
+- **Taranmış PDF'ler için sayfa görüntüsü RAG'i**: taranmış sayfalar içe aktarım sırasında bir görme modeliyle özetlenir ve bulunan sayfa görüntüleri sohbet geçmişine kaydedilmeden görme modeli isteğine eklenir. `RAG_PAGE_IMAGES_*` ayarlarıyla yapılandırılabilir.
+- **Giden görüntü optimizasyonu**: satır içi görüntüleri model sağlayıcılarına göndermeden önce isteğe bağlı olarak küçültür ve yeniden kodlar; orijinal dosyalar ve önizlemeler korunur. Varsayılan olarak kapalıdır. Bkz. [model-image-optimization.md](docs/features/model-image-optimization.md).
+- **Mesaj geçmişi şeridi**: sohbetin sol tarafında sürüklenebilir kullanıcı mesajları şeridi; önizleme ve mesaja atlama destekler, arayüz ayarlarından açılıp kapatılabilir ve otomatik gizlenebilir.
+- Sohbet mesajlarında **kompakt görüntü eki küçük resimleri**.
+
+**Kimler için**: yerel model çalışma ortamları yerine harici AI API'leri kullanan NAS, Raspberry Pi veya ARM cihazlarında kendi kendine barındıranlar; taranmış PDF'leri görme modeliyle araması gerekenler; yavaş bağlantısı ve görüntü ağırlıklı sohbet geçmişi olanlar; uzun sohbetlerde mesajlar arasında sıkça gezin en yoğun kullanıcılar.
+
+**Sınırlamalar**: özel imaj yerel gömme/yeniden sıralama modelleri, yerel Whisper STT/TTS veya yerel OCR içermez. Bu imajda Bilgi Tabanı özelliklerini kullanmadan önce harici hizmetleri yapılandırın.
+
 ### Kurulum
 
 #### Python

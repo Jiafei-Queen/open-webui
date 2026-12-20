@@ -39,6 +39,20 @@
 
 [Explore Open WebUI →](https://docs.openwebui.com/)
 
+### This Fork
+
+This fork builds on upstream Open WebUI with a small set of additions aimed at low-resource self-hosting with external model services:
+
+- **Custom lightweight Docker image** (`Dockerfile.custom`): drops local model runtimes (`torch`, `transformers`, `sentence-transformers`, Whisper, RapidOCR, OpenCV) while keeping local document loaders and Chroma. Embeddings, reranking, STT/TTS, and vision must use external services. The **Custom Docker Image** workflow manually builds multi-arch (`amd64`/`arm64`) images and pushes `ghcr.io/<owner>/<repo>:custom`. See [custom-lightweight-image.md](docs/deployment/custom-lightweight-image.md).
+- **Page-image RAG for scanned PDFs**: scanned pages are summarized with a vision model during ingestion, and retrieved page images are attached to the outgoing vision-model request without being stored in chat history. Configurable via `RAG_PAGE_IMAGES_*` settings.
+- **Outbound image optimization**: optionally downscale and re-encode inline images before sending them to model providers, preserving original files and previews. Disabled by default. See [model-image-optimization.md](docs/features/model-image-optimization.md).
+- **Message History Rail**: a draggable rail of user messages on the left side of the chat with previews and jump-to-message, toggleable and auto-hideable in Interface Settings.
+- **Compact image attachment thumbnails** in chat messages.
+
+**Suitable for**: self-hosters on NAS, Raspberry Pi, or ARM devices who use external AI APIs instead of local model runtimes; users who need vision-model retrieval over scanned PDFs; users on slow connections with image-heavy chat history; and heavy long-chat users who navigate between messages.
+
+**Limitations**: the custom image has no local embedding/reranking models, local Whisper STT/TTS, or local OCR. Configure external services before using Knowledge Base features in that image.
+
 ### Installation
 
 #### Python

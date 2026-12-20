@@ -39,6 +39,20 @@
 
 [Open WebUI 둘러보기 →](https://docs.openwebui.com/)
 
+### 이 포크의 추가 기능
+
+이 포크는 업스트림 Open WebUI를 기반으로 외부 모델 서비스를 사용하는 저사양 셀프 호스팅을 위한 몇 가지 기능을 추가했습니다.
+
+- **커스텀 경량 Docker 이미지** (`Dockerfile.custom`): 로컬 모델 런타임(`torch`, `transformers`, `sentence-transformers`, Whisper, RapidOCR, OpenCV)을 제거하고 로컬 문서 로더와 Chroma는 유지합니다. 임베딩, 리랭킹, 음성 인식/합성, 비전은 외부 서비스를 사용해야 합니다. **Custom Docker Image** 워크플로로 멀티 아키텍처(`amd64`/`arm64`) 이미지를 수동 빌드하여 `ghcr.io/<owner>/<repo>:custom`에 푸시할 수 있습니다. 자세한 내용은 [custom-lightweight-image.md](docs/deployment/custom-lightweight-image.md)를 참고하세요.
+- **스캔 PDF용 페이지 이미지 RAG**: 수집 시 비전 모델로 스캔 페이지를 요약하고, 검색된 페이지 이미지를 채팅 기록에 저장하지 않고 비전 모델 요청에 첨부합니다. `RAG_PAGE_IMAGES_*` 설정으로 구성할 수 있습니다.
+- **전송 이미지 최적화**: 모델 제공자에게 보내기 전에 인라인 이미지를 축소하고 재인코딩할 수 있으며 원본 파일과 미리보기는 유지됩니다. 기본적으로 꺼져 있습니다. 자세한 내용은 [model-image-optimization.md](docs/features/model-image-optimization.md)를 참고하세요.
+- **메시지 기록 레일**: 채팅 왼쪽의 드래그 가능한 사용자 메시지 레일로, 미리보기와 메시지로 이동을 지원하며 인터페이스 설정에서 표시 여부와 자동 숨김을 설정할 수 있습니다.
+- 채팅 메시지의 **간결한 이미지 첨부 썸네일**.
+
+**적합한 사용자**: NAS, 라즈베리 파이, ARM 기기에서 로컬 모델 런타임 대신 외부 AI API로 셀프 호스팅하는 사용자, 스캔 PDF를 비전 모델로 검색해야 하는 사용자, 네트워크가 느리고 이미지가 많은 채팅 기록을 다루는 사용자, 긴 대화에서 메시지 간을 자주 오가는 사용자.
+
+**제한 사항**: 커스텀 이미지에는 로컬 임베딩/리랭킹 모델, 로컬 Whisper 음성 인식/합성, 로컬 OCR이 포함되지 않습니다. 이 이미지에서 지식 베이스 기능을 사용하기 전에 외부 서비스를 구성하세요.
+
 ### 설치
 
 #### Python

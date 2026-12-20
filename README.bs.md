@@ -39,6 +39,20 @@
 
 [Istražite Open WebUI →](https://docs.openwebui.com/)
 
+### Ovaj fork
+
+Ovaj fork se temelji na upstream Open WebUI i dodaje nekoliko funkcija namijenjenih samostalnom hostanju na skromnim resursima s vanjskim servisima modela:
+
+- **Prilagođena lagana Docker slika** (`Dockerfile.custom`): uklanja lokalna okruženja za modele (`torch`, `transformers`, `sentence-transformers`, Whisper, RapidOCR, OpenCV), ali zadržava lokalne učitavače dokumenata i Chroma. Embeddings, reranking, STT/TTS i vizija moraju koristiti vanjske servise. Workflow **Custom Docker Image** ručno gradi multi-arhitektonske slike (`amd64`/`arm64`) i objavljuje `ghcr.io/<owner>/<repo>:custom`. Pogledajte [custom-lightweight-image.md](docs/deployment/custom-lightweight-image.md).
+- **RAG slika stranica za skenirane PDF-ove**: skenirane stranice se tijekom unosa sažimaju modelom vizije, a pronađene slike stranica se prilažu zahtjevu modela vizije bez spremanja u povijest chata. Konfigurira se putem `RAG_PAGE_IMAGES_*`.
+- **Optimizacija odlaznih slika**: opcionalno smanjuje i ponovno kodira inline slike prije slanja pružateljima modela, čuvajući izvorne datoteke i preglede. Prema zadanim postavkama isključeno. Pogledajte [model-image-optimization.md](docs/features/model-image-optimization.md).
+- **Traka povijesti poruka**: povlačiva traka korisničkih poruka s lijeve strane chata s pregledom i skokom na poruku, može se uključiti/isključiti i automatski sakriti u postavkama sučelja.
+- **Kompaktne sličice priloženih slika** u chat porukama.
+
+**Za koga je**: za one koji hostaju na NAS-u, Raspberry Pi-ju ili ARM uređajima i koriste vanjske AI API-je umjesto lokalnih okruženja modela; za one kojima treba pretraga skeniranih PDF-ova modelom vizije; za korisnike sa sporom vezom i poviješću chata bogatom slikama; te za korisnike dugih razgovora koji često skaču između poruka.
+
+**Ograničenja**: prilagođena slika ne sadrži lokalne modele za embedding/reranking, lokalni Whisper STT/TTS ni lokalni OCR. Konfigurirajte vanjske servise prije korištenja funkcija baze znanja u ovoj slici.
+
 ### Instalacija
 
 #### Python

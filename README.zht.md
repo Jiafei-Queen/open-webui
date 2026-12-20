@@ -39,6 +39,20 @@
 
 [探索 Open WebUI →](https://docs.openwebui.com/)
 
+### 本 Fork 新增內容
+
+本 fork 以上游 Open WebUI 為基礎，新增了少量針對低資源自託管與外部模型服務的特性：
+
+- **自訂輕量 Docker 映像**（`Dockerfile.custom`）：移除本機模型執行環境（`torch`、`transformers`、`sentence-transformers`、Whisper、RapidOCR、OpenCV），同時保留本機文件載入器與 Chroma。嵌入、重排、語音辨識/合成與視覺能力需使用外部服務。**Custom Docker Image** 工作流程可手動建置多架構（`amd64`/`arm64`）映像並推送 `ghcr.io/<owner>/<repo>:custom`。詳見 [custom-lightweight-image.md](docs/deployment/custom-lightweight-image.md)。
+- **掃描版 PDF 的頁面影像 RAG**：匯入時使用視覺模型為掃描頁產生摘要；檢索命中的頁面影像會附加到送往視覺模型的請求中，且不會寫入聊天記錄。可透過 `RAG_PAGE_IMAGES_*` 設定調整。
+- **外送圖片最佳化**：可選擇在傳送給模型供應商前縮小並重新編碼內嵌圖片，同時保留原始檔案與預覽。預設關閉。詳見 [model-image-optimization.md](docs/features/model-image-optimization.md)。
+- **訊息歷史跳轉列**：位於聊天左側的可拖曳使用者訊息軌道，支援預覽與跳轉，可在介面設定中開關與自動隱藏。
+- 聊天訊息中的**精簡圖片附件縮圖**。
+
+**適合**：在 NAS、樹莓派或 ARM 裝置上自託管並使用外部 AI API 而非本機模型執行環境的使用者；需要透過視覺模型檢索掃描版 PDF 的使用者；網路較慢且聊天記錄中圖片較多的使用者；需要在長對話中快速定位訊息的重度使用者。
+
+**限制**：自訂映像不包含本機嵌入/重排模型、本機 Whisper 語音辨識/合成或本機 OCR。在該映像中使用知識庫功能前，請先設定外部服務。
+
 ### 安裝
 
 #### Python

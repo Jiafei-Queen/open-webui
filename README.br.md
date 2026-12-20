@@ -39,6 +39,20 @@
 
 [Explore o Open WebUI →](https://docs.openwebui.com/)
 
+### Este fork
+
+Este fork é baseado no Open WebUI upstream e adiciona alguns recursos voltados para auto-hospedagem com poucos recursos e serviços externos de modelos:
+
+- **Imagem Docker leve personalizada** (`Dockerfile.custom`): remove os runtimes locais de modelos (`torch`, `transformers`, `sentence-transformers`, Whisper, RapidOCR, OpenCV), mas mantém os carregadores de documentos locais e o Chroma. Embeddings, reranking, STT/TTS e visão devem usar serviços externos. O workflow **Custom Docker Image** compila manualmente imagens multiarquitetura (`amd64`/`arm64`) e publica `ghcr.io/<owner>/<repo>:custom`. Veja [custom-lightweight-image.md](docs/deployment/custom-lightweight-image.md).
+- **RAG de imagens de página para PDFs digitalizados**: páginas digitalizadas são resumidas com um modelo de visão durante a ingestão, e as imagens recuperadas são anexadas à requisição do modelo de visão sem serem salvas no histórico do chat. Configurável via `RAG_PAGE_IMAGES_*`.
+- **Otimização de imagens enviadas**: opcionalmente reduz e recodifica imagens inline antes de enviá-las aos provedores de modelos, preservando os arquivos originais e as prévias. Desativado por padrão. Veja [model-image-optimization.md](docs/features/model-image-optimization.md).
+- **Barra de histórico de mensagens**: uma barra arrastável de mensagens do usuário no lado esquerdo do chat com prévia e salto até a mensagem, que pode ser ativada/desativada e ocultada automaticamente nas configurações de interface.
+- **Miniaturas compactas de anexos de imagem** nas mensagens do chat.
+
+**Indicado para**: quem auto-hospeda em NAS, Raspberry Pi ou dispositivos ARM usando APIs de IA externas em vez de runtimes locais; quem precisa pesquisar PDFs digitalizados com modelos de visão; quem tem conexão lenta e histórico de chat com muitas imagens; e usuários intensivos de chats longos que navegam entre mensagens.
+
+**Limitações**: a imagem personalizada não inclui modelos locais de embedding/reranking, Whisper local para STT/TTS nem OCR local. Configure serviços externos antes de usar os recursos de Base de Conhecimento nessa imagem.
+
 ### Instalação
 
 #### Python

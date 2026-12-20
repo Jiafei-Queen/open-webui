@@ -39,6 +39,20 @@
 
 [Udforsk Open WebUI →](https://docs.openwebui.com/)
 
+### Dette fork
+
+Denne fork bygger på upstream Open WebUI og tilføjer en række funktioner rettet mod selvhosting på begrænsede ressourcer med eksterne modelservices:
+
+- **Brugerdefineret letvægts Docker-image** (`Dockerfile.custom`): fjerner lokale model-runtimes (`torch`, `transformers`, `sentence-transformers`, Whisper, RapidOCR, OpenCV), men beholder lokale dokumentindlæsere og Chroma. Embeddings, reranking, STT/TTS og vision skal bruge eksterne services. Workflowet **Custom Docker Image** bygger manuelt multi-arkitektur-images (`amd64`/`arm64`) og pusher `ghcr.io/<owner>/<repo>:custom`. Se [custom-lightweight-image.md](docs/deployment/custom-lightweight-image.md).
+- **Sidebillede-RAG til scannede PDF'er**: scannede sider opsummeres med en vision-model under indlæsning, og hentede sidebilleder vedhæftes vision-modellens forespørgsel uden at gemmes i chatloggen. Kan konfigureres via `RAG_PAGE_IMAGES_*`.
+- **Optimering af udgående billeder**: nedskaler og genkode eventuelt inline-billeder før de sendes til modeludbydere, mens originalfiler og forhåndsvisninger bevares. Deaktiveret som standard. Se [model-image-optimization.md](docs/features/model-image-optimization.md).
+- **Beskedhistorik-skinne**: en trækkelig skinne med brugerbeskeder i venstre side af chatten med forhåndsvisning og spring til besked, som kan slås til/fra og auto-skjules i grænsefladeindstillinger.
+- **Kompakte miniaturebilleder af billedvedhæftninger** i chatbeskeder.
+
+**Passer til**: selvhosting på NAS, Raspberry Pi eller ARM-enheder med eksterne AI-API'er i stedet for lokale model-runtimes; brugere, der skal søge i scannede PDF'er med vision-modeller; brugere med langsom forbindelse og billedtunge chatlogs; samt brugere af lange chats, der ofte hopper mellem beskeder.
+
+**Begrænsninger**: det brugerdefinerede image indeholder ikke lokale embedding-/reranking-modeller, lokal Whisper STT/TTS eller lokal OCR. Konfigurer eksterne services, før du bruger Knowledge Base-funktioner i dette image.
+
 ### Installation
 
 #### Python

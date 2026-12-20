@@ -39,6 +39,20 @@
 
 [Open WebUI entdecken →](https://docs.openwebui.com/)
 
+### Dieser Fork
+
+Dieser Fork baut auf dem Upstream-Open-WebUI auf und ergänzt einige Funktionen für ressourcenschonendes Self-Hosting mit externen Modellservices:
+
+- **Benutzerdefiniertes leichtgewichtiges Docker-Image** (`Dockerfile.custom`): entfernt lokale Modell-Laufzeitumgebungen (`torch`, `transformers`, `sentence-transformers`, Whisper, RapidOCR, OpenCV), behält aber die lokalen Dokument-Loader und Chroma. Embeddings, Reranking, STT/TTS und Vision müssen externe Dienste nutzen. Der Workflow **Custom Docker Image** baut manuell Multi-Arch-Images (`amd64`/`arm64`) und pusht `ghcr.io/<owner>/<repo>:custom`. Siehe [custom-lightweight-image.md](docs/deployment/custom-lightweight-image.md).
+- **Seitenbild-RAG für gescannte PDFs**: Gescannte Seiten werden beim Import mit einem Vision-Modell zusammengefasst; gefundene Seitenbilder werden der Anfrage an das Vision-Modell angehängt, ohne im Chatverlauf gespeichert zu werden. Konfigurierbar über `RAG_PAGE_IMAGES_*`.
+- **Optimierung ausgehender Bilder**: Inline-Bilder können vor dem Senden an Modellanbieter optional verkleinert und neu kodiert werden; Originaldateien und Vorschauen bleiben unverändert. Standardmäßig deaktiviert. Siehe [model-image-optimization.md](docs/features/model-image-optimization.md).
+- **Nachrichtenverlauf-Leiste**: Eine ziehbare Leiste der Benutzernachrichten am linken Chatrand mit Vorschau und Sprung zur Nachricht, in den Oberflächeneinstellungen umschaltbar und automatisch ausblendbar.
+- **Kompakte Vorschaubilder für Bildanhänge** in Chatnachrichten.
+
+**Geeignet für**: Self-Hoster auf NAS, Raspberry Pi oder ARM-Geräten, die externe KI-APIs statt lokaler Modell-Laufzeitumgebungen nutzen; Nutzer, die gescannte PDFs per Vision-Modell durchsuchen möchten; Nutzer mit langsamer Verbindung und bilderreichem Chatverlauf sowie Vielnutzer langer Chats, die zwischen Nachrichten springen.
+
+**Einschränkungen**: Das benutzerdefinierte Image enthält keine lokalen Embedding-/Reranking-Modelle, kein lokales Whisper-STT/TTS und kein lokales OCR. Konfigurieren Sie externe Dienste, bevor Sie Wissensdatenbank-Funktionen in diesem Image verwenden.
+
 ### Installation
 
 #### Python

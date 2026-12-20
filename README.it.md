@@ -39,6 +39,20 @@
 
 [Esplora Open WebUI →](https://docs.openwebui.com/)
 
+### Questo fork
+
+Questo fork si basa su Open WebUI upstream e aggiunge alcune funzionalità pensate per il self-hosting su risorse limitate con servizi di modelli esterni:
+
+- **Immagine Docker leggera personalizzata** (`Dockerfile.custom`): rimuove i runtime locali dei modelli (`torch`, `transformers`, `sentence-transformers`, Whisper, RapidOCR, OpenCV) mantenendo i loader di documenti locali e Chroma. Embedding, reranking, STT/TTS e visione devono usare servizi esterni. Il workflow **Custom Docker Image** compila manualmente immagini multi-architettura (`amd64`/`arm64`) e pubblica `ghcr.io/<owner>/<repo>:custom`. Vedi [custom-lightweight-image.md](docs/deployment/custom-lightweight-image.md).
+- **RAG con immagini di pagina per PDF scansionati**: durante l'ingestione le pagine scansionate vengono riassunte con un modello di visione; le immagini recuperate vengono allegate alla richiesta al modello di visione senza essere salvate nella cronologia chat. Configurabile con `RAG_PAGE_IMAGES_*`.
+- **Ottimizzazione delle immagini in uscita**: ridimensiona e ricodifica facoltativamente le immagini inline prima di inviarle ai provider dei modelli, preservando file originali e anteprime. Disattivata per impostazione predefinita. Vedi [model-image-optimization.md](docs/features/model-image-optimization.md).
+- **Barra della cronologia dei messaggi**: una barra trascinabile dei messaggi utente a sinistra della chat con anteprima e salto al messaggio, attivabile/disattivabile e nascondibile automaticamente nelle impostazioni dell'interfaccia.
+- **Miniature compatte degli allegati immagine** nei messaggi della chat.
+
+**Adatto a**: chi ospita su NAS, Raspberry Pi o dispositivi ARM usando API AI esterne invece di runtime locali; chi deve ricercare PDF scansionati tramite modelli di visione; chi ha connessioni lente e cronologie con molte immagini; e chi usa intensamente chat lunghe e naviga tra i messaggi.
+
+**Limitazioni**: l'immagine personalizzata non include modelli locali di embedding/reranking, Whisper locale per STT/TTS né OCR locale. Configura servizi esterni prima di usare le funzioni Knowledge Base in questa immagine.
+
 ### Installazione
 
 #### Python

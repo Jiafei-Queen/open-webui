@@ -39,6 +39,20 @@
 
 [Khám phá Open WebUI →](https://docs.openwebui.com/)
 
+### Bản fork này
+
+Bản fork này dựa trên Open WebUI gốc và bổ sung một số tính năng hướng đến việc tự triển khai trên tài nguyên hạn chế với các dịch vụ mô hình bên ngoài:
+
+- **Image Docker nhẹ tùy chỉnh** (`Dockerfile.custom`): loại bỏ các runtime mô hình cục bộ (`torch`, `transformers`, `sentence-transformers`, Whisper, RapidOCR, OpenCV) nhưng vẫn giữ các bộ nạp tài liệu cục bộ và Chroma. Embedding, xếp hạng lại, STT/TTS và thị giác phải dùng dịch vụ bên ngoài. Quy trình **Custom Docker Image** có thể tự build image đa kiến trúc (`amd64`/`arm64`) và đẩy lên `ghcr.io/<owner>/<repo>:custom`. Xem [custom-lightweight-image.md](docs/deployment/custom-lightweight-image.md).
+- **RAG hình ảnh trang cho PDF quét**: khi nhập tài liệu, các trang quét được tóm tắt bằng mô hình thị giác; hình ảnh trang được truy xuất sẽ được đính kèm vào yêu cầu gửi mô hình thị giác mà không lưu vào lịch sử trò chuyện. Có thể cấu hình qua `RAG_PAGE_IMAGES_*`.
+- **Tối ưu hóa hình ảnh gửi đi**: tùy chọn thu nhỏ và mã hóa lại hình ảnh nhúng trước khi gửi đến nhà cung cấp mô hình, giữ nguyên tệp gốc và bản xem trước. Mặc định tắt. Xem [model-image-optimization.md](docs/features/model-image-optimization.md).
+- **Thanh lịch sử tin nhắn**: thanh tin nhắn người dùng có thể kéo ở bên trái cuộc trò chuyện với xem trước và nhảy đến tin nhắn, có thể bật/tắt và tự động ẩn trong cài đặt giao diện.
+- **Hình thu nhỏ gọn cho tệp đính kèm hình ảnh** trong tin nhắn trò chuyện.
+
+**Phù hợp với**: người tự triển khai trên NAS, Raspberry Pi hoặc thiết bị ARM dùng API AI bên ngoài thay vì runtime mô hình cục bộ; người cần truy xuất PDF quét bằng mô hình thị giác; người có kết nối chậm với lịch sử trò chuyện nhiều hình ảnh; và người dùng thường xuyên di chuyển giữa các tin nhắn trong cuộc trò chuyện dài.
+
+**Hạn chế**: image tùy chỉnh không có mô hình embedding/xếp hạng lại cục bộ, Whisper STT/TTS cục bộ hay OCR cục bộ. Hãy cấu hình dịch vụ bên ngoài trước khi dùng tính năng Cơ sở tri thức trong image này.
+
 ### Cài đặt
 
 #### Python

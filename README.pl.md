@@ -39,6 +39,20 @@
 
 [Poznaj Open WebUI →](https://docs.openwebui.com/)
 
+### Ten fork
+
+Ten fork opiera się na upstreamowym Open WebUI i dodaje kilka funkcji przeznaczonych do samodzielnego hostowania na ograniczonych zasobach z zewnętrznymi usługami modeli:
+
+- **Niestandardowy lekki obraz Docker** (`Dockerfile.custom`): usuwa lokalne środowiska uruchomieniowe modeli (`torch`, `transformers`, `sentence-transformers`, Whisper, RapidOCR, OpenCV), zachowując lokalne loadery dokumentów i Chroma. Embeddingi, reranking, STT/TTS i wizja muszą korzystać z usług zewnętrznych. Workflow **Custom Docker Image** ręcznie buduje obrazy wieloarchitekturowe (`amd64`/`arm64`) i publikuje `ghcr.io/<owner>/<repo>:custom`. Zobacz [custom-lightweight-image.md](docs/deployment/custom-lightweight-image.md).
+- **RAG obrazów stron dla skanowanych PDF-ów**: skanowane strony są streszczane przez model wizyjny podczas indeksowania, a pobrane obrazy stron są dołączane do żądania modelu wizyjnego bez zapisywania w historii czatu. Konfiguracja przez `RAG_PAGE_IMAGES_*`.
+- **Optymalizacja obrazów wychodzących**: opcjonalnie zmniejsza i ponownie koduje obrazy inline przed wysłaniem do dostawców modeli, zachowując oryginalne pliki i podglądy. Domyślnie wyłączone. Zobacz [model-image-optimization.md](docs/features/model-image-optimization.md).
+- **Pasek historii wiadomości**: przeciągany pasek wiadomości użytkownika po lewej stronie czatu z podglądem i przeskakiwaniem do wiadomości, z możliwością włączenia/wyłączenia i automatycznego ukrywania w ustawieniach interfejsu.
+- **Kompaktowe miniatury załączników obrazów** w wiadomościach czatu.
+
+**Dla kogo**: osoby hostujące na NAS, Raspberry Pi lub urządzeniach ARM i korzystające z zewnętrznych API AI zamiast lokalnych środowisk modeli; osoby potrzebujące wyszukiwania w skanowanych PDF-ach modelem wizyjnym; osoby z wolnym łączem i historią czatu pełną obrazów; oraz użytkownicy długich rozmów często przeskakujący między wiadomościami.
+
+**Ograniczenia**: niestandardowy obraz nie zawiera lokalnych modeli embeddingu/rerankingu, lokalnego Whisper STT/TTS ani lokalnego OCR. Przed użyciem funkcji bazy wiedzy w tym obrazie skonfiguruj zewnętrzne usługi.
+
 ### Instalacja
 
 #### Python
