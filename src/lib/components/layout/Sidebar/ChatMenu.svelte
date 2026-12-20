@@ -21,6 +21,7 @@
 	import { movePin } from '$lib/stores/pins';
 	import { createMessagesList, removeAllDetails } from '$lib/utils';
 	import { saveChatPdf, saveTextPdf } from '$lib/utils/pdf';
+	import { ChatExportTooLongError, createChatImage } from '$lib/utils/chatImage';
 	import { getOutputText } from '$lib/components/chat/Messages/structuredOutput';
 	import ArchiveBoxIcon from '$lib/components/icons/ArchiveBox.svelte';
 	import CopyIcon from './icons/Copy.svelte';
@@ -117,6 +118,22 @@
 		await tick();
 		try {
 			await saveChatPdf(document.getElementById('full-messages-container')!, filename);
+		} finally {
+			showFullMessages = false;
+		}
+	};
+
+	const downloadImage = async () => {
+		chat = await getChatById(getAccessToken(), chatId);
+		if (!chat) {
+			return;
+		}
+
+		showFullMessages = true;
+		await tick();
+		try {
+			const blob = await createChatImage(document.getElementById('full-messages-container')!);
+			saveAs(blob, `chat-${chat.chat.title}.jpg`);
 		} finally {
 			showFullMessages = false;
 		}
@@ -244,6 +261,24 @@
 						}}
 					>
 						<div class="flex items-center line-clamp-1">{$i18n.t('PDF document (.pdf)')}</div>
+					</button>
+
+					<button
+						role="menuitem"
+						draggable="false"
+						class="flex h-[1.6875rem] gap-2 items-center rounded-xl px-2 text-[0.8125rem] cursor-pointer hover:bg-base-100 dark:hover:bg-base-900 select-none w-full"
+						on:click={() => {
+							dropdown.close();
+							toast.promise(downloadImage(), {
+								loading: $i18n.t('Preparing download...'),
+								error: (error) =>
+									error instanceof ChatExportTooLongError
+										? $i18n.t('Chat is too long to export as a single image')
+										: $i18n.t('Download failed')
+							});
+						}}
+					>
+						<div class="flex items-center line-clamp-1">{$i18n.t('Long image (.jpg)')}</div>
 					</button>
 				</DropdownSub>
 			{/if}

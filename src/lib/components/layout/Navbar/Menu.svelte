@@ -8,6 +8,7 @@
 
 	import { copyToClipboard, createMessagesList, removeAllDetails } from '$lib/utils';
 	import { saveChatPdf, saveTextPdf } from '$lib/utils/pdf';
+	import { ChatExportTooLongError, createChatImage } from '$lib/utils/chatImage';
 	import { getOutputText } from '$lib/components/chat/Messages/structuredOutput';
 
 	import {
@@ -102,6 +103,17 @@
 		await tick();
 		try {
 			await saveChatPdf(document.getElementById('full-messages-container')!, filename);
+		} finally {
+			showFullMessages = false;
+		}
+	};
+
+	const downloadImage = async () => {
+		showFullMessages = true;
+		await tick();
+		try {
+			const blob = await createChatImage(document.getElementById('full-messages-container')!);
+			saveAs(blob, `chat-${chat.chat.title}.jpg`);
 		} finally {
 			showFullMessages = false;
 		}
@@ -281,6 +293,23 @@
 						}}
 					>
 						<div class="flex items-center line-clamp-1">{$i18n.t('PDF document (.pdf)')}</div>
+					</button>
+
+					<button
+						draggable="false"
+						class="flex h-[1.6875rem] w-full items-center gap-2 rounded-xl px-2 text-[0.8125rem] cursor-pointer select-none hover:bg-base-50/40 dark:hover:bg-base-800/40"
+						on:click={() => {
+							dropdown.close();
+							toast.promise(downloadImage(), {
+								loading: $i18n.t('Preparing download...'),
+								error: (error) =>
+									error instanceof ChatExportTooLongError
+										? $i18n.t('Chat is too long to export as a single image')
+										: $i18n.t('Download failed')
+							});
+						}}
+					>
+						<div class="flex items-center line-clamp-1">{$i18n.t('Long image (.jpg)')}</div>
 					</button>
 				</DropdownSub>
 			{/if}
