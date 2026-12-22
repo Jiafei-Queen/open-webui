@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "新しいバージョンが利用可能になったときに、管理者にポップアップ通知を表示します。",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "新しいバージョンのポップアップ通知",
 	"settings.personal.interface.uiScale.label": "UIの拡大率",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "新しいチャットでウェブ検索を利用できるかどうかを設定します。",
 	"settings.personal.interface.webSearchInChat.label": "チャットでウェブ検索",
 	"settings.personal.interface.widescreenMode.description": "大きな画面でチャットの表示幅を広げます。",

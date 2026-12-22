@@ -5132,6 +5132,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Afficher les notifications pour les nouvelles mises à jour.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Notifications éphémères pour les nouvelles mises à jour",
 	"settings.personal.interface.uiScale.label": "Zoom de l'interface utilisateur",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Activer la recherche Web dans la conversation.",
 	"settings.personal.interface.webSearchInChat.label": "Recherche web depuis la conversation",
 	"settings.personal.interface.widescreenMode.description": "Utiliser une mise en page de conversation plus large sur les grands écrans.",

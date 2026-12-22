@@ -5132,6 +5132,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Afișează administratorilor notificări toast când sunt disponibile versiuni noi.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Notificări toast pentru actualizări noi",
 	"settings.personal.interface.uiScale.label": "Scala interfeței",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Setați disponibilitatea căutării web pentru conversațiile noi.",
 	"settings.personal.interface.webSearchInChat.label": "Căutare web în conversație",
 	"settings.personal.interface.widescreenMode.description": "Folosește un aspect mai lat al conversației pe ecranele mari.",

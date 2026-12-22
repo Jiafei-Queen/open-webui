@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "يېڭى نەشرلەر چىققاندا باشقۇرغۇچىلارغا يېڭىلاش ئۇقتۇرۇشىنى كۆرسىتىڭ.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "يېڭىلىق ئۇقتۇرۇشى (toast)",
 	"settings.personal.interface.uiScale.label": "UI كۆلىمى",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "يېڭى سۆھبەتلەردە تور ئىزدەشنىڭ قوزغىتىلىش ھالىتىنى بەلگىلەڭ.",
 	"settings.personal.interface.webSearchInChat.label": "سۆھبەتتە تور ئىزدەش",
 	"settings.personal.interface.widescreenMode.description": "چوڭ ئېكرانلاردا تېخىمۇ كەڭ سۆھبەت ئورۇنلاشتۇرۇشىنى ئىشلىتىڭ.",

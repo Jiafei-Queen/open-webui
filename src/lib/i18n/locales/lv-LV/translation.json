@@ -5132,6 +5132,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Rādīt administratoriem uznirstošos paziņojumus par atjauninājumiem, ja ir pieejamas jaunas versijas.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Uznirstošie paziņojumi par jauniem atjauninājumiem",
 	"settings.personal.interface.uiScale.label": "Saskarnes mērogs",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Iestatiet tīmekļa meklēšanas pieejamību jaunām tērzēšanām.",
 	"settings.personal.interface.webSearchInChat.label": "Tīmekļa meklēšana tērzēšanā",
 	"settings.personal.interface.widescreenMode.description": "Izmantot platāku tērzēšanas izkārtojumu lielos ekrānos.",

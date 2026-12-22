@@ -5173,6 +5173,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Prikaži skrbnikom obvestila o posodobitvah, ko so na voljo nove različice.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Toast Notifications for New Updates",
 	"settings.personal.interface.uiScale.label": "Merilo vmesnika",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Nastavi razpoložljivost spletnega iskanja za nove pogovore.",
 	"settings.personal.interface.webSearchInChat.label": "Web Search in Chat",
 	"settings.personal.interface.widescreenMode.description": "Uporabi širšo postavitev pogovora na velikih zaslonih.",

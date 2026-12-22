@@ -5132,6 +5132,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Mostrar la notificació d'actualització als administradors quan hi hagi versions noves disponibles.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Notificacions Toast de noves actualitzacions",
 	"settings.personal.interface.uiScale.label": "Mida de la interfície gràfica",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Establir la disponibilitat de cerca web per a xats nous.",
 	"settings.personal.interface.webSearchInChat.label": "Cerca a internet al xat",
 	"settings.personal.interface.widescreenMode.description": "Utilitzar un disseny de xat més ampli en pantalles grans.",

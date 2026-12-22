@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Mostra notificacións emerxentes de actualización aos administradores cando hai novas versións dispoñibles.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Notificacions emergentes para novas actualizacions",
 	"settings.personal.interface.uiScale.label": "Escala da interface",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Establece a dispoñibilidade da busca na web para os novos chats.",
 	"settings.personal.interface.webSearchInChat.label": "Búsqueda web en chat",
 	"settings.personal.interface.widescreenMode.description": "Usa unha disposición de chat máis ancha en pantallas grandes.",

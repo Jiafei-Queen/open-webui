@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "नए संस्करण उपलब्ध होने पर व्यवस्थापकों को अपडेट की टोस्ट सूचनाएँ दिखाएँ.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "नए अपडेट की टोस्ट सूचनाएँ",
 	"settings.personal.interface.uiScale.label": "UI का आकार",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "नई चैट के लिए वेब खोज की उपलब्धता सेट करें.",
 	"settings.personal.interface.webSearchInChat.label": "चैट में वेब खोज",
 	"settings.personal.interface.widescreenMode.description": "बड़े डिस्प्ले पर अधिक चौड़ा चैट लेआउट इस्तेमाल करें.",

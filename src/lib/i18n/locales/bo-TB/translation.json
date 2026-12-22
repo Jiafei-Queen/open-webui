@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "པར་གཞི་གསར་པ་ཡོད་སྐབས་དོ་དམ་པར་གསར་སྒྱུར་བརྡ་ཐོ་སྟོན་པ།",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "གསར་སྒྱུར་གསར་པའི་ཆེད་དུ་ Toast བརྡ་ཁྱབ།",
 	"settings.personal.interface.uiScale.label": "འཆར་ངོས་ཀྱི་ཆེ་ཆུང་།",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "ཁ་བརྡ་གསར་པའི་དྲ་བ་འཚོལ་བཤེར་བེད་སྤྱོད་ཆོག་མིན་འཇོག་པ།",
 	"settings.personal.interface.webSearchInChat.label": "ཁ་བརྡའི་ནང་དྲ་བའི་འཚོལ་བཤེར།",
 	"settings.personal.interface.widescreenMode.description": "འཆར་ཤེལ་ཆེ་བའི་ཐོག་ཁ་བརྡའི་བཀོད་པ་ཞེང་ཆེ་བ་སྤྱོད་པ།",

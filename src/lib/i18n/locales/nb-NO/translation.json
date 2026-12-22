@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Vis oppdateringsvarsler til administratorer når nye versjoner er tilgjengelige.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Hurtigmelding-notifikasjon for nye oppdateringer",
 	"settings.personal.interface.uiScale.label": "UI-skalering",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Angi om nettsøk er tilgjengelig i nye chatter.",
 	"settings.personal.interface.webSearchInChat.label": "Nettsøk i chat",
 	"settings.personal.interface.widescreenMode.description": "Bruk et bredere chatoppsett på store skjermer.",

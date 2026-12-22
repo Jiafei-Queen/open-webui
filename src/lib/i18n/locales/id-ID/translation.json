@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Tampilkan notifikasi toast pembaruan kepada admin saat versi baru tersedia.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Notifikasi Toast untuk Pembaruan Baru",
 	"settings.personal.interface.uiScale.label": "Skala UI",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Atur ketersediaan pencarian web untuk obrolan baru.",
 	"settings.personal.interface.webSearchInChat.label": "Pencarian Web di Obrolan",
 	"settings.personal.interface.widescreenMode.description": "Gunakan tata letak obrolan yang lebih lebar pada layar besar.",

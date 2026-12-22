@@ -5173,6 +5173,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Rodo administratoriams iššokančius pranešimus apie atnaujinimus, kai yra naujų versijų.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Iššokantys pranešimai apie atnaujinimus",
 	"settings.personal.interface.uiScale.label": "Sąsajos mastelis",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Nustato interneto paieškos prieinamumą naujiems pokalbiams.",
 	"settings.personal.interface.webSearchInChat.label": "Interneto paieška pokalbyje",
 	"settings.personal.interface.widescreenMode.description": "Naudoja platesnį pokalbio išdėstymą dideliuose ekranuose.",

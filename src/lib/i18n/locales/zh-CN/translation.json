@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "当有新版本可用时向管理员显示更新提示。",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "检测到新版本时显示更新通知",
 	"settings.personal.interface.uiScale.label": "界面缩放比例",
+	"settings.personal.interface.userMessageCard.description": "将你自己的消息显示为一个圆角卡片，包含正文、附件与操作按钮。",
+	"settings.personal.interface.userMessageCard.label": "用户消息卡片显示",
 	"settings.personal.interface.webSearchInChat.description": "设置新对话的网络搜索可用性。",
 	"settings.personal.interface.webSearchInChat.label": "在对话时进行联网搜索",
 	"settings.personal.interface.widescreenMode.description": "在大屏幕上使用更宽的对话布局。",

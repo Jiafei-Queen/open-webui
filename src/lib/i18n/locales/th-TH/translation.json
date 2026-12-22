@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "แสดงการแจ้งเตือนแบบ Toast เกี่ยวกับอัปเดตแก่ผู้ดูแลระบบเมื่อมีเวอร์ชันใหม่",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "การแจ้งเตือนแบบ Toast สำหรับอัปเดตใหม่",
 	"settings.personal.interface.uiScale.label": "ขนาดส่วนติดต่อผู้ใช้",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "ตั้งค่าความพร้อมใช้งานของการค้นหาเว็บสำหรับแชทใหม่",
 	"settings.personal.interface.webSearchInChat.label": "การค้นหาเว็บในการแชท",
 	"settings.personal.interface.widescreenMode.description": "ใช้เลย์เอาต์แชทที่กว้างขึ้นบนหน้าจอขนาดใหญ่",

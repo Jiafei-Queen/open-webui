@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "নতুন সংস্করণ এলে প্রশাসকদের আপডেটের টোস্ট নোটিফিকেশন দেখান।",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "নতুন আপডেটের টোস্ট নোটিফিকেশন",
 	"settings.personal.interface.uiScale.label": "ইন্টারফেসের স্কেল",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "নতুন চ্যাটে ওয়েব অনুসন্ধানের উপলব্ধতা নির্ধারণ করুন।",
 	"settings.personal.interface.webSearchInChat.label": "চ্যাটে ওয়েব অনুসন্ধান",
 	"settings.personal.interface.widescreenMode.description": "বড় ডিসপ্লেতে চ্যাটের প্রশস্ত লেআউট ব্যবহার করুন।",

@@ -5132,6 +5132,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "הצגת הודעות קופצות על עדכונים למנהלים כשגרסאות חדשות זמינות.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "הודעות קופצות על עדכונים חדשים",
 	"settings.personal.interface.uiScale.label": "קנה מידה של הממשק",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "הגדרת הזמינות של חיפוש באינטרנט בצ'אטים חדשים.",
 	"settings.personal.interface.webSearchInChat.label": "חיפוש באינטרנט בצ'אט",
 	"settings.personal.interface.widescreenMode.description": "שימוש בפריסת צ'אט רחבה יותר במסכים גדולים.",

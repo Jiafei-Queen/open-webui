@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Hiển thị thông báo nhanh về cập nhật cho quản trị viên khi có phiên bản mới.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Thông báo nhanh cho các cập nhật mới",
 	"settings.personal.interface.uiScale.label": "Tỷ lệ giao diện",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Đặt khả năng dùng tìm kiếm web cho các chat mới.",
 	"settings.personal.interface.webSearchInChat.label": "Tìm kiếm Web trong Chat",
 	"settings.personal.interface.widescreenMode.description": "Dùng bố cục chat rộng hơn trên màn hình lớn.",

@@ -5132,6 +5132,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Mostra agli amministratori una notifica quando sono disponibili nuove versioni.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Notifiche toast per nuovi aggiornamenti",
 	"settings.personal.interface.uiScale.label": "Scala dell'interfaccia",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Imposta la disponibilità della ricerca web per le nuove chat.",
 	"settings.personal.interface.webSearchInChat.label": "Ricerca Web in chat",
 	"settings.personal.interface.widescreenMode.description": "Usa un layout della chat più ampio sui display grandi.",

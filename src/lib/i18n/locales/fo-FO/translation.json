@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Vís dagføringarfráboðanir til fyrisitarar, tá nýggjar útgávur eru tøkar.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Pop-up-fráboðanir um nýggjar dagføringar",
 	"settings.personal.interface.uiScale.label": "UI-stødd",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Set atgongd til vevleiting fyri nýggj kjatt.",
 	"settings.personal.interface.webSearchInChat.label": "Vevleiting í kjatti",
 	"settings.personal.interface.widescreenMode.description": "Nýt eitt breiðari kjattsnið á stórum skermum.",

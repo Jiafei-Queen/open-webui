@@ -5132,6 +5132,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Приказује администраторима обавештења о ажурирању када су доступне нове верзије.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Тост-обавештења за нове исправке",
 	"settings.personal.interface.uiScale.label": "Размера интерфејса",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Подесите доступност веб претраге за нова ћаскања.",
 	"settings.personal.interface.webSearchInChat.label": "Веб претрага у ћаскању",
 	"settings.personal.interface.widescreenMode.description": "Користи шири распоред ћаскања на великим екранима.",

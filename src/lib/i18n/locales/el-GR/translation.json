@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Εμφανίζει στους διαχειριστές ειδοποιήσεις toast για ενημερώσεις όταν υπάρχουν νέες εκδόσεις.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Ειδοποιήσεις Toast για νέες ενημερώσεις",
 	"settings.personal.interface.uiScale.label": "Κλίμακα διεπαφής",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Ορίστε τη διαθεσιμότητα της αναζήτησης στο διαδίκτυο για νέες συνομιλίες.",
 	"settings.personal.interface.webSearchInChat.label": "Αναζήτηση στο διαδίκτυο στη συνομιλία",
 	"settings.personal.interface.widescreenMode.description": "Χρησιμοποιεί ευρύτερη διάταξη συνομιλίας σε μεγάλες οθόνες.",

@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Показване на кратки известия за обновяване на администраторите при налични нови версии.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Изскачащи известия за нови актуализации",
 	"settings.personal.interface.uiScale.label": "Мащаб на интерфейса",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Задаване на достъпността на търсенето в интернет за нови чатове.",
 	"settings.personal.interface.webSearchInChat.label": "Уеб търсене в чата",
 	"settings.personal.interface.widescreenMode.description": "Използване на по-широко оформление на чата на големи екрани.",

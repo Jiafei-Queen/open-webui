@@ -5173,6 +5173,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Показывать администраторам уведомления об обновлениях, когда доступны новые версии.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Всплывающие уведомления о новых обновлениях",
 	"settings.personal.interface.uiScale.label": "Масштаб интерфейса",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Задайте доступность веб-поиска для новых чатов.",
 	"settings.personal.interface.webSearchInChat.label": "Веб-поиск в чате",
 	"settings.personal.interface.widescreenMode.description": "Использовать более широкую компоновку чата на больших экранах.",

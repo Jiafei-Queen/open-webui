@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Tunjukkan pemberitahuan ringkas tentang kemas kini kepada pentadbir apabila versi baharu tersedia.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Pemberitahuan Ringkas untuk Kemas Kini Baharu",
 	"settings.personal.interface.uiScale.label": "Skala UI",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Tetapkan ketersediaan carian web untuk chat baharu.",
 	"settings.personal.interface.webSearchInChat.label": "Carian Web dalam Chat",
 	"settings.personal.interface.widescreenMode.description": "Gunakan reka letak chat yang lebih luas pada paparan besar.",

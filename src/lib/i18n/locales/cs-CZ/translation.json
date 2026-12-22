@@ -5173,6 +5173,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Při dostupnosti nových verzí zobrazovat správcům krátká oznámení o aktualizaci.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Vyskakovací oznámení o nových aktualizacích",
 	"settings.personal.interface.uiScale.label": "Měřítko rozhraní",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Nastavit dostupnost vyhledávání na webu pro nové konverzace.",
 	"settings.personal.interface.webSearchInChat.label": "Vyhledávání na webu v konverzaci",
 	"settings.personal.interface.widescreenMode.description": "Na velkých obrazovkách použít širší rozvržení konverzace.",

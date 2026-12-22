@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "هنگامی که نسخه\u200cهای جدید در دسترس هستند، اعلان\u200cهای پاپ\u200cآپ به\u200cروزرسانی را به مدیران نمایش دهید.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "اعلان\u200cهای پاپ\u200cآپ برای به\u200cروزرسانی\u200cهای جدید",
 	"settings.personal.interface.uiScale.label": "مقیاس رابط کاربری",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "در دسترس بودن جستجوی وب را برای گفتگوهای جدید تنظیم کنید.",
 	"settings.personal.interface.webSearchInChat.label": "جستجوی وب در گفتگو",
 	"settings.personal.interface.widescreenMode.description": "در نمایشگرهای بزرگ از چیدمان گفتگوی عریض\u200cتر استفاده کنید.",

@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Ipakita ang mugbong mga pahibalo sa update ngadto sa mga administrador kon adunay bag-ong bersiyon.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Mugbong mga pahibalo alang sa bag-ong mga update",
 	"settings.personal.interface.uiScale.label": "Sukod sa interface",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Itakda kon magamit ba ang pagpangita sa web sa bag-ong mga panaghisgot.",
 	"settings.personal.interface.webSearchInChat.label": "Pagpangita sa web sulod sa panaghisgot",
 	"settings.personal.interface.widescreenMode.description": "Gamita ang mas lapad nga han-ay sa panaghisgot sa dagkong screen.",

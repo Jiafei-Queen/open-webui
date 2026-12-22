@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Frissítési felugró értesítések megjelenítése az adminisztrátoroknak új verziók elérhetőségekor.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Felugró értesítések az új frissítésekről",
 	"settings.personal.interface.uiScale.label": "Felület méretezése",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "A webes keresés elérhetőségének beállítása az új beszélgetésekhez.",
 	"settings.personal.interface.webSearchInChat.label": "Webes keresés a csevegésben",
 	"settings.personal.interface.widescreenMode.description": "Szélesebb beszélgetési elrendezés használata nagy kijelzőkön.",

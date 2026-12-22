@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "புதிய பதிப்புகள் கிடைக்கும்போது நிர்வாகிகளுக்குப் புதுப்பிப்பு டோஸ்ட் அறிவிப்புகளைக் காட்டவும்.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "புதிய புதுப்பிப்புகளுக்கான டோஸ்ட் அறிவிப்புகள்",
 	"settings.personal.interface.uiScale.label": "UI அளவுகோல்",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "புதிய அரட்டைகளுக்கான இணையத் தேடல் கிடைப்பை அமைக்கவும்.",
 	"settings.personal.interface.webSearchInChat.label": "அரட்டையில் இணையத் தேடல்",
 	"settings.personal.interface.widescreenMode.description": "பெரிய திரைகளில் அகலமான அரட்டை அமைப்பைப் பயன்படுத்தவும்.",

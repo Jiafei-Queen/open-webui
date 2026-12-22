@@ -5132,6 +5132,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Prikaži administratorima obavijesti o ažuriranju kada su dostupne nove verzije.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Iskačuće obavijesti o novim ažuriranjima",
 	"settings.personal.interface.uiScale.label": "Skala sučelja",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Postavi dostupnost internet pretrage za nove razgovore.",
 	"settings.personal.interface.webSearchInChat.label": "Internet pretraga u razgovoru",
 	"settings.personal.interface.widescreenMode.description": "Koristi širi raspored razgovora na velikim ekranima.",

@@ -5255,6 +5255,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "عرض إشعارات التحديث للمشرفين عند توفر إصدارات جديدة.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "إشعارات منبثقة للتحديثات الجديدة",
 	"settings.personal.interface.uiScale.label": "مقياس واجهة المستخدم",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "عيّن مدى إتاحة البحث في الويب للمحادثات الجديدة.",
 	"settings.personal.interface.webSearchInChat.label": "بحث ويب داخل المحادثة",
 	"settings.personal.interface.widescreenMode.description": "استخدام تخطيط أوسع للمحادثة على الشاشات الكبيرة.",

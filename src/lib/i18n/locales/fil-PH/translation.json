@@ -5093,6 +5093,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Magpakita ng mga toast ng update sa mga admin kapag may mga bagong bersyong magagamit.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Mga Abisong Toast para sa mga Bagong Update",
 	"settings.personal.interface.uiScale.label": "Laki ng UI",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Itakda kung magagamit ang paghahanap sa web sa mga bagong chat.",
 	"settings.personal.interface.webSearchInChat.label": "Paghahanap sa Web sa Chat",
 	"settings.personal.interface.widescreenMode.description": "Gumamit ng mas malapad na layout ng chat sa malalaking display.",

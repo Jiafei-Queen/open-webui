@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Yangi versiyalar mavjud bölganda administratorlarga yangilaniş bildirişnomalarini körsatiş.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Yangi yangilanişlar haqida bildirişnomalar",
 	"settings.personal.interface.uiScale.label": "UI masştabi",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Yangi chatlar uçun veb-qidiruv mavjudligini sozlang.",
 	"settings.personal.interface.webSearchInChat.label": "Chatda veb-qidiruv",
 	"settings.personal.interface.widescreenMode.description": "Katta ekranlarda kengroq chat körinişidan foydalaniş.",

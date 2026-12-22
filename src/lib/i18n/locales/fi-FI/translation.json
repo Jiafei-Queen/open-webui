@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Näytä päivitysilmoitukset ylläpitäjille, kun uusia versioita on saatavilla.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Ilmoituspopuppien näyttäminen uusista päivityksistä",
 	"settings.personal.interface.uiScale.label": "Käyttöliittymän koko",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Aseta verkkohakujen saatavuus uusille keskusteluille.",
 	"settings.personal.interface.webSearchInChat.label": "Verkkohaku keskustelussa",
 	"settings.personal.interface.widescreenMode.description": "Käytä laajempaa keskustelun asettelua suurilla näytöillä.",

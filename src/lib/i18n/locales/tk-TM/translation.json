@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Täze wersiýalar elýeterli bolanda adminlere täzelenme bildirişlerini görkeziň.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Täze Täzelenmeler üçin Bildirişler",
 	"settings.personal.interface.uiScale.label": "UI Masştaby",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Täze çatlar üçin internetde gözlegiň elýeterliligini belläň.",
 	"settings.personal.interface.webSearchInChat.label": "Çatda Internetde Gözleg",
 	"settings.personal.interface.widescreenMode.description": "Uly ekranlarda has giň çat ýerleşişini ulanyň.",

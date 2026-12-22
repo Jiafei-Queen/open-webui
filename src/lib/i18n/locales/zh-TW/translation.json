@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "有新版本可用時向管理者顯示更新推播通知。",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "快顯通知新的更新",
 	"settings.personal.interface.uiScale.label": "介面縮放比例",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "設定搜尋能力是否在新的聊天室窗可以使用",
 	"settings.personal.interface.webSearchInChat.label": "在對話中進行網路搜尋",
 	"settings.personal.interface.widescreenMode.description": "在大螢幕顯示器上使用較寬的對話版面配置。",

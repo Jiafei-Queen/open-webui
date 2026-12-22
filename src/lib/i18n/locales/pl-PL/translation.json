@@ -5173,6 +5173,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Pokazuj administratorom powiadomienia o dostępności nowych wersji.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Powiadomienia o aktualizacjach",
 	"settings.personal.interface.uiScale.label": "Skala interfejsu",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Ustaw dostępność wyszukiwania w internecie dla nowych czatów.",
 	"settings.personal.interface.webSearchInChat.label": "Wyszukiwanie w czacie",
 	"settings.personal.interface.widescreenMode.description": "Używaj szerszego układu czatu na dużych ekranach.",

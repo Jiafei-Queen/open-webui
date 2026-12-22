@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "새 버전을 사용할 수 있으면 관리자에게 업데이트 알림을 표시합니다.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "새 업데이트 알림",
 	"settings.personal.interface.uiScale.label": "UI 크기",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "새 채팅에서 웹 검색을 사용할 수 있는지 설정합니다.",
 	"settings.personal.interface.webSearchInChat.label": "채팅에서 웹 검색",
 	"settings.personal.interface.widescreenMode.description": "큰 화면에서 더 넓은 채팅 레이아웃을 사용합니다.",

@@ -5091,6 +5091,8 @@
 	"settings.personal.interface.toastNotificationsForNewUpdates.description": "Toon beheerders updatemeldingen wanneer nieuwe versies beschikbaar zijn.",
 	"settings.personal.interface.toastNotificationsForNewUpdates.label": "Toon notificaties voor nieuwe updates",
 	"settings.personal.interface.uiScale.label": "UI-schaal",
+	"settings.personal.interface.userMessageCard.description": "",
+	"settings.personal.interface.userMessageCard.label": "",
 	"settings.personal.interface.webSearchInChat.description": "Stel de beschikbaarheid van zoeken op het web in voor nieuwe chats.",
 	"settings.personal.interface.webSearchInChat.label": "Zoekopdracht in chat",
 	"settings.personal.interface.widescreenMode.description": "Gebruik een bredere chatindeling op grote schermen.",
