@@ -507,6 +507,7 @@ type Settings = {
 	machineFileDisplay?: 'sidebar' | 'inline';
 	terminalFileDisplay?: 'sidebar' | 'inline'; // former name
 	chatBubble?: boolean;
+	userMessageCard?: boolean;
 	copyFormatted?: boolean;
 	models?: string[];
 	conversationMode?: boolean;

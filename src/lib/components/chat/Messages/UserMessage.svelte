@@ -76,6 +76,16 @@
 	let editButtonElement: HTMLButtonElement;
 
 	let message = { ...history.messages[messageId] };
+	// Card layout: the whole user turn (message, attachments, toolbar) sits on one rounded
+	// panel, and the inner bubble drops its own fill so the panel is the surface.
+	$: card =
+		!compactPreview &&
+		!edit &&
+		($settings?.userMessageCard ?? false) &&
+		!isInternalMessage(message);
+	// The card is the surface, so the message body stops behaving like a bubble
+	// (no side alignment, no width limit, no bubble fill).
+	$: bubbleLayout = chatBubble && !card;
 	$: authorId = message.user_id || message.user?.id || user?.id;
 	$: author =
 		message.user?.id === authorId
@@ -161,6 +171,8 @@
 		? compactPreview
 			? 'my-2'
 			: 'mb-2'
+		: ''} {card
+		? 'mb-2 rounded-3xl border border-base-200/60 bg-base-0/80 p-2 backdrop-blur-md dark:border-base-800/40 dark:bg-[color-mix(in_oklab,var(--color-base-850)_55%,var(--color-base-900))]/90'
 		: ''}"
 	dir={$settings?.chatDirection === 'auto' ? undefined : $settings?.chatDirection}
 	id="message-{message.id}"
@@ -200,11 +212,11 @@
 			{#if edit !== true}
 				{#if message.files}
 					<div
-						class="mb-1 flex w-full {chatBubble ? (isOwn ? 'justify-end' : 'justify-start') : ''}"
+						class="mb-1 flex w-full {bubbleLayout ? (isOwn ? 'justify-end' : 'justify-start') : ''}"
 					>
 						<!-- Thumbnails stay on one row and scroll sideways inside the card width -->
 						<div
-							class="flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain scrollbar-hidden {chatBubble
+							class="flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain scrollbar-hidden {bubbleLayout
 								? 'max-w-[90%]'
 								: 'max-w-full'}"
 							use:dragToScroll
@@ -391,14 +403,18 @@
 			{:else if message.content !== ''}
 				<div class="w-full">
 					<div
-						class="flex {chatBubble ? `${isOwn ? 'justify-end' : 'justify-start'} pb-1` : 'w-full'}"
+						class="flex {bubbleLayout
+							? `${isOwn ? 'justify-end' : 'justify-start'} pb-1`
+							: 'w-full'}"
 					>
 						<div
-							class="rounded-3xl {chatBubble
-								? `max-w-[90%] px-4 py-1.5  bg-base-50 dark:bg-base-850 ${
+							class={bubbleLayout
+								? `rounded-3xl max-w-[90%] px-4 py-1.5  bg-base-50 dark:bg-base-850 ${
 										message.files ? (isOwn ? 'rounded-se-lg' : 'rounded-ss-lg') : ''
 									}`
-								: ' w-full'}"
+								: card
+									? 'w-full px-4 py-1.5'
+									: ' w-full'}
 						>
 							{#if message.content}
 								{#if $settings?.renderMarkdownInUserMessages ?? true}

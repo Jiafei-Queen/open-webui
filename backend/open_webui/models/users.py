@@ -100,6 +100,7 @@ class InterfaceSettings(BaseModel):
     chatHoverPreview: bool | None = None
     renderMarkdownInPreviews: bool | None = None
     chatBubble: bool | None = None
+    userMessageCard: bool | None = None
     widescreenMode: bool | None = None
     splitLargeChunks: bool | None = None
     scrollOnBranchChange: bool | None = None

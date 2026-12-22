@@ -81,6 +81,7 @@
 
 	let landingPageMode = '';
 	let chatBubble = true;
+	let userMessageCard = false;
 	let chatDirection: 'LTR' | 'RTL' | 'auto' = 'auto';
 	let ctrlEnterToSend = false;
 	let copyFormatted = false;
@@ -212,6 +213,7 @@
 			'stylizedPdfExport',
 			'temporaryChatByDefault',
 			'titleAutoGenerate',
+			'userMessageCard',
 			'webSearch',
 			'widescreenMode'
 		],
@@ -453,6 +455,7 @@
 
 		landingPageMode = currentSettings?.landingPageMode ?? '';
 		chatBubble = currentSettings?.chatBubble ?? true;
+		userMessageCard = currentSettings?.userMessageCard ?? false;
 		widescreenMode = currentSettings?.widescreenMode ?? false;
 		splitLargeChunks = currentSettings?.splitLargeChunks ?? false;
 		scrollOnBranchChange = currentSettings?.scrollOnBranchChange ?? true;
@@ -1040,6 +1043,33 @@
 				</p>
 			</div>
 		{/if}
+
+		<div>
+			<div class={settingRowClass}>
+				<label
+					id="user-message-card-label"
+					class={settingLabelClass}
+					for="user-message-card-label-control"
+				>
+					{$i18n.t('settings.personal.interface.userMessageCard.label')}
+				</label>
+
+				<div class={settingControlClass}>
+					<Switch
+						tooltip={true}
+						ariaLabelledbyId="user-message-card-label"
+						bind:state={userMessageCard}
+						inherited={isDefaultSetting('userMessageCard')}
+						on:change={() => {
+							saveSettings({ userMessageCard });
+						}}
+					/>
+				</div>
+			</div>
+			<p class={settingDescriptionClass}>
+				{$i18n.t('settings.personal.interface.userMessageCard.description')}
+			</p>
+		</div>
 
 		{#if !chatBubble}
 			<div>
