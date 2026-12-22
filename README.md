@@ -48,6 +48,7 @@ This fork builds on upstream Open WebUI with a small set of additions aimed at l
 - **Outbound image optimization**: optionally downscale and re-encode inline images before sending them to model providers, preserving original files and previews. Disabled by default. See [model-image-optimization.md](docs/features/model-image-optimization.md).
 - **Message History Rail**: a draggable rail of user messages on the left side of the chat with previews and jump-to-message, toggleable and auto-hideable in Interface Settings.
 - **Compact image attachment thumbnails** in chat messages.
+- **User message card**: optionally render your own messages as one rounded card holding the text, attachments and actions (Interface Settings), using the same panel shape as the custom CSS.
 
 **Suitable for**: self-hosters on NAS, Raspberry Pi, or ARM devices who use external AI APIs instead of local model runtimes; users who need vision-model retrieval over scanned PDFs; users on slow connections with image-heavy chat history; and heavy long-chat users who navigate between messages.
 
