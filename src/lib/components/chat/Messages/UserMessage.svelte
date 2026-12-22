@@ -18,6 +18,7 @@
 		autoResizeTextarea
 	} from '$lib/utils';
 	import { WEBUI_API_BASE_URL, WEBUI_BASE_URL } from '$lib/constants';
+	import { dragToScroll } from '$lib/utils/dragScroll';
 	import equal from 'fast-deep-equal';
 
 	import Name from './Name.svelte';
@@ -198,36 +199,46 @@
 		<div class="chat-{message.role} w-full min-w-full">
 			{#if edit !== true}
 				{#if message.files}
-					<div class="mb-1 w-full flex flex-col justify-end overflow-x-auto gap-1 flex-wrap">
-						{#each message.files as file}
-							{@const fileUrl =
-								file.url?.startsWith('data') || file.url?.startsWith('http')
-									? file.url
-									: `${WEBUI_API_BASE_URL}/files/${file.url}${file?.content_type ? '/content' : ''}`}
-							<div class={chatBubble ? (isOwn ? 'self-end' : 'self-start') : ''}>
-								{#if file.type === 'image' || isRasterImageContentType(file?.content_type)}
-									<Image
-										src={fileUrl}
-										alt={file.name ?? ''}
-										mask={file.file?.meta?.data?.mask
-											? `${WEBUI_API_BASE_URL}/files/${file.file.meta.data.mask}/content`
-											: ''}
-										imageClassName=" size-10 rounded-xl object-cover"
-									/>
-								{:else}
-									<!-- A saved view of a chat has no tabs to open a file in -->
-									<FileItem
-										item={file}
-										url={file.url}
-										name={file.name}
-										type={file.type}
-										size={file?.size}
-										small={true}
-										chatId={readOnly || compactPreview ? null : chatId}
-									/>
-								{/if}
-							</div>
-						{/each}
+					<div
+						class="mb-1 flex w-full {chatBubble ? (isOwn ? 'justify-end' : 'justify-start') : ''}"
+					>
+						<!-- Thumbnails stay on one row and scroll sideways inside the card width -->
+						<div
+							class="flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain scrollbar-hidden {chatBubble
+								? 'max-w-[90%]'
+								: 'max-w-full'}"
+							use:dragToScroll
+						>
+							{#each message.files as file}
+								{@const fileUrl =
+									file.url?.startsWith('data') || file.url?.startsWith('http')
+										? file.url
+										: `${WEBUI_API_BASE_URL}/files/${file.url}${file?.content_type ? '/content' : ''}`}
+								<div class="shrink-0">
+									{#if file.type === 'image' || isRasterImageContentType(file?.content_type)}
+										<Image
+											src={fileUrl}
+											alt={file.name ?? ''}
+											mask={file.file?.meta?.data?.mask
+												? `${WEBUI_API_BASE_URL}/files/${file.file.meta.data.mask}/content`
+												: ''}
+											imageClassName=" size-10 rounded-xl object-cover"
+										/>
+									{:else}
+										<!-- A saved view of a chat has no tabs to open a file in -->
+										<FileItem
+											item={file}
+											url={file.url}
+											name={file.name}
+											type={file.type}
+											size={file?.size}
+											small={true}
+											chatId={readOnly || compactPreview ? null : chatId}
+										/>
+									{/if}
+								</div>
+							{/each}
+						</div>
 					</div>
 				{/if}
 			{/if}
