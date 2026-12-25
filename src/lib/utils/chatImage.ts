@@ -9,10 +9,10 @@ const MAX_CANVAS_SIDE = 16384;
 const MAX_CANVAS_AREA = 32_000_000;
 const SLICE_CSS_HEIGHT = 4096;
 
-export class ChatExportTooLongError extends Error {
+export class ExportTooLongError extends Error {
 	constructor() {
-		super('Chat is too long to export as a single image');
-		this.name = 'ChatExportTooLongError';
+		super('Export is too long to fit in a single image');
+		this.name = 'ExportTooLongError';
 	}
 }
 
@@ -34,73 +34,74 @@ export const getChatImageScale = (width: number, height: number): number | null 
 	return Math.floor(scale * 20) / 20;
 };
 
-export const createChatImage = async (container: HTMLElement): Promise<Blob> => {
-	return withChatExportElement(container, async (element) => {
-		await document.fonts?.ready;
+export const renderElementJpeg = async (element: HTMLElement): Promise<Blob> => {
+	await document.fonts?.ready;
 
-		const bounds = element.getBoundingClientRect();
-		const width = Math.ceil(bounds.width) || CHAT_IMAGE_EXPORT_WIDTH;
-		const height = Math.ceil(Math.max(element.scrollHeight, bounds.height));
-		const scale = getChatImageScale(width, height);
+	const bounds = element.getBoundingClientRect();
+	const width = Math.ceil(bounds.width) || CHAT_IMAGE_EXPORT_WIDTH;
+	const height = Math.ceil(Math.max(element.scrollHeight, bounds.height));
+	const scale = getChatImageScale(width, height);
 
-		if (!scale) {
-			throw new ChatExportTooLongError();
-		}
+	if (!scale) {
+		throw new ExportTooLongError();
+	}
 
-		const { default: html2canvas } = await import('html2canvas-pro');
-		const isDarkMode = document.documentElement.classList.contains('dark');
-		const backgroundColor = isDarkMode ? '#000' : '#fff';
-		const pixelWidth = Math.max(1, Math.round(width * scale));
-		const pixelHeight = Math.max(1, Math.round(height * scale));
+	const { default: html2canvas } = await import('html2canvas-pro');
+	const isDarkMode = document.documentElement.classList.contains('dark');
+	const backgroundColor = isDarkMode ? '#000' : '#fff';
+	const pixelWidth = Math.max(1, Math.round(width * scale));
+	const pixelHeight = Math.max(1, Math.round(height * scale));
 
-		const canvas = document.createElement('canvas');
-		canvas.width = pixelWidth;
-		canvas.height = pixelHeight;
+	const canvas = document.createElement('canvas');
+	canvas.width = pixelWidth;
+	canvas.height = pixelHeight;
 
-		const context = canvas.getContext('2d');
-		if (!context) {
-			throw new Error('Image export failed');
-		}
+	const context = canvas.getContext('2d');
+	if (!context) {
+		throw new Error('Image export failed');
+	}
 
-		context.fillStyle = backgroundColor;
-		context.fillRect(0, 0, pixelWidth, pixelHeight);
+	context.fillStyle = backgroundColor;
+	context.fillRect(0, 0, pixelWidth, pixelHeight);
 
-		const slicePixelHeight = Math.max(1, Math.floor(SLICE_CSS_HEIGHT * scale));
-		for (let pixelY = 0; pixelY < pixelHeight; pixelY += slicePixelHeight) {
-			const targetPixelHeight = Math.min(slicePixelHeight, pixelHeight - pixelY);
-			const sourceCanvas = await html2canvas(element, {
-				backgroundColor,
-				useCORS: true,
-				logging: false,
-				scale,
-				width,
-				height: targetPixelHeight / scale,
-				y: pixelY / scale,
-				ignoreElements: (current) =>
-					current.parentElement === document.body &&
-					current !== element &&
-					!['STYLE', 'LINK'].includes(current.tagName)
-			});
+	const slicePixelHeight = Math.max(1, Math.floor(SLICE_CSS_HEIGHT * scale));
+	for (let pixelY = 0; pixelY < pixelHeight; pixelY += slicePixelHeight) {
+		const targetPixelHeight = Math.min(slicePixelHeight, pixelHeight - pixelY);
+		const sourceCanvas = await html2canvas(element, {
+			backgroundColor,
+			useCORS: true,
+			logging: false,
+			scale,
+			width,
+			height: targetPixelHeight / scale,
+			y: pixelY / scale,
+			ignoreElements: (current) =>
+				current.parentElement === document.body &&
+				current !== element &&
+				!['STYLE', 'LINK'].includes(current.tagName)
+		});
 
-			context.drawImage(
-				sourceCanvas,
-				0,
-				0,
-				sourceCanvas.width,
-				sourceCanvas.height,
-				0,
-				pixelY,
-				pixelWidth,
-				targetPixelHeight
-			);
-		}
-
-		return new Promise<Blob>((resolve, reject) =>
-			canvas.toBlob(
-				(result) => (result ? resolve(result) : reject(new Error('Image export failed'))),
-				'image/jpeg',
-				CHAT_IMAGE_JPEG_QUALITY
-			)
+		context.drawImage(
+			sourceCanvas,
+			0,
+			0,
+			sourceCanvas.width,
+			sourceCanvas.height,
+			0,
+			pixelY,
+			pixelWidth,
+			targetPixelHeight
 		);
-	});
+	}
+
+	return new Promise<Blob>((resolve, reject) =>
+		canvas.toBlob(
+			(result) => (result ? resolve(result) : reject(new Error('Image export failed'))),
+			'image/jpeg',
+			CHAT_IMAGE_JPEG_QUALITY
+		)
+	);
 };
+
+export const createChatImage = async (container: HTMLElement): Promise<Blob> =>
+	withChatExportElement(container, renderElementJpeg);

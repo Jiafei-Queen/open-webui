@@ -4,6 +4,9 @@ import { toast } from 'svelte-sonner';
 
 import { createNewNote } from '$lib/apis/notes';
 import { getTimeRange } from '$lib/utils';
+import { get } from 'svelte/store';
+import i18n from '$lib/i18n';
+import { ExportTooLongError, renderElementJpeg } from '$lib/utils/chatImage';
 import { saveElementPdf } from '$lib/utils/pdf';
 import { safeImageUrl } from '$lib/utils/safeImageUrl';
 import { marked } from 'marked';
@@ -37,7 +40,7 @@ export const downloadNote = async (
 		selected.length === 1
 			? selected[0].content.md
 			: selected.map((page) => `## ${paths.get(page.id)}\n\n${page.content.md}`).join('\n\n');
-	if (format !== 'pdf') {
+	if (format !== 'pdf' && format !== 'jpg') {
 		fileSaver.saveAs(
 			new Blob([md], { type: format === 'md' ? 'text/markdown' : 'text/plain' }),
 			`${title}.${format}`
@@ -51,72 +54,84 @@ export const downloadNote = async (
 			return `<section data-note-page>${selected.length > 1 ? heading.outerHTML : ''}${page.content.html || marked.parse(page.content.md || '')}</section>`;
 		})
 		.join('');
-	await downloadPdf({
+	const exportNote = {
 		...note,
 		title,
 		data: {
 			...note.data,
 			content: { html, md }
 		}
-	});
+	};
+
+	try {
+		if (format === 'jpg') {
+			await downloadNoteImage(exportNote);
+		} else {
+			await downloadPdf(exportNote);
+		}
+	} catch (error) {
+		if (error instanceof ExportTooLongError) {
+			throw new Error(get(i18n).t('Note is too long to export as a single image'));
+		}
+		throw error;
+	}
 };
 
-export const downloadPdf = async (note) => {
+const createNoteElement = async (note: any, html: string | HTMLElement): Promise<HTMLElement> => {
+	const isDarkMode = document.documentElement.classList.contains('dark');
+
+	if (html instanceof HTMLElement) {
+		return html;
+	}
+
+	const virtualWidth = 800; // px, fixed width for cloned element
+	const node = document.createElement('div');
+
+	const titleNode = document.createElement('div');
+	titleNode.textContent = note.title;
+	titleNode.style.fontSize = '24px';
+	titleNode.style.fontWeight = 'medium';
+	titleNode.style.paddingBottom = '20px';
+	titleNode.style.color = isDarkMode ? 'white' : 'black';
+	node.appendChild(titleNode);
+
+	const contentNode = document.createElement('div');
+	contentNode.innerHTML = html;
+
+	for (const img of contentNode.querySelectorAll('img[src^="data://"]')) {
+		const fileId = img.getAttribute('src')?.replace('data://', '');
+		const file = (note.data?.files ?? []).find((f: any) => f.id === fileId);
+		if (file) {
+			img.setAttribute('src', safeImageUrl(file.url || ''));
+		}
+	}
+
+	node.appendChild(contentNode);
+	node.classList.add('text-base-1000');
+	node.classList.add('dark:text-base-0');
+	node.style.width = `${virtualWidth}px`;
+	node.style.position = 'absolute';
+	node.style.left = '-9999px';
+	node.style.height = 'auto';
+	node.style.padding = '40px 40px';
+
+	document.body.appendChild(node);
+
+	await Promise.all(
+		Array.from(node.querySelectorAll('img')).map((img) => img.decode().catch(() => {}))
+	);
+
+	return node;
+};
+
+export const downloadPdf = async (note: any) => {
 	// Define a fixed virtual screen size
 	const virtualWidth = 1024; // Fixed width (adjust as needed)
 	const virtualHeight = 1400; // Fixed height (adjust as needed)
 
 	// STEP 1. Get a DOM node to render
 	const html = DOMPurify.sanitize(note.data?.content?.html ?? '');
-	const isDarkMode = document.documentElement.classList.contains('dark');
-
-	let node;
-	if (html instanceof HTMLElement) {
-		node = html;
-	} else {
-		const virtualWidth = 800; // px, fixed width for cloned element
-
-		// Clone and style
-		node = document.createElement('div');
-
-		// title node
-		const titleNode = document.createElement('div');
-		titleNode.textContent = note.title;
-		titleNode.style.fontSize = '24px';
-		titleNode.style.fontWeight = 'medium';
-		titleNode.style.paddingBottom = '20px';
-		titleNode.style.color = isDarkMode ? 'white' : 'black';
-		node.appendChild(titleNode);
-
-		const contentNode = document.createElement('div');
-
-		contentNode.innerHTML = html;
-
-		for (const img of contentNode.querySelectorAll('img[src^="data://"]')) {
-			const fileId = img.getAttribute('src').replace('data://', '');
-			const file = (note.data?.files ?? []).find((f) => f.id === fileId);
-			if (file) {
-				img.setAttribute('src', safeImageUrl(file.url || ''));
-			}
-		}
-
-		node.appendChild(contentNode);
-
-		node.classList.add('text-base-1000');
-		node.classList.add('dark:text-base-0');
-		node.style.width = `${virtualWidth}px`;
-		node.style.position = 'absolute';
-		node.style.left = '-9999px';
-		node.style.height = 'auto';
-		node.style.padding = '40px 40px';
-
-		console.log(node);
-		document.body.appendChild(node);
-	}
-
-	await Promise.all(
-		Array.from(node.querySelectorAll('img')).map((img) => img.decode().catch(() => {}))
-	);
+	const node = await createNoteElement(note, html);
 
 	try {
 		await saveElementPdf(node, `${note.title}.pdf`, {
@@ -125,6 +140,18 @@ export const downloadPdf = async (note) => {
 			windowHeight: virtualHeight,
 			pageBreakSelector: '[data-note-page]'
 		});
+	} finally {
+		node.remove();
+	}
+};
+
+export const downloadNoteImage = async (note: any) => {
+	const html = DOMPurify.sanitize(note.data?.content?.html ?? '');
+	const node = await createNoteElement(note, html);
+
+	try {
+		const blob = await renderElementJpeg(node);
+		fileSaver.saveAs(blob, `${note.title}.jpg`);
 	} finally {
 		node.remove();
 	}

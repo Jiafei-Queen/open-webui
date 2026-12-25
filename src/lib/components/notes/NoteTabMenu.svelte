@@ -66,6 +66,9 @@
 					>{$i18n.t('Download page')} (.{format})</button
 				>
 			{/each}
+			<button class="w-full text-start px-3 py-1.5" on:click={() => onDownload(page.id, 'jpg')}
+				>{$i18n.t('Long image (.jpg)')}</button
+			>
 			{#if editable && page.id !== 'main'}
 				<hr class="border-base-100 dark:border-base-800" />
 				<button

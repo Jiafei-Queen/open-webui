@@ -255,6 +255,16 @@
 				>
 					<div class="flex items-center line-clamp-1">{$i18n.t('PDF document (.pdf)')}</div>
 				</button>
+
+				<button
+					class="select-none flex h-[1.6875rem] w-full cursor-pointer items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+					on:click={() => {
+						dropdown.close();
+						onDownload('jpg');
+					}}
+				>
+					<div class="flex items-center line-clamp-1">{$i18n.t('Long image (.jpg)')}</div>
+				</button>
 			</DropdownSub>
 			<hr class="border-base-100 dark:border-base-800" />
 			{#if onDelete}

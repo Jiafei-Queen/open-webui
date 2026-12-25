@@ -8,7 +8,7 @@
 
 	import { copyToClipboard, createMessagesList, removeAllDetails } from '$lib/utils';
 	import { saveChatPdf, saveTextPdf } from '$lib/utils/pdf';
-	import { ChatExportTooLongError, createChatImage } from '$lib/utils/chatImage';
+	import { ExportTooLongError, createChatImage } from '$lib/utils/chatImage';
 	import { getOutputText } from '$lib/components/chat/Messages/structuredOutput';
 
 	import {
@@ -303,7 +303,7 @@
 							toast.promise(downloadImage(), {
 								loading: $i18n.t('Preparing download...'),
 								error: (error) =>
-									error instanceof ChatExportTooLongError
+									error instanceof ExportTooLongError
 										? $i18n.t('Chat is too long to export as a single image')
 										: $i18n.t('Download failed')
 							});
