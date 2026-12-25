@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Ikke angitt på denne maskinen ennå. Lagre navn og e-postadresse for å kunne sjekke inn endringer.",
 	"Note": "Notat",
 	"Note deleted successfully": "Notat slettet",
+	"Note is too long to export as a single image": "Notatet er for langt til å bli eksportert som ett enkelt bilde",
 	"Note Menu": "Notatmeny",
 	"Note moved successfully": "Notat flyttet",
 	"Notes": "Notater",

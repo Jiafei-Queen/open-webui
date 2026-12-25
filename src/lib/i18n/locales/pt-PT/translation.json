@@ -3028,6 +3028,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "A identidade ainda não está configurada nesta máquina. Guarde um nome e um endereço de e-mail para fazer commits.",
 	"Note": "Nota",
 	"Note deleted successfully": "Nota eliminada com sucesso",
+	"Note is too long to export as a single image": "A nota é demasiado longa para ser exportada como uma única imagem",
 	"Note Menu": "Menu da Nota",
 	"Note moved successfully": "Nota movida com sucesso",
 	"Notes": "Notas",

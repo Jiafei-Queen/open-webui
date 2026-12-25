@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Commit identity isn’t set on this machine yet. Save a name and email to commit. Such Git.",
 	"Note": "Note",
 	"Note deleted successfully": "Such note deleted",
+	"Note is too long to export as a single image": "Note too long. Such wow. Cannot export as one image.",
 	"Note Menu": "Such Note Menu",
 	"Note moved successfully": "Such note moved. Much success",
 	"Notes": "Many Notes",

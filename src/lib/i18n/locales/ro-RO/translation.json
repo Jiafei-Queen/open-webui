@@ -3028,6 +3028,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Autorul nu este încă definit pe acest calculator. Salvați un nume și o adresă de email pentru a crea commituri.",
 	"Note": "Notă",
 	"Note deleted successfully": "Nota a fost ștearsă cu succes",
+	"Note is too long to export as a single image": "Nota este prea lungă pentru a fi exportată ca o singură imagine",
 	"Note Menu": "Meniul notei",
 	"Note moved successfully": "Nota a fost mutată cu succes",
 	"Notes": "Note",

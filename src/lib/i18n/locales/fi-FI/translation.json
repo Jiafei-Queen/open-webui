@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Ei vielä määritetty tällä päätteellä. Tallenna nimi ja sähköpostiosoite, jotta voit vahvistaa muutoksia.",
 	"Note": "Muistiinpano",
 	"Note deleted successfully": "Muistiinpano poistettiin onnistuneesti",
+	"Note is too long to export as a single image": "Muistiinpano on liian pitkä vietäväksi yhtenä kuvana",
 	"Note Menu": "Muistiinpanovalikko",
 	"Note moved successfully": "Muistiinpano siirretty onnistuneesti",
 	"Notes": "Muistiinpanot",

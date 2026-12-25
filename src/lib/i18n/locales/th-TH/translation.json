@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "ยังไม่ได้ตั้งค่าบนเครื่องนี้ โปรดบันทึกชื่อและอีเมลเพื่อคอมมิต",
 	"Note": "บันทึก",
 	"Note deleted successfully": "ลบบันทึกสำเร็จแล้ว",
+	"Note is too long to export as a single image": "บันทึกนี้ยาวเกินไปที่จะส่งออกเป็นภาพเดียว",
 	"Note Menu": "เมนูบันทึก",
 	"Note moved successfully": "ย้ายบันทึกสำเร็จแล้ว",
 	"Notes": "บันทึก",

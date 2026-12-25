@@ -3066,6 +3066,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Na tomto počítači zatím není nastaven autor revizí. Abyste mohli ukládat revize, uložte jméno a e-mailovou adresu.",
 	"Note": "Poznámka",
 	"Note deleted successfully": "Poznámka byla úspěšně smazána",
+	"Note is too long to export as a single image": "Poznámka je příliš dlouhá na export jako jeden obrázek",
 	"Note Menu": "Nabídka poznámky",
 	"Note moved successfully": "Poznámka byla úspěšně přesunuta",
 	"Notes": "Poznámky",

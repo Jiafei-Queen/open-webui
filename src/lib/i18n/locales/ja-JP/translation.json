@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "このマシンではまだ設定されていません。コミットするには名前とメールアドレスを保存してください。",
 	"Note": "ノート",
 	"Note deleted successfully": "ノートが正常に削除されました",
+	"Note is too long to export as a single image": "ノートが長すぎるため、1 つの画像としてエクスポートできません",
 	"Note Menu": "ノートメニュー",
 	"Note moved successfully": "ノートが正常に移動されました",
 	"Notes": "ノート",

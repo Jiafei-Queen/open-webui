@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Ezen a gépen még nincs beállítva. Commit létrehozásához ments el egy nevet és egy e-mail-címet.",
 	"Note": "Jegyzet",
 	"Note deleted successfully": "Jegyzet sikeresen törölve",
+	"Note is too long to export as a single image": "A jegyzet túl hosszú ahhoz, hogy egyetlen képként exportálható legyen",
 	"Note Menu": "Jegyzetmenü",
 	"Note moved successfully": "Jegyzet sikeresen áthelyezve",
 	"Notes": "Jegyzetek",

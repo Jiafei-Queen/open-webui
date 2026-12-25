@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "На този компютър все още не е зададен автор. Запазете име и имейл адрес, за да записвате промени.",
 	"Note": "Бележка",
 	"Note deleted successfully": "Бележката е изтрита успешно",
+	"Note is too long to export as a single image": "Бележката е твърде дълга, за да бъде експортирана като едно изображение",
 	"Note Menu": "Меню на бележката",
 	"Note moved successfully": "Бележката е преместена успешно",
 	"Notes": "Бележки",

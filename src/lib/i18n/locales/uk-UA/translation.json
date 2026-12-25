@@ -3066,6 +3066,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "На цій машині ще не налаштовано. Щоб створювати коміти, збережіть ім'я та адресу електронної пошти.",
 	"Note": "Примітка",
 	"Note deleted successfully": "Примітку успішно видалено",
+	"Note is too long to export as a single image": "Примітка занадто довга, щоб експортувати її як одне зображення",
 	"Note Menu": "Меню приміток",
 	"Note moved successfully": "Примітку успішно переміщено",
 	"Notes": "Примітки",

@@ -3028,6 +3028,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Подаци још нису подешени на овој машини. Сачувајте име и адресу е-поште да бисте могли да забележите измене.",
 	"Note": "Белешка",
 	"Note deleted successfully": "Белешка је успешно обрисана",
+	"Note is too long to export as a single image": "Белешка је предугачка за извоз као једна слика",
 	"Note Menu": "Мени белешке",
 	"Note moved successfully": "Белешка је успешно премештена",
 	"Notes": "Белешке",

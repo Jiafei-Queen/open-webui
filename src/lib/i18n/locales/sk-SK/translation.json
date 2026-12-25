@@ -3066,6 +3066,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Na tomto počítači ešte nie je nastavený autor. Ak chcete vytvárať revízie, uložte meno a e-mailovú adresu.",
 	"Note": "Poznámka",
 	"Note deleted successfully": "Poznámka bola úspešne odstránená",
+	"Note is too long to export as a single image": "Poznámka je príliš dlhá na export ako jeden obrázok",
 	"Note Menu": "Ponuka poznámky",
 	"Note moved successfully": "Poznámka bola úspešne presunutá",
 	"Notes": "Poznámky",

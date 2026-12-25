@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Bu maşinada hali sozlanmagan. Kommit qiliş uçun ism va elektron poçta manzilini saqlang.",
 	"Note": "Eslatma",
 	"Note deleted successfully": "Eslatma muvaffaqiyatli öçirildi",
+	"Note is too long to export as a single image": "Eslatma bitta tasvir sifatida eksport qilish uchun juda uzun",
 	"Note Menu": "Eslatma menyusi",
 	"Note moved successfully": "Eslatma muvaffaqiyatli köçirildi",
 	"Notes": "Eslatmalar",

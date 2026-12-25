@@ -3142,6 +3142,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "لم تُضبط بيانات الإيداع على هذا الجهاز بعد. احفظ اسمًا وعنوان بريد إلكتروني لإيداع التغييرات.",
 	"Note": "ملاحظة",
 	"Note deleted successfully": "تم حذف الملاحظة بنجاح",
+	"Note is too long to export as a single image": "الملاحظة طويلة جدًا لتصديرها كصورة واحدة",
 	"Note Menu": "قائمة الملاحظة",
 	"Note moved successfully": "تم نقل الملاحظة بنجاح",
 	"Notes": "ملاحظات",

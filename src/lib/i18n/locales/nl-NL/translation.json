@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Nog niet ingesteld op deze machine. Sla een naam en e-mailadres op om te kunnen committen.",
 	"Note": "Notitie",
 	"Note deleted successfully": "Notitie succesvol verwijderd",
+	"Note is too long to export as a single image": "De notitie is te lang om als één afbeelding te exporteren",
 	"Note Menu": "Aantekeningenmenu",
 	"Note moved successfully": "Notitie succesvol verplaatst",
 	"Notes": "Aantekeningen",

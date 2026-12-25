@@ -3028,6 +3028,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Šajā datorā vēl nav iestatīts komitu autors. Lai izveidotu komitu, saglabājiet vārdu un e-pasta adresi.",
 	"Note": "Piezīme",
 	"Note deleted successfully": "Piezīme veiksmīgi dzēsta",
+	"Note is too long to export as a single image": "Piezīme ir pārāk gara, lai to eksportētu kā vienu attēlu",
 	"Note Menu": "Piezīmes izvēlne",
 	"Note moved successfully": "Piezīme veiksmīgi pārvietota",
 	"Notes": "Piezīmes",

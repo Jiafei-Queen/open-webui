@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Oraindik ez dago konfiguratuta makina honetan. Gorde izena eta helbide elektronikoa bertsioak sortu ahal izateko.",
 	"Note": "Oharra",
 	"Note deleted successfully": "Oharra ongi ezabatu da",
+	"Note is too long to export as a single image": "Oharra luzeegia da irudi bakar gisa esportatzeko",
 	"Note Menu": "Oharraren menua",
 	"Note moved successfully": "Oharra ongi mugitu da",
 	"Notes": "Oharrak",

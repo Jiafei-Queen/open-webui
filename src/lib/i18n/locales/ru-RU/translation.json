@@ -3066,6 +3066,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "На этой машине автор ещё не указан. Чтобы создавать коммиты, сохраните имя и адрес электронной почты.",
 	"Note": "Заметка",
 	"Note deleted successfully": "Заметка успешно удалена",
+	"Note is too long to export as a single image": "Заметка слишком длинная, чтобы экспортировать её как одно изображение",
 	"Note Menu": "Меню заметок",
 	"Note moved successfully": "Заметка успешно перемещена",
 	"Notes": "Заметки",

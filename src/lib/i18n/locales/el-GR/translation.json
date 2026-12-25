@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Δεν έχουν οριστεί ακόμη στοιχεία σε αυτό το μηχάνημα. Αποθηκεύστε ένα όνομα και μια διεύθυνση email για να καταχωρίσετε αλλαγές.",
 	"Note": "Σημείωση",
 	"Note deleted successfully": "Η σημείωση διαγράφηκε με επιτυχία",
+	"Note is too long to export as a single image": "Η σημείωση είναι πολύ μεγάλη για εξαγωγή ως μία εικόνα",
 	"Note Menu": "Μενού σημείωσης",
 	"Note moved successfully": "Η σημείωση μετακινήθηκε με επιτυχία",
 	"Notes": "Σημειώσεις",

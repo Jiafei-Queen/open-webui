@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Ännu inte inställt på den här maskinen. Spara ett namn och en e-postadress för att kunna checka in.",
 	"Note": "Anteckning",
 	"Note deleted successfully": "Anteckningen raderades",
+	"Note is too long to export as a single image": "Anteckningen är för lång för att exporteras som en enda bild",
 	"Note Menu": "Anteckningsmeny",
 	"Note moved successfully": "Anteckningen har flyttats",
 	"Notes": "Anteckningar",

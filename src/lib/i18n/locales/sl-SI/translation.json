@@ -3066,6 +3066,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Podatki na tem računalniku še niso nastavljeni. Za ustvarjanje commitov shranite ime in e-poštni naslov.",
 	"Note": "Zapisek",
 	"Note deleted successfully": "Zapisek je uspešno izbrisan",
+	"Note is too long to export as a single image": "Zapisek je predolg za izvoz kot ena slika",
 	"Note Menu": "Meni zapiskov",
 	"Note moved successfully": "Zapisek je uspešno premaknjen",
 	"Notes": "Zapiski",

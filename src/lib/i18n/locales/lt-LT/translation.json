@@ -3066,6 +3066,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Šiame kompiuteryje autorius dar nenustatytas. Kad galėtumėte pateikti pakeitimus, išsaugokite vardą ir el. pašto adresą.",
 	"Note": "Užrašas",
 	"Note deleted successfully": "Užrašas ištrintas sėkmingai",
+	"Note is too long to export as a single image": "Užrašas per ilgas, kad būtų eksportuojamas kaip vienas vaizdas",
 	"Note Menu": "Užrašo meniu",
 	"Note moved successfully": "Užrašas perkeltas sėkmingai",
 	"Notes": "Užrašai",

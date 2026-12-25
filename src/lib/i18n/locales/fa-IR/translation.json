@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "هنوز در این رایانه تنظیم نشده است. برای ثبت تغییرات، نام و ایمیل خود را ذخیره کنید.",
 	"Note": "یادداشت",
 	"Note deleted successfully": "یادداشت با موفقیت حذف شد",
+	"Note is too long to export as a single image": "یادداشت برای خروجی گرفتن به صورت یک تصویر بسیار طولانی است",
 	"Note Menu": "منوی یادداشت",
 	"Note moved successfully": "یادداشت با موفقیت منتقل شد",
 	"Notes": "یادداشت\u200cها",

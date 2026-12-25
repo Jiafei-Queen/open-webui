@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Bu makinede henüz ayarlanmadı. Commit yapmak için bir ad ve e-posta adresi kaydedin.",
 	"Note": "Not",
 	"Note deleted successfully": "Not başarıyla silindi",
+	"Note is too long to export as a single image": "Not tek bir görsel olarak dışa aktarılamayacak kadar uzun",
 	"Note Menu": "Not Menüsü",
 	"Note moved successfully": "Not başarıyla taşındı",
 	"Notes": "Notlar",

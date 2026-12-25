@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "འཕྲུལ་ཆས་འདིའི་ཐོག་ད་དུང་སྒྲིག་མེད། བསྒྱུར་བཅོས་ཉར་འཇོག་བྱེད་ཆེད་མིང་དང་ཡིག་ཟམ་ཁ་བྱང་ཉར་རོགས།",
 	"Note": "མཆན་བུ།",
 	"Note deleted successfully": "མཆན་བུ་ལེགས་པར་བསུབས་ཟིན།",
+	"Note is too long to export as a single image": "མཆན་བུ་རིང་དྲགས་པས་པར་རིས་གཅིག་ཏུ་ཕྱིར་འདྲེན་བྱེད་མི་ཐུབ།",
 	"Note Menu": "མཆན་བུའི་འདེམས་ཐོ།",
 	"Note moved successfully": "མཆན་བུ་ལེགས་པར་སྤོས་ཟིན།",
 	"Notes": "མཆན་བུ།",

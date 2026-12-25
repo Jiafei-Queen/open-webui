@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Chưa thiết lập trên máy tính này. Hãy lưu tên và địa chỉ email để commit.",
 	"Note": "Ghi chú",
 	"Note deleted successfully": "Đã xóa ghi chú thành công",
+	"Note is too long to export as a single image": "Ghi chú quá dài để xuất thành một hình ảnh duy nhất",
 	"Note Menu": "Menu ghi chú",
 	"Note moved successfully": "Đã di chuyển ghi chú thành công",
 	"Notes": "Ghi chú",

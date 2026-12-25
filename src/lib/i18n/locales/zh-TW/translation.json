@@ -2990,6 +2990,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "此機器尚未設定提交者身分。請先儲存姓名和電子郵件地址再提交。",
 	"Note": "筆記",
 	"Note deleted successfully": "已成功刪除筆記",
+	"Note is too long to export as a single image": "筆記太長，無法匯出為單張圖片",
 	"Note Menu": "筆記功能表",
 	"Note moved successfully": "成功移動筆記",
 	"Notes": "筆記",

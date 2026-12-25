@@ -3028,6 +3028,7 @@
 	"Not set on this machine yet. Save a name and email to commit.": "Encara no s'ha configurat en aquest equip. Desa un nom i una adreça electrònica per poder confirmar els canvis.",
 	"Note": "Nota",
 	"Note deleted successfully": "La nota s'ha eliminat correctament",
+	"Note is too long to export as a single image": "La nota és massa llarga per exportar-la com una sola imatge",
 	"Note Menu": "Menú de notes",
 	"Note moved successfully": "La nota s'ha mogut correctament",
 	"Notes": "Notes",
