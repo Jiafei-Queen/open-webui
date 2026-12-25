@@ -33,6 +33,7 @@
 - SvelteKit SPA with `adapter-static`: routes in `src/routes/`, components in `src/lib/components/`, API clients in `src/lib/apis/<resource>/index.ts` using `WEBUI_API_BASE_URL` from `$lib/constants`, stores in `src/lib/stores/`.
 - Svelte 5 is installed, but most components use legacy syntax (`export let`, stores). Follow surrounding style; don't convert files to runes.
 - i18n: use `$i18n.t('literal')`; i18next-parser only extracts literal keys. For dynamic keys add an explicit `// $i18n.t('Key')` comment (see `versionDiff.svelte`). English source is `src/lib/i18n/locales/en-US/translation.json`; `npm run i18n:parse` updates all locales and runs the placeholder checker/fixer.
+- For frontend changes, ensure i18n entries have real translations. Keep i18n changes separate from other changes, and push them together.
 - Prettier: tabs, single quotes, no trailing commas, print width 100, LF. Tailwind 4 via `@tailwindcss/postcss` (`src/tailwind.css`, `src/app.css`).
 
 ## Encryption artifact
