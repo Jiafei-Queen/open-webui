@@ -198,6 +198,17 @@ def read_archive_line_slice(
     }
 
 
+def _prune_empty_archive_dirs(directory: Path) -> None:
+    root = get_archive_root().resolve()
+    current = directory
+    while current != root and root in current.parents:
+        try:
+            current.rmdir()
+        except OSError:
+            return
+        current = current.parent
+
+
 def delete_archive_storage_keys(storage_keys: list[str]) -> None:
     for key in storage_keys:
         path = _safe_archive_path(key)
@@ -206,6 +217,8 @@ def delete_archive_storage_keys(storage_keys: list[str]) -> None:
                 path.unlink()
             except OSError:
                 log.warning('Could not remove archive file %s', path)
+                continue
+            _prune_empty_archive_dirs(path.parent)
 
 
 def delete_chat_archive_storage(chat_id: str) -> None:
@@ -226,27 +239,27 @@ class ChatContextArchiveTable:
             result = await session.execute(select(ChatContextArchive.ref).where(ChatContextArchive.ref.in_(refs)))
             return set(result.scalars().all())
 
-    async def insert_many(self, entries: list[dict[str, Any]], db: AsyncSession | None = None) -> int:
+    async def insert_many(self, entries: list[dict[str, Any]], db: AsyncSession | None = None) -> list[str]:
+        """Insert archive rows and return refs confirmed to exist after the commit."""
         if not entries:
-            return 0
+            return []
+        refs = [entry['ref'] for entry in entries]
         async with get_async_db_context(db) as session:
-            refs = [entry['ref'] for entry in entries]
-            existing = set(
-                (await session.execute(select(ChatContextArchive.ref).where(ChatContextArchive.ref.in_(refs))))
-                .scalars()
-                .all()
-            )
-            new_entries = [entry for entry in entries if entry['ref'] not in existing]
-            if not new_entries:
-                return 0
-            session.add_all([ChatContextArchive(**entry) for entry in new_entries])
             try:
-                await session.commit()
+                existing = set(
+                    (await session.execute(select(ChatContextArchive.ref).where(ChatContextArchive.ref.in_(refs))))
+                    .scalars()
+                    .all()
+                )
+                new_entries = [entry for entry in entries if entry['ref'] not in existing]
+                if new_entries:
+                    session.add_all([ChatContextArchive(**entry) for entry in new_entries])
+                    await session.commit()
             except Exception:
                 await session.rollback()
                 log.exception('Failed to insert context archive entries')
-                return 0
-            return len(new_entries)
+                raise
+            return refs
 
     async def get_by_ref(self, ref: str, db: AsyncSession | None = None) -> ChatContextArchiveModel | None:
         async with get_async_db_context(db) as session:

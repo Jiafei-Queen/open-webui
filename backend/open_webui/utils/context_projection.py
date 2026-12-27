@@ -908,6 +908,7 @@ def project_request(
     context_window: int | None = None,
     output_reserve: int | None = None,
     archive_chat_id: str | None = None,
+    archive_user_id: str | None = None,
 ) -> ProjectionResult:
     """Analyze and mechanically compact a processed model request in place-copy."""
 
@@ -990,7 +991,7 @@ def project_request(
             return None
         message_id = _source_message_id(message)
         source_key = f'{message_id or ""}:{source_suffix or call_id or item_id or kind}'
-        entry_id = archive_entry_id(archive_chat_id, kind, source_key, text)
+        entry_id = archive_entry_id(archive_chat_id, kind, source_key, text, user_id=archive_user_id)
         ref = archive_ref(archive_chat_id, entry_id)
         for existing in archive_items:
             if existing['ref'] == ref:
@@ -1000,6 +1001,7 @@ def project_request(
             'ref': ref,
             'kind': kind,
             'content': text,
+            'source_key': source_key,
             'message_id': message_id,
             'item_id': item_id or message.get(SOURCE_ITEM_ID_KEY),
             'call_id': call_id,

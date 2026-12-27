@@ -136,11 +136,15 @@ files are never rewritten or deleted by compaction.
   `DATA_DIR/context_archive/<chat-hash>/<entry-id>.txt` by default. Set
   `CONTEXT_ARCHIVE_DIR` to use another root. Only metadata and a short preview
   live in the database.
-- Entry refs are deterministic and immutable (`ctx:<chat_id>:arc:<entry_id>`),
-  so repeated projections reuse the same entry instead of duplicating content.
+- Entry refs are deterministic and immutable (`ctx:<chat_id>:arc:<entry_id>`)
+  and scoped by user, so repeated projections reuse the same entry while two
+  users writing the same content into a shared chat keep separate refs and
+  files.
 - Deleting a chat, deleting a user's chats, deleting a folder's chats, or
-  deleting messages removes the matching archive rows and files. Temporary chat
-  archives expire after the temporary-chat TTL.
+  deleting messages removes the matching archive rows and files. Deleting a
+  user also removes that user's archive entries in shared chats and temporary
+  chats without deleting files owned by other users in the same shared chat.
+  Temporary chat archives expire after the temporary-chat TTL.
 - Forks and branch switches get their own archive entries scoped to the active
   branch; entries from other branches or other users are not searchable or
   readable.

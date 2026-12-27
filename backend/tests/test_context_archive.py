@@ -7,6 +7,7 @@ from open_webui.tools.builtin import read_chat_archive, search_chat_archive
 from open_webui.utils import context_archive
 from open_webui.utils import context_compaction
 from open_webui.utils.context_archive import (
+    archive_text,
     get_archive_stats,
     persist_archive_items,
     read_archive_entry,
@@ -24,13 +25,12 @@ class FakeArchiveTable:
         return {ref for ref in refs if ref in self.rows}
 
     async def insert_many(self, entries, db=None):
-        inserted = 0
+        refs = []
         for entry in entries:
-            if entry['ref'] in self.rows:
-                continue
-            self.rows[entry['ref']] = dict(entry)
-            inserted += 1
-        return inserted
+            if entry['ref'] not in self.rows:
+                self.rows[entry['ref']] = dict(entry)
+            refs.append(entry['ref'])
+        return refs
 
     async def get_by_ref(self, ref, db=None):
         row = self.rows.get(ref)
@@ -135,7 +135,13 @@ def test_projection_creates_archive_items_and_compact_stubs_for_old_tool_round()
         {'role': 'user', 'content': 'second user content', SOURCE_MESSAGE_ID_KEY: 'u2'},
     ]
 
-    result = project_request(messages, threshold=500, user_keep_turns=0, archive_chat_id='chat-1')
+    result = project_request(
+        messages,
+        threshold=500,
+        user_keep_turns=0,
+        archive_chat_id='chat-1',
+        archive_user_id='user-1',
+    )
 
     assert result.changed is True
     assert result.after_tokens <= result.threshold
@@ -170,7 +176,13 @@ def test_projection_archives_unprotected_user_turns_and_attachments():
         {'role': 'user', 'content': 'latest user message', SOURCE_MESSAGE_ID_KEY: 'u2'},
     ]
 
-    result = project_request(messages, threshold=400, user_keep_turns=1, archive_chat_id='chat-1')
+    result = project_request(
+        messages,
+        threshold=400,
+        user_keep_turns=1,
+        archive_chat_id='chat-1',
+        archive_user_id='user-1',
+    )
 
     assert result.after_tokens <= result.threshold
     kinds = {item['kind'] for item in result.archive_items}
@@ -305,6 +317,78 @@ async def test_archive_search_respects_user_branch_and_cleanup(archive_env, monk
     assert deleted is None
     assert not file_path.exists()
     assert ancestor.ref not in fake.rows
+
+
+@pytest.mark.asyncio
+async def test_archive_identity_is_scoped_by_user_for_same_chat_content(archive_env):
+    fake, archive_root = archive_env
+    item = {
+        'kind': 'tool_result',
+        'content': 'shared history output',
+        'message_id': 'm1',
+        'call_id': 'call-1',
+        'tool_name': 'run',
+    }
+    first = await persist_archive_items('chat-1', 'user-1', [item])
+    second = await persist_archive_items('chat-1', 'user-2', [item])
+
+    assert first[0]['ref'] != second[0]['ref']
+    assert first[0]['id'] != second[0]['id']
+    assert len(fake.rows) == 2
+    first_path = archive_root / fake.rows[first[0]['ref']]['storage_key']
+    second_path = archive_root / fake.rows[second[0]['ref']]['storage_key']
+    assert first_path != second_path
+    assert first_path.is_file() and second_path.is_file()
+
+    own = await read_archive_entry('chat-1', 'user-2', second[0]['ref'])
+    assert own['content'] == 'shared history output'
+    denied = await read_archive_entry('chat-1', 'user-1', second[0]['ref'])
+    assert 'error' in denied
+
+
+@pytest.mark.asyncio
+async def test_persist_archive_items_returns_nothing_when_file_write_fails(archive_env, monkeypatch):
+    fake, _archive_root = archive_env
+
+    def fail_write(*args, **kwargs):
+        raise OSError('disk full')
+
+    monkeypatch.setattr(context_archive, 'write_archive_text', fail_write)
+    long_output = 'x' * 20000
+
+    assert await archive_text('chat-1', 'user-1', 'tool_result', 'content', call_id='call-1') is None
+    spilled = await spill_tool_output(
+        {'chat_id': 'chat-1', 'user_id': 'user-1', 'message_id': 'm1'},
+        'run',
+        'call-1',
+        long_output,
+    )
+
+    assert spilled == long_output
+    assert not fake.rows
+
+
+@pytest.mark.asyncio
+async def test_persist_archive_items_cleans_files_when_insert_fails(archive_env, monkeypatch):
+    fake, archive_root = archive_env
+
+    async def fail_insert(*args, **kwargs):
+        raise RuntimeError('database unavailable')
+
+    monkeypatch.setattr(fake, 'insert_many', fail_insert)
+    long_output = 'y' * 20000
+
+    assert await archive_text('chat-1', 'user-1', 'tool_result', 'content', call_id='call-1') is None
+    spilled = await spill_tool_output(
+        {'chat_id': 'chat-1', 'user_id': 'user-1', 'message_id': 'm1'},
+        'run',
+        'call-1',
+        long_output,
+    )
+
+    assert spilled == long_output
+    assert not fake.rows
+    assert not list(archive_root.rglob('*.txt'))
 
 
 @pytest.mark.asyncio

@@ -91,7 +91,7 @@ def _entry_from_model(entry: ChatContextArchiveModel) -> dict[str, Any]:
     }
 
 
-def _normalize_item(chat_id: str, item: dict[str, Any]) -> dict[str, Any]:
+def _normalize_item(chat_id: str, user_id: str, item: dict[str, Any]) -> dict[str, Any]:
     kind = item.get('kind') if item.get('kind') in ARCHIVE_KINDS else (item.get('kind') or 'other')
     content = item.get('content')
     if not isinstance(content, str):
@@ -99,8 +99,10 @@ def _normalize_item(chat_id: str, item: dict[str, Any]) -> dict[str, Any]:
     source_key = str(
         item.get('source_key') or item.get('call_id') or item.get('item_id') or item.get('message_id') or kind
     )
-    entry_id = item.get('id') or archive_entry_id(chat_id, kind, source_key, content)
-    ref = item.get('ref') or archive_ref(chat_id, entry_id)
+    # Always derive identity from the scoped inputs so persisted refs cannot drift
+    # from the user/chat/content that owns the entry.
+    entry_id = archive_entry_id(chat_id, kind, source_key, content, user_id=user_id)
+    ref = archive_ref(chat_id, entry_id)
     summary = item.get('summary') or summarize_archive_text(content, max_chars=160)
     return {
         'id': entry_id,
@@ -135,7 +137,7 @@ async def persist_archive_items(
     """Persist deterministic archive entries, writing files only for new refs."""
     if not chat_id or not user_id or not items:
         return []
-    normalized = [_normalize_item(chat_id, item) for item in items if item.get('content')]
+    normalized = [_normalize_item(chat_id, user_id, item) for item in items if item.get('content')]
     if not normalized:
         return []
     # Deduplicate identical deterministic refs in one batch.
@@ -149,6 +151,7 @@ async def persist_archive_items(
     except Exception:
         log.exception('Unable to inspect existing chat archive entries')
         return []
+    confirmed_refs = set(existing)
 
     rows = []
     for item in normalized:
@@ -182,12 +185,24 @@ async def persist_archive_items(
         )
     if rows:
         try:
-            await ChatContextArchives.insert_many(rows)
+            inserted = await ChatContextArchives.insert_many(rows)
         except Exception:
             log.exception('Unable to persist chat archive entries')
-            return []
+            inserted = []
+        if isinstance(inserted, (list, tuple, set)):
+            confirmed_refs.update(str(ref) for ref in inserted)
+        elif isinstance(inserted, int) and inserted >= len(rows):
+            # Compatibility for table doubles implementing the old count-only contract.
+            confirmed_refs.update(row['ref'] for row in rows)
+        stale_keys = [row['storage_key'] for row in rows if row['ref'] not in confirmed_refs]
+        if stale_keys:
+            delete_archive_storage_keys(stale_keys)
     await maybe_cleanup_expired_temporary_archives()
-    return [{key: value for key, value in item.items() if key != 'content'} for item in normalized]
+    return [
+        {key: value for key, value in item.items() if key != 'content'}
+        for item in normalized
+        if item['ref'] in confirmed_refs
+    ]
 
 
 async def archive_text(
@@ -217,10 +232,19 @@ async def archive_text(
         'summary': summary,
         'source_key': source_key,
     }
-    entry_id = archive_entry_id(chat_id, item['kind'], source_key or call_id or item_id or message_id or kind, content)
+    entry_id = archive_entry_id(
+        chat_id,
+        item['kind'],
+        source_key or call_id or item_id or message_id or kind,
+        content,
+        user_id=user_id,
+    )
     ref = archive_ref(chat_id, entry_id)
     existing = await ChatContextArchives.get_by_ref(ref)
     if existing:
+        if existing.chat_id != chat_id or existing.user_id != user_id:
+            log.warning('Ignoring archive ref %s owned by a different scope', ref)
+            return None
         return _entry_from_model(existing)
     item['id'] = entry_id
     item['ref'] = ref

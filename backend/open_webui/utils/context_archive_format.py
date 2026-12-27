@@ -26,10 +26,17 @@ def estimate_archive_tokens(text: str | None) -> int:
     return max(1, len(text) // 4)
 
 
-def archive_entry_id(chat_id: str, kind: str, source_key: str, content: str) -> str:
-    """Deterministic id so repeated projections reuse the same immutable entry."""
+def archive_entry_id(
+    chat_id: str,
+    kind: str,
+    source_key: str,
+    content: str,
+    *,
+    user_id: str | None = None,
+) -> str:
+    """Deterministic id scoped to the owning user so repeated projections reuse the same entry."""
     digest = hashlib.sha256(
-        f'{chat_id}\0{kind}\0{source_key or ""}\0{content or ""}'.encode('utf-8', 'replace')
+        f'{user_id or ""}\0{chat_id}\0{kind}\0{source_key or ""}\0{content or ""}'.encode('utf-8', 'replace')
     ).hexdigest()
     return digest[:24]
 

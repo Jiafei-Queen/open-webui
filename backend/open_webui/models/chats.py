@@ -997,8 +997,7 @@ class ChatTable:
     async def set_chat_ctx_id(self, id: str, ctx_id: str) -> None:
         """Persist a chat's immutable context id if it has not been stored yet."""
         try:
-            async with get_async_db_context() as session:
-                chat_item = await session.get(Chat, id)
+            async with self._chat_transaction(id) as (_, chat_item):
                 if chat_item is None:
                     return
                 meta = dict(chat_item.meta or {})
@@ -1006,7 +1005,6 @@ class ChatTable:
                     return
                 meta['ctx_id'] = ctx_id
                 chat_item.meta = meta
-                await session.commit()
         except Exception:
             log.exception('Failed to persist ctx_id for chat %s', id)
 
@@ -2867,15 +2865,10 @@ class ChatTable:
         Time adds up per status, so moving away and coming back doesn't reset it.
         A user_id limits this to that user's chats; None allows any chat in the folder.
         """
-        async with get_async_db_context(db) as session:
-            row = (
-                await session.execute(
-                    select(Chat.meta).filter_by(id=id, folder_id=folder_id, **({'user_id': user_id} if user_id else {}))
-                )
-            ).one_or_none()
-            if row is None:
+        async with self._chat_transaction(id) as (_, chat_item):
+            if chat_item is None or chat_item.folder_id != folder_id or (user_id and chat_item.user_id != user_id):
                 return False
-            meta = dict(row[0] or {})
+            meta = dict(chat_item.meta or {})
             previous = meta.get('folder_status')
             if previous == status:
                 return True  # Same status: keep its clock running.
@@ -2884,23 +2877,12 @@ class ChatTable:
             durations = dict(meta.get('folder_status_durations') or {})
             if previous and previous != 'none' and started is not None:  # 'none' was stored by older builds
                 durations[previous] = (_as_seconds(durations.get(previous)) or 0) + max(0, now - started)
-            await session.execute(
-                update(Chat)
-                .filter_by(id=id)
-                .values(
-                    meta={
-                        # No status means no stored status, like chats that never had one.
-                        **{
-                            key: value
-                            for key, value in meta.items()
-                            if key not in ('folder_status', 'folder_status_at')
-                        },
-                        **({'folder_status': status, 'folder_status_at': now} if status is not None else {}),
-                        'folder_status_durations': durations,
-                    }
-                )
-            )
-            await session.commit()
+            chat_item.meta = {
+                # No status means no stored status, like chats that never had one.
+                **{key: value for key, value in meta.items() if key not in ('folder_status', 'folder_status_at')},
+                **({'folder_status': status, 'folder_status_at': now} if status is not None else {}),
+                'folder_status_durations': durations,
+            }
             return True
 
     async def update_chat_folder_priority_by_id(
@@ -2910,19 +2892,13 @@ class ChatTable:
 
         A user_id limits this to that user's chats; None allows any chat in the folder.
         """
-        async with get_async_db_context(db) as session:
-            row = (
-                await session.execute(
-                    select(Chat.meta).filter_by(id=id, folder_id=folder_id, **({'user_id': user_id} if user_id else {}))
-                )
-            ).one_or_none()
-            if row is None:
+        async with self._chat_transaction(id) as (_, chat_item):
+            if chat_item is None or chat_item.folder_id != folder_id or (user_id and chat_item.user_id != user_id):
                 return False
-            meta = {key: value for key, value in (row[0] or {}).items() if key != 'folder_priority'}
+            meta = {key: value for key, value in (chat_item.meta or {}).items() if key != 'folder_priority'}
             if priority is not None:
                 meta['folder_priority'] = priority
-            await session.execute(update(Chat).filter_by(id=id).values(meta=meta))
-            await session.commit()
+            chat_item.meta = meta
             return True
 
     async def count_all_chats_by_folder_id(
@@ -3088,8 +3064,24 @@ class ChatTable:
                 await session.execute(
                     delete(ChatMessage).filter(ChatMessage.chat_id.in_(select(Chat.id).filter_by(user_id=user_id)))
                 )
+                user_archive_storage_keys = [
+                    key
+                    for key in (
+                        await session.execute(
+                            select(ChatContextArchive.storage_key).where(ChatContextArchive.user_id == user_id)
+                        )
+                    )
+                    .scalars()
+                    .all()
+                    if key
+                ]
                 await session.execute(
-                    delete(ChatContextArchive).filter(ChatContextArchive.chat_id.in_(chat_id_subquery))
+                    delete(ChatContextArchive).filter(
+                        or_(
+                            ChatContextArchive.chat_id.in_(chat_id_subquery),
+                            ChatContextArchive.user_id == user_id,
+                        )
+                    )
                 )
                 await delete_resource_tags('chat', select(Chat.id).filter_by(user_id=user_id), session)
                 await session.execute(
@@ -3098,6 +3090,7 @@ class ChatTable:
                 await session.execute(delete(Chat).filter_by(user_id=user_id))
                 await session.commit()
                 await emit_changes(recipients)
+                delete_archive_storage_keys(user_archive_storage_keys)
                 for chat_id in deleted_chat_ids:
                     delete_chat_archive_storage(chat_id)
 

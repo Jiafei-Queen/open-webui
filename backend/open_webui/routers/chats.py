@@ -1608,6 +1608,23 @@ async def update_chat_view(
     return await ChatViewStates.upsert(user.id, id, form.state.model_dump(exclude_unset=True), db)
 
 
+def _active_branch_model_id(chat, chat_data: dict | None = None) -> str | None:
+    """Resolve the model from the active branch rather than whichever branch was saved last."""
+    chat_data = chat_data if isinstance(chat_data, dict) else {}
+    history = chat_data.get('history') if isinstance(chat_data.get('history'), dict) else {}
+    messages_map = history.get('messages') if isinstance(history.get('messages'), dict) else {}
+    current_message_id = (
+        getattr(chat, 'current_message_id', None)
+        or history.get('currentId')
+        or chat_data.get('currentId')
+        or chat_data.get('branchPointMessageId')
+    )
+    for message in reversed(get_message_list(messages_map, current_message_id)):
+        if isinstance(message, dict) and message.get('model'):
+            return message['model']
+    return next(iter(chat_data.get('models') or []), None)
+
+
 # Get Chat By Id
 
 
@@ -1634,15 +1651,7 @@ async def get_chat_by_id(
             data,
             await get_response_streams_by_chat_id(request.app.state.redis, id),
         )
-        history_messages = ((data.get('chat') or {}).get('history') or {}).get('messages') or {}
-        model_id = next(
-            (
-                message.get('model')
-                for message in reversed(list(history_messages.values()))
-                if isinstance(message, dict) and message.get('model')
-            ),
-            None,
-        ) or next(iter((data.get('chat') or {}).get('models') or []), None)
+        model_id = _active_branch_model_id(chat, data.get('chat') or {})
         models = getattr(request.app.state, 'MODELS', None) or {}
         data['context_usage'] = await get_chat_context_usage(
             chat, model_id, model=models.get(model_id) if model_id else None
@@ -2102,6 +2111,11 @@ async def fork_chat_by_id(
 
     is_snapshot = chat.id == chat.share_id
     is_owner = chat.user_id == user.id
+    source_chat_id = chat.id
+    if is_snapshot:
+        shared = await SharedChats.get_by_id(chat.id, db=db)
+        if shared and shared.chat_id:
+            source_chat_id = shared.chat_id
 
     if not is_snapshot and await has_active_response(request, chat):
         raise HTTPException(
@@ -2154,7 +2168,7 @@ async def fork_chat_by_id(
     updated_chat.pop('share_mode', None)
     updated_chat.update(
         {
-            'originalChatId': chat.id,
+            'originalChatId': source_chat_id,
             'branchPointMessageId': source_message_id,
             'title': f'{chat.title} (fork)',
             'history': fork_history,
@@ -2171,11 +2185,11 @@ async def fork_chat_by_id(
                 if message.get('role') == 'user':
                     message['user'] = {'id': user.id, 'name': user.name}
     # A chat read through its share link carries its tags in meta; they are copied as links below.
-    source_ctx_id = await resolve_chat_ctx_id(chat.id) or chat.id
+    source_ctx_id = await resolve_chat_ctx_id(source_chat_id) or source_chat_id
     meta = {
         **({key: value for key, value in (chat.meta or {}).items() if key != 'tags'} if is_owner else {}),
         'ctx_id': source_ctx_id,
-        'forked_from': chat.id,
+        'forked_from': source_chat_id,
         'forked_from_message_id': source_message_id,
     }
 

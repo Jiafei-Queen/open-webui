@@ -111,6 +111,7 @@ async def apply_context_projection(
             context_window=context_window,
             output_reserve=output_reserve,
             archive_chat_id=None if internal_task else chat_id,
+            archive_user_id=None if internal_task else user_id,
         )
         form_data['messages'] = result.messages
         if result.archive_items and chat_id and user_id and not internal_task:
