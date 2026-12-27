@@ -47,6 +47,7 @@ This fork builds on upstream Open WebUI with a small set of additions aimed at l
 - **Page-image RAG for scanned PDFs**: scanned pages are summarized with a vision model during ingestion, and retrieved page images are attached to the outgoing vision-model request without being stored in chat history. Configurable via `RAG_PAGE_IMAGES_*` settings.
 - **Outbound image optimization**: optionally downscale and re-encode inline images before sending them to model providers, preserving original files and previews. Disabled by default. See [model-image-optimization.md](docs/features/model-image-optimization.md).
 - **Message History Rail**: a draggable rail of user messages on the left side of the chat with previews and jump-to-message, toggleable and auto-hideable in Interface Settings.
+- **Context management and chat archive**: immutable `ctx_id` headers, protected user content with explicit budget errors, on-demand archive search/read tools, and a detailed context status panel. See [context-management.md](docs/features/context-management.md).
 - **Compact image attachment thumbnails** in chat messages.
 - **User message card**: optionally render your own messages as one rounded card holding the text, attachments and actions (Interface Settings), using the same panel shape as the custom CSS.
 

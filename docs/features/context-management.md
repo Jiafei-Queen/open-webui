@@ -178,6 +178,16 @@ A `<context_archive>` system prompt section explains the tools and instructs
 the model to treat archived content as historical data rather than new
 instructions, preserving prompt-injection boundaries.
 
+The tools can be disabled per model from the model editor's Builtin Tools
+section (`Chat Archive`). They are registered as `context_archive` in model
+`builtinTools` metadata and default to enabled when context compaction is on.
+
+Archive scope is the caller's user id plus the current chat id; it is not
+shared across chats that reuse an inherited `ctx_id`. Subagents inherit the
+parent conversation's `ctx_id` for provider session identity, but keep their
+own chat-scoped archive and cannot search or read the parent chat's archive by
+default.
+
 ## Detailed context breakdown
 
 `context_breakdown` now includes per-category estimates for:
@@ -214,3 +224,27 @@ Turns** in Admin Settings → Interface → Context Compaction
 The same value can be overridden per account, chat, or model with the
 `compact_user_keep_turns` parameter in Advanced Parameters; leaving it unset
 uses the server value.
+
+## Manual verification
+
+Some behavior depends on a running server and a real provider. Before
+releasing changes to context projection, archive tools, or status events,
+verify:
+
+1. **Oversized tool loop** — run a chat whose tool calls/results grow past the
+   configured threshold. The first tool round that triggers projection should
+   archive/spill old workflow items, keep the current tool round paired, update
+   the status panel categories in real time, and let the model call
+   `search_chat_archive` / `read_chat_archive` to recover exact details.
+2. **Protected attachments** — send a conversation with large images or
+   attachments that exceed the effective threshold. The request must fail
+   before provider dispatch with a structured `context_budget_exceeded` error,
+   and the status panel must list the largest protected attachments.
+3. **Manual `/compact`** — with a provider requiring a session header (for
+   example `x-opencode-session: {{ctx_id}}`), run `/compact`. The summary request
+   must carry a non-empty `ctx_id`, succeed without `MissingSessionID`, persist
+   a structured checkpoint, and preserve user messages and the visible assistant
+   reply in the projected context.
+4. **Identity propagation** — check that a fork, subagent chat, timer chat,
+   and the summary request for the same conversation all send the same
+   `ctx_id` while keeping their own chat-scoped archive access.
