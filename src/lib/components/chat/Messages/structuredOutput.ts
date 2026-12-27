@@ -691,10 +691,10 @@ export function foldOutputSteps(displayItems: OutputDisplayItem[]): OutputDispla
 		answerStart--;
 	}
 
-	// What the reply made or showed stays in view below the folded work.
+	// What the reply made stays in view below the folded work.
 	const work = displayItems.slice(0, answerStart);
-	const kept = work.filter((item) => item.type === 'resource' || item.type === 'file');
-	const steps = work.filter((item) => item.type !== 'resource' && item.type !== 'file');
+	const resources = work.filter((item) => item.type === 'resource');
+	const steps = work.filter((item) => item.type !== 'resource');
 	const tokens = steps.flatMap((item) =>
 		item.type === 'detail_group' ? item.tokens : item.type === 'detail_single' ? [item.token] : []
 	);
@@ -712,7 +712,7 @@ export function foldOutputSteps(displayItems: OutputDisplayItem[]): OutputDispla
 
 	return [
 		{ type: 'steps', id: 'steps', items: steps },
-		...kept,
+		...resources,
 		...displayItems.slice(answerStart)
 	];
 }

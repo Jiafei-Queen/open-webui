@@ -57,19 +57,16 @@
 	$: name = String(item?.name || path.split('/').filter(Boolean).at(-1) || 'file');
 	$: targetPage = normalizeDocumentTargetPage(item?.page);
 	$: selector = item?.machine_selector ?? item?.terminal_selector; // terminal_selector: saved before the rename
-	// Exported previews use a synthetic chatId, so prefer the session saved with the tool result.
-	$: sessionId = item?.session_id || chatId;
 	// Follows the machine menu: the card only reaches its file while that machine is selected.
 	$: machine =
 		selector && $selectedMachineId === selector
 			? resolveMachineTarget(selector, $machines ?? [], getAccessToken(), {
-					chatId: sessionId,
+					chatId,
 					modelId: item?.model_id ?? modelId
 				})
 			: null;
 	$: unavailable = !machine && !fileId;
-	$: previewKey =
-		fileId || (machine ? `${machine.baseUrl}|${machine.key}|${path}|${sessionId}` : '');
+	$: previewKey = fileId || (machine ? `${machine.baseUrl}|${machine.key}|${path}|${chatId}` : '');
 
 	$: previewClass = isImage(path)
 		? 'h-[22rem]'
@@ -293,7 +290,7 @@
 					{fileDocxData}
 					{fileContent}
 					target={fileId ? null : machine}
-					chatId={sessionId}
+					{chatId}
 					{excelWorkbook}
 					{fileOfficeSlides}
 					{currentSlide}
