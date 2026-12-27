@@ -34,6 +34,7 @@ import logging
 import re
 import time
 from urllib.parse import parse_qs, urlencode
+from uuid import uuid4
 
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials
@@ -115,6 +116,8 @@ class AppHTTPMiddleware:
 
         start_time = time.monotonic()
         request = Request(scope)
+        # Request-scoped fallback; chat requests overwrite this with the stable conversation id.
+        request.state.ctx_id = str(uuid4())
         # Cookie credentials are sent automatically. Also protect sign-in before
         # a session exists, and never treat an arbitrary Authorization header as a CSRF exemption.
         if (

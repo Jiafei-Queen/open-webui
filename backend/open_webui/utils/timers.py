@@ -19,6 +19,7 @@ from open_webui.models.chats import Chat, ChatForm, Chats
 from open_webui.models.users import UserModel, Users
 from open_webui.runs import has_active_runs
 from open_webui.utils.auth import is_verified_user
+from open_webui.utils.ctx_id import resolve_chat_ctx_id
 from open_webui.utils.json_codec import JSONCodec
 from open_webui.utils.misc import get_message_list
 from open_webui.utils.tool_calling import strip_tool_approval_prompt
@@ -102,6 +103,7 @@ async def create_timer(
 
     chat_id = str(uuid4())
     user_message_id = str(uuid4())
+    parent_ctx_id = await resolve_chat_ctx_id(parent_chat_id) or parent_chat_id
     user = UserModel(**user_data)
     run = {
         'model_id': model_id,
@@ -146,6 +148,7 @@ async def create_timer(
             'type': 'timer',
             'parent_chat_id': parent_chat_id,
             'parent_message_id': parent_message_id,
+            'ctx_id': parent_ctx_id,
             'timer_at': due_at,
             'status': 'pending',
             'timer_model_id': model_id,

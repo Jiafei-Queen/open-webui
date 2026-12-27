@@ -13,6 +13,7 @@ from open_webui.routers.ollama import (
     embed as ollama_embed,
 )
 from open_webui.routers.openai import embeddings as openai_embeddings
+from open_webui.utils.ctx_id import ensure_ctx_id
 from open_webui.utils.models import check_model_access, add_tether_model
 from open_webui.utils.payload import convert_embed_payload_openai_to_ollama
 from open_webui.utils.response import convert_embedding_response_ollama_to_openai
@@ -51,6 +52,12 @@ async def generate_embeddings(
                 **form_data['metadata'],
                 **request.state.metadata,
             }
+
+    request_metadata = form_data.get('metadata')
+    if not isinstance(request_metadata, dict):
+        request_metadata = {}
+        form_data['metadata'] = request_metadata
+    await ensure_ctx_id(request, request_metadata)
 
     models = await add_tether_model(request, user, form_data.get('model'))
 

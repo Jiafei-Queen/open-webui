@@ -59,6 +59,7 @@ from open_webui.utils.access_control.folders import has_folder_move_access, has_
 from open_webui.utils.auth import bearer_security, get_admin_user, get_current_user, get_verified_user
 from open_webui.utils.chat_fork import build_fork_history
 from open_webui.utils.context_compaction import compact_chat_branch, get_chat_context_usage
+from open_webui.utils.ctx_id import resolve_chat_ctx_id
 from open_webui.utils.json_codec import JSONCodec
 from open_webui.utils.misc import get_message_list
 from open_webui.utils.models import get_all_models
@@ -2157,8 +2158,10 @@ async def fork_chat_by_id(
                 if message.get('role') == 'user':
                     message['user'] = {'id': user.id, 'name': user.name}
     # A chat read through its share link carries its tags in meta; they are copied as links below.
+    source_ctx_id = await resolve_chat_ctx_id(chat.id) or chat.id
     meta = {
         **({key: value for key, value in (chat.meta or {}).items() if key != 'tags'} if is_owner else {}),
+        'ctx_id': source_ctx_id,
         'forked_from': chat.id,
         'forked_from_message_id': source_message_id,
     }

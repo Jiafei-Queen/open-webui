@@ -25,6 +25,7 @@ from open_webui.socket.main import (
 from open_webui.utils.access_control import get_model_info
 from open_webui.utils.audit import log_model_usage
 from open_webui.utils.chat_id import get_temporary_chat_session_id
+from open_webui.utils.ctx_id import ensure_ctx_id
 from open_webui.utils.filter import (
     get_filter_functions,
     process_filter_functions,
@@ -130,6 +131,12 @@ async def dispatch_chat_completion(
                 **form_data['metadata'],
                 **request.state.metadata,
             }
+
+    request_metadata = form_data.get('metadata')
+    if not isinstance(request_metadata, dict):
+        request_metadata = {}
+        form_data['metadata'] = request_metadata
+    await ensure_ctx_id(request, request_metadata)
 
     model_id = form_data['model']
     models = await add_tether_model(request, user, model_id)

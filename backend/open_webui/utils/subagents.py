@@ -24,6 +24,7 @@ from open_webui.models.users import UserModel, Users
 from open_webui.runs import create_run, has_active_runs, list_run_ids_by_item_id
 from open_webui.utils.auth import create_token, is_verified_user
 from open_webui.utils.chat_id import is_saved_chat_id
+from open_webui.utils.ctx_id import resolve_chat_ctx_id
 from open_webui.utils.json_codec import JSONCodec
 from open_webui.utils.misc import (
     add_or_update_system_message,
@@ -860,6 +861,7 @@ async def delegate(
         await foreground_semaphore.acquire()
 
     mode = 'background' if background else 'foreground'
+    parent_ctx_id = await resolve_chat_ctx_id(parent_chat_id) or parent_chat_id
     try:
         user = UserModel(**user_data)
         chat_id = str(uuid4())
@@ -939,6 +941,7 @@ async def delegate(
                 'parent_message_id': parent_message_id,
                 'delegation_id': delegation_id,
                 'mode': mode,
+                'ctx_id': parent_ctx_id,
             },
         )
         if not chat:

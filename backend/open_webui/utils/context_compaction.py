@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from open_webui.models.chats import Chats
 from open_webui.models.config import Config
 from open_webui.utils.chat_id import is_saved_chat_id
+from open_webui.utils.ctx_id import resolve_chat_ctx_id
 from open_webui.utils.json_codec import JSONCodec
 from open_webui.utils.misc import (
     convert_output_to_messages,
@@ -123,6 +124,7 @@ async def compact_messages(
         split.summary,
         (await _load_config())['prompt_template'],
         bypass_system_prompt,
+        extra_metadata={'chat_id': metadata.get('chat_id'), 'ctx_id': metadata.get('ctx_id')},
     )
 
     chat_id = metadata.get('chat_id')
@@ -208,6 +210,7 @@ async def compact_chat_branch(request, user, chat: Any, model_id: str, models: d
     if not compacted:
         return {'ok': True, 'compacted': False, 'reason': 'too_short'}
 
+    ctx_id = await resolve_chat_ctx_id(chat.id) or chat.id
     new_summary = await _generate_summary(
         request,
         None,
@@ -218,6 +221,7 @@ async def compact_chat_branch(request, user, chat: Any, model_id: str, models: d
         messages,
         summary,
         config['prompt_template'],
+        extra_metadata={'chat_id': chat.id, 'ctx_id': ctx_id},
     )
     await Chats.upsert_message_to_chat_by_id_and_message_id(
         chat.id, current_id, {'contextSummary': new_summary, 'contextSummaryReplyId': None}, touch=False
@@ -465,6 +469,7 @@ async def _generate_summary(
     summary: str | None,
     summary_prompt_template: str,
     bypass_system_prompt: bool = False,
+    extra_metadata: dict | None = None,
 ) -> str:
     from open_webui.utils.chat import generate_chat_completion
     from open_webui.utils.models import add_tether_model
@@ -517,6 +522,7 @@ async def _generate_summary(
 
     metadata = {
         **(request.state.metadata if hasattr(request.state, 'metadata') else {}),
+        **{key: value for key, value in (extra_metadata or {}).items() if value},
         'task': 'context_compaction',
     }
 

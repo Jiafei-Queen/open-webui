@@ -23,6 +23,7 @@ from open_webui.env import (
 from open_webui.models.groups import Groups
 from open_webui.utils.aws import AWS_SIGV4
 from open_webui.utils.chat_variables import render_user_variables
+from open_webui.utils.ctx_id import ensure_ctx_id, fallback_ctx_id
 from open_webui.utils.oauth import get_system_oauth_token
 
 log = logging.getLogger(__name__)
@@ -123,7 +124,8 @@ def parse_custom_headers(
     if not custom_headers or not isinstance(custom_headers, dict):
         return {}
 
-    metadata = metadata or {}
+    metadata = metadata if isinstance(metadata, dict) else {}
+    ctx_id = fallback_ctx_id(metadata, request)
 
     # UA from the live request; fall back to metadata for detached RAG/tool calls.
     user_agent = ''
@@ -144,6 +146,8 @@ def parse_custom_headers(
 
     template_vars = {
         '{{CHAT_ID}}': metadata.get('chat_id', '') or '',
+        '{{ctx_id}}': ctx_id,
+        '{{CTX_ID}}': ctx_id,
         '{{MESSAGE_ID}}': metadata.get('message_id', '') or '',
         '{{USER_MESSAGE_ID}}': user_message_id or '',
         '{{USER_MESSAGE_PARENT_ID}}': user_message_parent_id or '',
@@ -186,6 +190,9 @@ async def get_headers_and_cookies(
     user=None,
 ):
     config = config or {}
+    if metadata is not None and not isinstance(metadata, dict):
+        metadata = None
+    await ensure_ctx_id(request, metadata)
     cookies = getattr(request, 'cookies', {}) if config.get('forward_cookies', False) else {}
     headers = {
         'Content-Type': 'application/json',

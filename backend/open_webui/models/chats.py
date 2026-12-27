@@ -732,6 +732,10 @@ class ChatTable:
     ) -> ChatModel | None:
         await self.require_chat_creation_permission(user_id, db=db)
         async with get_async_db_context(db) as session:
+            meta = dict(internal_meta or {})
+            if not isinstance(meta.get('ctx_id'), str) or not meta['ctx_id'].strip():
+                # New chats start a context identity; forks and subagents pass the inherited one.
+                meta['ctx_id'] = id
             chat = ChatModel(
                 **{
                     'id': id,
@@ -742,7 +746,7 @@ class ChatTable:
                     'chat': self._clean_null_bytes(form_data.chat),
                     'folder_id': form_data.folder_id,
                     'task_id': form_data.task_id,
-                    'meta': internal_meta or {},
+                    'meta': meta,
                     'timer_at': timer_at,
                     'variables': form_data.variables or {},
                     'current_message_id': self.get_current_message_id(form_data.chat),
@@ -846,6 +850,9 @@ class ChatTable:
 
     def _chat_import_form_to_chat_model(self, user_id: str, form_data: ChatImportForm) -> ChatModel:
         id = str(uuid.uuid4())
+        meta = {key: value for key, value in (form_data.meta or {}).items() if key != 'tags'}
+        if not isinstance(meta.get('ctx_id'), str) or not meta['ctx_id'].strip():
+            meta['ctx_id'] = id
         chat = ChatModel(
             **{
                 'id': id,
@@ -853,7 +860,7 @@ class ChatTable:
                 'title': self._clean_null_bytes(form_data.chat['title'] if 'title' in form_data.chat else 'New Chat'),
                 'chat': self._clean_null_bytes(form_data.chat),
                 # Tags are stored as links, see import_chats.
-                'meta': {key: value for key, value in (form_data.meta or {}).items() if key != 'tags'},
+                'meta': meta,
                 'variables': form_data.variables or {},
                 'pinned': form_data.pinned,
                 'archived': form_data.archived,
@@ -981,6 +988,22 @@ class ChatTable:
                 return ChatModel.model_validate(chat_item).model_copy(update={'chat': updated})
         except Exception:
             return
+
+    async def set_chat_ctx_id(self, id: str, ctx_id: str) -> None:
+        """Persist a chat's immutable context id if it has not been stored yet."""
+        try:
+            async with get_async_db_context() as session:
+                chat_item = await session.get(Chat, id)
+                if chat_item is None:
+                    return
+                meta = dict(chat_item.meta or {})
+                if isinstance(meta.get('ctx_id'), str) and meta['ctx_id'].strip():
+                    return
+                meta['ctx_id'] = ctx_id
+                chat_item.meta = meta
+                await session.commit()
+        except Exception:
+            log.exception('Failed to persist ctx_id for chat %s', id)
 
     async def update_chat_params_by_id(self, id: str, params: dict) -> ChatModel | None:
         async with self._chat_transaction(id) as (_, chat):

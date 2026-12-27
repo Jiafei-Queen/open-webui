@@ -268,6 +268,7 @@ from open_webui.utils.chat_id import (
 from open_webui.utils.chat_variables import (
     normalize_chat_variables,
 )
+from open_webui.utils.ctx_id import new_ctx_id, resolve_chat_ctx_id
 from open_webui.utils.embeddings import generate_embeddings
 from open_webui.utils.headers import get_headers_and_cookies
 from open_webui.utils.images.connections import migrate_legacy_image_config
@@ -1329,6 +1330,18 @@ async def chat_completion(
 
         if is_new_chat:
             metadata['chat_id'] = str(uuid4())
+
+        # ctx_id is inherited by forks and subagents, and stays stable through compaction.
+        ctx_id = None
+        if existing_chat is not None:
+            existing_meta = existing_chat.meta if isinstance(existing_chat.meta, dict) else {}
+            stored_ctx_id = existing_meta.get('ctx_id')
+            if isinstance(stored_ctx_id, str) and stored_ctx_id.strip():
+                ctx_id = stored_ctx_id.strip()
+        if not ctx_id:
+            ctx_id = await resolve_chat_ctx_id(metadata.get('chat_id'))
+        metadata['ctx_id'] = ctx_id or metadata.get('chat_id') or new_ctx_id()
+        request.state.ctx_id = metadata['ctx_id']
 
         # New replies are saved with their run and start in the same write as the turn.
         for assistant_message in message_ids:
