@@ -75,8 +75,8 @@ async def ensure_ctx_id(request=None, metadata: dict | None = None) -> str:
 
     Precedence:
     1. Explicit metadata ctx_id (already injected by the chat or caller).
-    2. Request-state metadata ctx_id.
-    3. Stable ctx_id resolved from metadata/request-state chat_id.
+    2. Stable ctx_id resolved from explicit metadata/request-state chat_id.
+    3. Request-state metadata ctx_id.
     4. Request-scoped ctx_id created for this HTTP request.
     5. A newly generated id.
     """
@@ -86,12 +86,13 @@ async def ensure_ctx_id(request=None, metadata: dict | None = None) -> str:
     if not isinstance(request_metadata, dict):
         request_metadata = None
 
-    ctx_id = _clean_ctx_id(metadata.get('ctx_id')) or _clean_ctx_id((request_metadata or {}).get('ctx_id'))
-
+    ctx_id = _clean_ctx_id(metadata.get('ctx_id'))
     if not ctx_id:
         chat_id = _clean_ctx_id(metadata.get('chat_id')) or _clean_ctx_id((request_metadata or {}).get('chat_id'))
         if chat_id:
             ctx_id = await resolve_chat_ctx_id(chat_id)
+    if not ctx_id:
+        ctx_id = _clean_ctx_id((request_metadata or {}).get('ctx_id'))
 
     if not ctx_id:
         ctx_id = _clean_ctx_id(getattr(request_state, 'ctx_id', None)) if request_state is not None else None
@@ -116,9 +117,9 @@ def fallback_ctx_id(metadata: dict | None = None, request=None) -> str:
     metadata = metadata if isinstance(metadata, dict) else None
     request_state = getattr(request, 'state', None) if request is not None else None
 
-    ctx_id = _clean_ctx_id((metadata or {}).get('ctx_id')) or _clean_ctx_id(getattr(request_state, 'ctx_id', None))
+    ctx_id = _clean_ctx_id((metadata or {}).get('ctx_id')) or _clean_ctx_id((metadata or {}).get('chat_id'))
     if not ctx_id:
-        ctx_id = _clean_ctx_id((metadata or {}).get('chat_id'))
+        ctx_id = _clean_ctx_id(getattr(request_state, 'ctx_id', None))
     if not ctx_id:
         ctx_id = new_ctx_id()
         if request_state is not None:

@@ -151,7 +151,9 @@ async def test_manual_compaction_passes_chat_id_and_ctx_id(monkeypatch):
     async def get_messages(_chat_id):
         return {
             'm1': {'id': 'm1', 'parentId': None, 'role': 'user', 'content': 'hello'},
-            'm2': {'id': 'm2', 'parentId': 'm1', 'role': 'assistant', 'content': 'hi'},
+            'm2': {'id': 'm2', 'parentId': 'm1', 'role': 'assistant', 'content': 'old reply'},
+            'm3': {'id': 'm3', 'parentId': 'm2', 'role': 'user', 'content': 'next'},
+            'm4': {'id': 'm4', 'parentId': 'm3', 'role': 'assistant', 'content': 'hi'},
         }
 
     async def resolve(_chat_id):
@@ -172,8 +174,28 @@ async def test_manual_compaction_passes_chat_id_and_ctx_id(monkeypatch):
     monkeypatch.setattr(context_compaction, 'resolve_chat_ctx_id', resolve)
     monkeypatch.setattr(context_compaction, '_generate_summary', generate_summary)
 
-    chat = SimpleNamespace(id='chat-1', current_message_id='m2', chat={})
+    chat = SimpleNamespace(id='chat-1', current_message_id='m4', chat={})
     result = await compact_chat_branch(None, None, chat, 'model-1', {})
 
     assert result['compacted'] is True
     assert captured['extra_metadata'] == {'chat_id': 'chat-1', 'ctx_id': 'root-ctx'}
+
+
+@pytest.mark.asyncio
+async def test_ensure_ctx_id_resolves_explicit_chat_before_request_metadata(monkeypatch):
+    async def resolve(chat_id):
+        assert chat_id == 'fork-a'
+        return 'fork-ctx'
+
+    monkeypatch.setattr(ctx_id, 'resolve_chat_ctx_id', resolve)
+    request = _fake_request(state_metadata={'ctx_id': 'parent-ctx', 'chat_id': 'parent'})
+    metadata = {'chat_id': 'fork-a'}
+
+    assert await ensure_ctx_id(request, metadata) == 'fork-ctx'
+    assert request.state.metadata['ctx_id'] == 'parent-ctx'
+
+
+def test_parse_custom_headers_prefers_metadata_chat_id_over_request_state():
+    request = _fake_request(ctx_id_value='request-random')
+    headers = parse_custom_headers({'X-Context': '{{ctx_id}}'}, metadata={'chat_id': 'chat-a'}, request=request)
+    assert headers['X-Context'] == 'chat-a'

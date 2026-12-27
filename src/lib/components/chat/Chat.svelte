@@ -5106,7 +5106,8 @@
 		const generatedTitle = await generateTitle(
 			getAccessToken(),
 			responseMessage?.selectedModelId ?? modelId,
-			messages
+			messages,
+			id
 		).catch((error) => {
 			toast.error(`${error}`);
 			return null;

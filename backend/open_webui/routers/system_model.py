@@ -78,6 +78,18 @@ def config_updates(data: dict, key_map: dict[str, str]) -> dict:
     return {key_map[field]: value for field, value in data.items() if field in key_map}
 
 
+def _build_task_metadata(request, form_data: dict, task) -> dict:
+    state_metadata = request.state.metadata if hasattr(request.state, 'metadata') else {}
+    metadata = {
+        **(state_metadata if isinstance(state_metadata, dict) else {}),
+        'task': str(task),
+        'task_body': form_data,
+    }
+    if form_data.get('chat_id') is not None:
+        metadata['chat_id'] = form_data.get('chat_id')
+    return metadata
+
+
 def apply_system_model_params(payload: dict, models: dict, system_model_id: str, params: dict | None = None) -> dict:
     model = models.get(payload.get('model')) or models.get(system_model_id)
     if not model or (not params and not payload.get('params')):
@@ -206,12 +218,7 @@ async def generate_title(request: Request, form_data: dict, user=Depends(get_ver
         'model': system_model_id,
         'messages': [{'role': 'user', 'content': content}],
         'stream': False,
-        'metadata': {
-            **(request.state.metadata if hasattr(request.state, 'metadata') else {}),
-            'task': str(TASKS.TITLE_GENERATION),
-            'task_body': form_data,
-            'chat_id': form_data.get('chat_id', None),
-        },
+        'metadata': _build_task_metadata(request, form_data, TASKS.TITLE_GENERATION),
     }
 
     # Process the payload through the pipeline
@@ -267,12 +274,7 @@ async def generate_follow_ups(request: Request, form_data: dict, user=Depends(ge
         'model': system_model_id,
         'messages': [{'role': 'user', 'content': content}],
         'stream': False,
-        'metadata': {
-            **(request.state.metadata if hasattr(request.state, 'metadata') else {}),
-            'task': str(TASKS.FOLLOW_UP_GENERATION),
-            'task_body': form_data,
-            'chat_id': form_data.get('chat_id', None),
-        },
+        'metadata': _build_task_metadata(request, form_data, TASKS.FOLLOW_UP_GENERATION),
     }
 
     # Process the payload through the pipeline
@@ -326,12 +328,7 @@ async def generate_chat_tags(request: Request, form_data: dict, user=Depends(get
         'model': system_model_id,
         'messages': [{'role': 'user', 'content': content}],
         'stream': False,
-        'metadata': {
-            **(request.state.metadata if hasattr(request.state, 'metadata') else {}),
-            'task': str(TASKS.TAGS_GENERATION),
-            'task_body': form_data,
-            'chat_id': form_data.get('chat_id', None),
-        },
+        'metadata': _build_task_metadata(request, form_data, TASKS.TAGS_GENERATION),
     }
 
     # Process the payload through the pipeline
@@ -379,12 +376,7 @@ async def generate_image_prompt(request: Request, form_data: dict, user=Depends(
         'model': system_model_id,
         'messages': [{'role': 'user', 'content': content}],
         'stream': False,
-        'metadata': {
-            **(request.state.metadata if hasattr(request.state, 'metadata') else {}),
-            'task': str(TASKS.IMAGE_PROMPT_GENERATION),
-            'task_body': form_data,
-            'chat_id': form_data.get('chat_id', None),
-        },
+        'metadata': _build_task_metadata(request, form_data, TASKS.IMAGE_PROMPT_GENERATION),
     }
 
     # Process the payload through the pipeline
@@ -450,12 +442,7 @@ async def generate_queries(request: Request, form_data: dict, user=Depends(get_v
         'model': system_model_id,
         'messages': [{'role': 'user', 'content': content}],
         'stream': False,
-        'metadata': {
-            **(request.state.metadata if hasattr(request.state, 'metadata') else {}),
-            'task': str(TASKS.QUERY_GENERATION),
-            'task_body': form_data,
-            'chat_id': form_data.get('chat_id', None),
-        },
+        'metadata': _build_task_metadata(request, form_data, TASKS.QUERY_GENERATION),
     }
 
     # Process the payload through the pipeline
@@ -522,12 +509,7 @@ async def generate_autocompletion(request: Request, form_data: dict, user=Depend
         'model': system_model_id,
         'messages': [{'role': 'user', 'content': content}],
         'stream': False,
-        'metadata': {
-            **(request.state.metadata if hasattr(request.state, 'metadata') else {}),
-            'task': str(TASKS.AUTOCOMPLETE_GENERATION),
-            'task_body': form_data,
-            'chat_id': form_data.get('chat_id', None),
-        },
+        'metadata': _build_task_metadata(request, form_data, TASKS.AUTOCOMPLETE_GENERATION),
     }
 
     # Process the payload through the pipeline
@@ -571,12 +553,7 @@ async def generate_emoji(request: Request, form_data: dict, user=Depends(get_ver
         'model': system_model_id,
         'messages': [{'role': 'user', 'content': content}],
         'stream': False,
-        'metadata': {
-            **(request.state.metadata if hasattr(request.state, 'metadata') else {}),
-            'task': str(TASKS.EMOJI_GENERATION),
-            'task_body': form_data,
-            'chat_id': form_data.get('chat_id', None),
-        },
+        'metadata': _build_task_metadata(request, form_data, TASKS.EMOJI_GENERATION),
     }
 
     # Process the payload through the pipeline
@@ -620,12 +597,7 @@ async def generate_moa_response(request: Request, form_data: dict, user=Depends(
         'model': model_id,
         'messages': [{'role': 'user', 'content': content}],
         'stream': form_data.get('stream', False),
-        'metadata': {
-            **(request.state.metadata if hasattr(request.state, 'metadata') else {}),
-            'chat_id': form_data.get('chat_id', None),
-            'task': str(TASKS.MOA_RESPONSE_GENERATION),
-            'task_body': form_data,
-        },
+        'metadata': _build_task_metadata(request, form_data, TASKS.MOA_RESPONSE_GENERATION),
     }
 
     # Process the payload through the pipeline

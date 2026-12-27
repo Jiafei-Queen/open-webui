@@ -50,8 +50,10 @@ session headers populated and prevents upstream errors such as
 
 The summary model must return a valid structured summary. If generation fails
 or returns an invalid/empty response, compaction reports an explicit error and
-does not write a fallback summary. A manual checkpoint keeps user messages and
-the visible assistant reply while stripping the old agentic output from the
+does not write a fallback summary. The summary input is bounded to the summary
+model's effective budget, and protected user messages are retained instead of
+being summarized into the checkpoint. A manual checkpoint keeps user messages
+and the visible assistant reply while stripping the old agentic output from the
 projected request; the stored raw output is not modified.
 
 ## Protected user content and context budget
@@ -82,11 +84,18 @@ to make it fit. User-visible error text comes from the detail's `message` field.
 
 When the full request exceeds the threshold, the request projection first
 mechanically elides old agentic workflow: old reasoning, tool calls/results, and
-intermediate assistant output. User messages remain intact, and the latest
-completed response or current tool round is kept where possible. If more space
-is still required, old assistant replies are replaced with a short placeholder
-and old tool output may be shortened with an explicit truncation marker. The
-stored chat history is never modified by this projection.
+intermediate assistant output. User messages remain intact. The current tool
+call/result round (plus synthetic follow-ups such as tool-result images) is
+never truncated or dropped; if the remaining active context still cannot fit,
+the request fails with an explicit `context_budget_exceeded` error instead of
+silently breaking tool pairing. Old assistant replies are replaced with a short
+placeholder before any remaining budget pressure is reported. The stored chat
+history is never modified by this projection.
+
+Runtime-injected messages (tool-result image prompts and retrieved source
+context) are tagged as synthetic and are not counted as user-authored turns or
+protected user content. Retrieved context is injected as a separate synthetic
+message rather than being folded into the protected user message body.
 
 ### Keeping only recent user turns
 
@@ -97,9 +106,11 @@ are protected.
 
 When set to `N > 0`, only the latest `N` user messages and their attachments
 remain protected; older user messages may be replaced by an omission marker
-when the request needs space. A model-specific override can be set with the
-`compact_user_keep_turns` parameter. Full archive retrieval for omitted older
-content is planned in the archive phase.
+when the request needs space. Omission markers are retained rather than dropped
+in the fallback path. A model-specific override can be set with the
+`compact_user_keep_turns` parameter and is respected by checkpoint restore,
+manual compaction, and usage reporting. Full archive retrieval for omitted
+older content is planned in the archive phase.
 
 ## Detailed context breakdown
 
@@ -108,8 +119,12 @@ content is planned in the archive phase.
 - `system`, `tools`, `summary`;
 - `user_messages`, `attachments`, `images`;
 - `assistant_replies`, `reasoning`, `tool_calls`, `tool_results`, `other`;
-- legacy `conversation` (the sum of conversation categories) and `total`.
+- legacy `conversation` (the sum of conversation categories) and `total`;
+- `threshold`, `percent`, `source`, and nested `categories`.
 
-Media parts are estimated with a fixed media token cost instead of counting
-base64 data. Breakdown estimates reflect the final projected request, not the
-raw stored history.
+Media parts and inline base64 data URIs are estimated with a fixed media token
+cost instead of counting base64 characters. Breakdown estimates reflect the
+final projected request, not the raw stored history. `get_chat_context_usage`
+uses the same projection path and model window cap, and breakdown events are
+published again when tool-loop or code-interpreter continuations change the
+projected request.

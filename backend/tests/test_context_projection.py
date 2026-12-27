@@ -311,9 +311,10 @@ async def test_apply_context_projection_updates_form_data_and_breakdown(monkeypa
     form_data = {
         'messages': [
             {'role': 'system', 'content': 'sys'},
-            {'role': 'user', 'content': 'keep me'},
+            {'role': 'user', 'content': 'first user'},
             {'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'c', 'function': {'name': 'x'}}]},
             {'role': 'tool', 'tool_call_id': 'c', 'content': 'z' * 4000},
+            {'role': 'user', 'content': 'keep me'},
         ],
         'tools': [],
     }
@@ -324,8 +325,9 @@ async def test_apply_context_projection_updates_form_data_and_breakdown(monkeypa
     assert result.changed is True
     assert result.breakdown['threshold'] == 400
     assert result.breakdown['total'] <= 400
-    assert [message['role'] for message in form_data['messages']] == ['system', 'user']
-    assert form_data['messages'][1]['content'] == 'keep me'
+    assert [message['role'] for message in form_data['messages']] == ['system', 'user', 'user']
+    assert form_data['messages'][1]['content'] == 'first user'
+    assert form_data['messages'][2]['content'] == 'keep me'
 
 
 @pytest.mark.asyncio
@@ -381,7 +383,6 @@ async def test_summary_failure_raises_instead_of_writing_fallback(monkeypatch):
     with pytest.raises(HTTPException) as caught:
         await context_compaction._generate_summary(
             request,
-            None,
             SimpleNamespace(id='u1'),
             'm1',
             {'m1': {}},
@@ -392,3 +393,139 @@ async def test_summary_failure_raises_instead_of_writing_fallback(monkeypatch):
         )
 
     assert caught.value.detail['code'] == 'context_compaction_failed'
+
+
+def test_projection_raises_when_current_tool_round_cannot_fit():
+    messages = [
+        {'role': 'system', 'content': 'sys'},
+        {'role': 'user', 'content': 'question'},
+        {'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'c1', 'function': {'name': 'run'}}]},
+        {'role': 'tool', 'tool_call_id': 'c1', 'content': 'x' * 4000},
+    ]
+
+    with pytest.raises(ContextBudgetExceededError) as caught:
+        project_request(messages, threshold=200, user_keep_turns=0)
+
+    detail = caught.value.detail
+    assert detail['code'] == 'context_budget_exceeded'
+    assert detail['reason'] == 'active_context_exceeds_threshold'
+    assert detail['used'] > 200
+
+
+def test_projection_keeps_current_tool_round_and_synthetic_tool_image():
+    from open_webui.utils.context_projection import SYNTHETIC_MESSAGE_KEY
+
+    messages = [
+        {'role': 'system', 'content': 'sys'},
+        {'role': 'user', 'content': 'old question'},
+        {'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'old', 'function': {'name': 'run'}}]},
+        {'role': 'tool', 'tool_call_id': 'old', 'content': 'o' * 8000},
+        {'role': 'user', 'content': 'current question'},
+        {'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'current', 'function': {'name': 'run'}}]},
+        {'role': 'tool', 'tool_call_id': 'current', 'content': 'recent result'},
+        {
+            'role': 'user',
+            'content': [
+                {'type': 'text', 'text': 'Here are the images from the tool results above.'},
+                {'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,AAAA'}},
+            ],
+            SYNTHETIC_MESSAGE_KEY: 'tool_images',
+        },
+    ]
+
+    result = project_request(messages, threshold=1400, user_keep_turns=0)
+
+    tool_ids = [message.get('tool_call_id') for message in result.messages if message.get('role') == 'tool']
+    call_ids = [call['id'] for message in result.messages for call in message.get('tool_calls') or []]
+    assert tool_ids == ['current']
+    assert call_ids == ['current']
+    assert any(message.get(SYNTHETIC_MESSAGE_KEY) == 'tool_images' for message in result.messages)
+    assert result.after_tokens <= result.threshold
+
+
+def test_synthetic_user_messages_are_not_turns_or_protected_content():
+    from open_webui.utils.context_projection import SYNTHETIC_MESSAGE_KEY
+
+    old_user_content = 'old real user ' * 50
+    messages = [
+        {'role': 'system', 'content': 'sys'},
+        {'role': 'user', 'content': old_user_content},
+        {'role': 'user', 'content': 'retrieved ' * 1000, SYNTHETIC_MESSAGE_KEY: 'retrieval_context'},
+        {'role': 'user', 'content': 'latest real user'},
+    ]
+    breakdown = estimate_request_breakdown(messages)
+    assert breakdown['user_messages'] >= 180
+    assert breakdown['other'] > 1000
+
+    result = project_request(messages, threshold=300, user_keep_turns=0)
+    assert result.after_tokens <= 300
+    real_users = [message for message in result.messages if message.get('role') == 'user']
+    assert [message['content'] for message in real_users] == [old_user_content, 'latest real user']
+    assert not any(message.get(SYNTHETIC_MESSAGE_KEY) for message in result.messages)
+
+    result_one = project_request(messages, threshold=100, user_keep_turns=1)
+    users_one = [message for message in result_one.messages if message.get('role') == 'user']
+    assert len(users_one) == 2
+    assert users_one[0]['content'] == USER_OMITTED_PLACEHOLDER
+    assert users_one[1]['content'] == 'latest real user'
+
+
+def test_model_system_prompt_is_counted_once_when_already_in_messages():
+    messages = [
+        {'role': 'system', 'content': 'Base system\nModel system'},
+        {'role': 'user', 'content': 'hi'},
+    ]
+    present = estimate_request_breakdown(messages, model_system='Model system')
+    plain = estimate_request_breakdown(messages)
+    assert present['system'] == plain['system']
+
+    missing = estimate_request_breakdown([{'role': 'system', 'content': 'Base'}], model_system='Model system')
+    without = estimate_request_breakdown([{'role': 'system', 'content': 'Base'}])
+    assert missing['system'] > without['system']
+
+
+@pytest.mark.asyncio
+async def test_get_chat_context_usage_uses_projection_and_model_window(monkeypatch):
+    from types import SimpleNamespace
+
+    async def load_config():
+        return {
+            'enable': True,
+            'token_threshold': 100000,
+            'token_cap': 100000,
+            'user_keep_turns': 0,
+            'prompt_template': '',
+        }
+
+    async def get_messages(_chat_id):
+        return {
+            'm1': {'id': 'm1', 'parentId': None, 'role': 'user', 'content': 'hello'},
+            'm2': {'id': 'm2', 'parentId': 'm1', 'role': 'assistant', 'content': 'hi'},
+        }
+
+    monkeypatch.setattr(context_compaction, '_load_config', load_config)
+    monkeypatch.setattr(context_compaction.Chats, 'get_messages_map_by_chat_id', get_messages)
+    chat = SimpleNamespace(id='chat-1', current_message_id='m2', chat={'params': {}})
+    model = {'info': {'params': {'num_ctx': 8192}}}
+
+    usage = await context_compaction.get_chat_context_usage(chat, model=model)
+
+    assert usage['threshold'] == 4096
+    assert usage['source'] == 'estimated'
+    assert usage['tokens'] == usage['estimated_tokens']
+    assert usage['user_messages'] > 0
+    assert usage['assistant_replies'] > 0
+
+
+def test_task_metadata_preserves_existing_chat_id_and_explicit_override():
+    from types import SimpleNamespace
+
+    from open_webui.routers.system_model import _build_task_metadata
+
+    request = SimpleNamespace(state=SimpleNamespace(metadata={'chat_id': 'keep-chat', 'ctx_id': 'keep-ctx'}))
+    metadata = _build_task_metadata(request, {'model': 'm1'}, 'title')
+    assert metadata['chat_id'] == 'keep-chat'
+    assert metadata['ctx_id'] == 'keep-ctx'
+
+    overridden = _build_task_metadata(request, {'model': 'm1', 'chat_id': 'other-chat'}, 'title')
+    assert overridden['chat_id'] == 'other-chat'

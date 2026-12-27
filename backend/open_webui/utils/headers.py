@@ -114,6 +114,8 @@ async def get_user_groups_for_custom_headers(
 
 
 async def get_custom_headers(custom_headers: dict, user=None, metadata: dict = None, request=None) -> dict:
+    if isinstance(metadata, dict):
+        await ensure_ctx_id(request, metadata)
     user_groups = await get_user_groups_for_custom_headers(custom_headers, user)
     return parse_custom_headers(custom_headers, user, metadata, request=request, user_groups=user_groups)
 

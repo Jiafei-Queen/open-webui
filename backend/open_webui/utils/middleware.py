@@ -91,6 +91,7 @@ from open_webui.utils.chat import generate_chat_completion
 from open_webui.utils.chat_id import is_saved_chat_id, is_temporary_chat_id
 from open_webui.utils.code_interpreter import execute_code_jupyter
 from open_webui.utils.context_compaction import apply_context_projection, apply_summary_checkpoint
+from open_webui.utils.context_projection import SYNTHETIC_MESSAGE_KEY
 from open_webui.utils.files import (
     FILE_CONTENT_URL_PATTERN,
     convert_markdown_base64_images,
@@ -143,7 +144,7 @@ from open_webui.utils.misc import (
 )
 from open_webui.utils.models import check_model_access
 from open_webui.utils.oauth import get_system_oauth_token
-from open_webui.utils.payload import apply_params_to_form_data, apply_system_prompt_to_body
+from open_webui.utils.payload import apply_params_to_form_data, apply_system_prompt_to_body, resolve_system_prompt
 from open_webui.utils.plugin import load_function_module_by_id
 from open_webui.utils.response import (
     convert_responses_stream_to_chat_completions,
@@ -858,18 +859,18 @@ async def apply_source_context_to_messages(
     if not context:
         return messages
 
+    rag_content = await rag_template(await Config.get('rag.template'), context, user_message)
     if RETRIEVAL_SYSTEM_CONTEXT:
-        return add_or_update_system_message(
-            await rag_template(await Config.get('rag.template'), context, user_message),
-            messages,
-            append=True,
-        )
-    else:
-        return add_or_update_user_message(
-            await rag_template(await Config.get('rag.template'), context, user_message),
-            messages,
-            append=False,
-        )
+        return add_or_update_system_message(rag_content, messages, append=True)
+    # Keep retrieved context separate from the protected user-authored message.
+    for index in range(len(messages) - 1, -1, -1):
+        if messages[index].get('role') == 'user':
+            messages.insert(
+                index,
+                {'role': 'user', 'content': rag_content, SYNTHETIC_MESSAGE_KEY: 'retrieval_context'},
+            )
+            return messages
+    return add_or_update_user_message(rag_content, messages, append=False)
 
 
 def mark_paragraphs_in_place(doc: str, citation_id: int, doc_paragraphs: list[tuple[int, int, int]]) -> str:
@@ -2289,6 +2290,40 @@ def get_reasoning_format(model: dict) -> str | None:
     return None
 
 
+async def resolve_model_system_prompt(model, metadata: dict, user) -> str | None:
+    raw = ((model.get('info') or {}).get('params') or {}).get('system')
+    if not raw:
+        return None
+    try:
+        return await resolve_system_prompt(raw, metadata, user)
+    except Exception:
+        return raw
+
+
+async def publish_context_breakdown(
+    metadata: dict,
+    event_emitter,
+    projection,
+    *,
+    chat_id: str | None = None,
+    message_id: str | None = None,
+) -> None:
+    breakdown = projection.breakdown
+    if metadata.get('_context_breakdown_snapshot') == breakdown:
+        return
+    metadata['_context_breakdown_snapshot'] = copy.deepcopy(breakdown)
+    chat_id = chat_id if chat_id is not None else metadata.get('chat_id') or ''
+    message_id = message_id or metadata.get('message_id')
+    if not message_id or not (is_saved_chat_id(chat_id) or is_temporary_chat_id(chat_id)):
+        return
+    if event_emitter:
+        await event_emitter({'type': 'chat:completion', 'data': {'context_breakdown': breakdown}})
+    if is_saved_chat_id(chat_id):
+        await Chats.upsert_message_to_chat_by_id_and_message_id(
+            chat_id, message_id, {'contextBreakdown': breakdown}, touch=False
+        )
+
+
 def strip_reasoning_details(output: list) -> list:
     return [
         {key: value for key, value in item.items() if key not in ('reasoning_details', 'encrypted_content')}
@@ -2565,7 +2600,9 @@ async def process_chat_payload(request, form_data, user, metadata, model):
     context_summary = None
     if (is_saved_chat_id(chat_id) or is_temporary_chat_id(chat_id)) and user_message_id:
         try:
-            form_data['messages'], context_summary = await apply_summary_checkpoint(form_data.get('messages', []))
+            form_data['messages'], context_summary = await apply_summary_checkpoint(
+                form_data.get('messages', []), metadata
+            )
         except Exception:
             log.exception('Context checkpoint restore failed; continuing with full chat history')
 
@@ -3401,21 +3438,15 @@ async def process_chat_payload(request, form_data, user, metadata, model):
             log.exception('Failed to inject retrieved page images')
 
     # Final request projection enforces protected context budget and produces the detailed breakdown.
+    model_system = await resolve_model_system_prompt(model, metadata, user)
     projection = await apply_context_projection(
         form_data,
         metadata,
         model,
-        model_system=((model.get('info') or {}).get('params') or {}).get('system'),
+        model_system=model_system,
     )
-
-    message_id = metadata.get('message_id')
-    if message_id and (is_saved_chat_id(chat_id) or is_temporary_chat_id(chat_id)):
-        context_breakdown = projection.breakdown
-        await event_emitter({'type': 'chat:completion', 'data': {'context_breakdown': context_breakdown}})
-        if is_saved_chat_id(chat_id):
-            await Chats.upsert_message_to_chat_by_id_and_message_id(
-                chat_id, message_id, {'contextBreakdown': context_breakdown}, touch=False
-            )
+    form_data['messages'] = sanitize_tool_pairs(form_data['messages'])
+    await publish_context_breakdown(metadata, event_emitter, projection)
 
     return form_data, metadata, events, False
 
@@ -6671,6 +6702,7 @@ async def streaming_chat_response_handler(response, ctx):
                                             },
                                             *[{'type': 'image_url', 'image_url': {'url': url}} for url in image_urls],
                                         ],
+                                        SYNTHETIC_MESSAGE_KEY: 'tool_images',
                                     }
                                 )
 
@@ -6712,12 +6744,14 @@ async def streaming_chat_response_handler(response, ctx):
                         if final_answer_requested:
                             new_form_data = final_answer_payload(new_form_data)
                         new_form_data = normalize_messages_for_model(new_form_data)
-                        await apply_context_projection(
+                        projection = await apply_context_projection(
                             new_form_data,
                             metadata,
                             model,
-                            model_system=((model.get('info') or {}).get('params') or {}).get('system'),
+                            model_system=await resolve_model_system_prompt(model, metadata, user),
                         )
+                        new_form_data['messages'] = sanitize_tool_pairs(new_form_data['messages'])
+                        await publish_context_breakdown(metadata, event_emitter, projection)
 
                         res = await generate_chat_completion(
                             request,
@@ -6914,12 +6948,14 @@ async def streaming_chat_response_handler(response, ctx):
                                 )
 
                             new_form_data = normalize_messages_for_model(new_form_data)
-                            await apply_context_projection(
+                            projection = await apply_context_projection(
                                 new_form_data,
                                 metadata,
                                 model,
-                                model_system=((model.get('info') or {}).get('params') or {}).get('system'),
+                                model_system=await resolve_model_system_prompt(model, metadata, user),
                             )
+                            new_form_data['messages'] = sanitize_tool_pairs(new_form_data['messages'])
+                            await publish_context_breakdown(metadata, event_emitter, projection)
 
                             res = await generate_chat_completion(
                                 request,

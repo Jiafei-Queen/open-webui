@@ -1509,7 +1509,7 @@ async def compact_chat_by_id(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='No model found for context compaction.')
 
     result = await compact_chat_branch(request, user, chat, model_id, request.app.state.MODELS)
-    result['context_usage'] = await get_chat_context_usage(chat, model_id)
+    result['context_usage'] = await get_chat_context_usage(chat, model_id, model=request.app.state.MODELS.get(model_id))
     if result.get('compacted'):
         await publish_event(
             request,
@@ -1634,7 +1634,19 @@ async def get_chat_by_id(
             data,
             await get_response_streams_by_chat_id(request.app.state.redis, id),
         )
-        data['context_usage'] = await get_chat_context_usage(chat)
+        history_messages = ((data.get('chat') or {}).get('history') or {}).get('messages') or {}
+        model_id = next(
+            (
+                message.get('model')
+                for message in reversed(list(history_messages.values()))
+                if isinstance(message, dict) and message.get('model')
+            ),
+            None,
+        ) or next(iter((data.get('chat') or {}).get('models') or []), None)
+        models = getattr(request.app.state, 'MODELS', None) or {}
+        data['context_usage'] = await get_chat_context_usage(
+            chat, model_id, model=models.get(model_id) if model_id else None
+        )
         data['run_ids'] = (
             await Chats.filter_run_ids_by_user_id(
                 chat, user.id, await list_run_ids_by_item_id(request.app.state.redis, id)

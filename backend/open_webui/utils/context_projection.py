@@ -19,6 +19,7 @@ DEFAULT_OUTPUT_TOKEN_RESERVE = 4096
 SUMMARY_MARKER = '[CONVERSATION SUMMARY]\n'
 ASSISTANT_OMITTED_PLACEHOLDER = '[Earlier assistant reply omitted from active context]'
 USER_OMITTED_PLACEHOLDER = '[Earlier user message omitted from active context]'
+SYNTHETIC_MESSAGE_KEY = '_open_webui_synthetic'
 
 MEDIA_PART_TYPES = {
     'image',
@@ -83,6 +84,43 @@ def _empty_categories() -> dict[str, int]:
     return dict.fromkeys(CATEGORY_KEYS, 0)
 
 
+def is_synthetic_message(message: dict) -> bool:
+    return bool(message.get(SYNTHETIC_MESSAGE_KEY))
+
+
+def is_real_user_message(message: dict) -> bool:
+    return message.get('role') == 'user' and not is_synthetic_message(message)
+
+
+def _content_plain_text(content: Any) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for part in content:
+            if isinstance(part, dict):
+                text = part.get('text')
+                if isinstance(text, str):
+                    parts.append(text)
+                elif isinstance(part.get('content'), str):
+                    parts.append(part['content'])
+        return '\n'.join(parts)
+    return ''
+
+
+def _model_system_is_present(messages: list[dict], model_system: str | None) -> bool:
+    if not model_system or not model_system.strip():
+        return True
+    needle = ' '.join(model_system.split())
+    for message in messages:
+        if message.get('role') != 'system':
+            continue
+        haystack = ' '.join(_content_plain_text(message.get('content')).split())
+        if needle and needle in haystack:
+            return True
+    return False
+
+
 def _text_tokens(text: Any) -> int:
     if not isinstance(text, str):
         text = '' if text is None else str(text)
@@ -119,11 +157,21 @@ def _media_label(part: dict) -> str:
     return str(part.get('type') or 'media')
 
 
+def _extract_inline_media(text: str, categories: dict, attachments: list | None = None) -> str:
+    def replace(match: re.Match) -> str:
+        categories['images'] += MEDIA_TOKEN_ESTIMATE
+        if attachments is not None:
+            attachments.append({'name': 'inline image', 'kind': 'image', 'tokens': MEDIA_TOKEN_ESTIMATE})
+        return '[inline image]'
+
+    return BASE64_DATA_URI_RE.sub(replace, text)
+
+
 def _add_text_tokens(text: str, categories: dict, default_key: str, attachments: list | None = None) -> None:
     if not text:
         return
-    remaining = text
-    for match in ATTACHED_FILES_RE.finditer(text):
+    remaining = _extract_inline_media(text, categories, attachments)
+    for match in ATTACHED_FILES_RE.finditer(remaining):
         block = match.group(0)
         categories['attachments'] += _text_tokens(block)
         if attachments is not None:
@@ -139,6 +187,7 @@ def _add_text_tokens(text: str, categories: dict, default_key: str, attachments:
         remaining = remaining.replace(block, '')
     remaining = remaining.strip()
     if remaining:
+        # Inline data URIs replaced by _extract_inline_media count as media tokens above.
         categories[default_key] += _text_tokens(remaining)
 
 
@@ -198,6 +247,15 @@ def _message_breakdown(message: dict) -> tuple[dict, list[dict]]:
     categories = _empty_categories()
     attachments: list[dict] = []
     role = message.get('role')
+    if is_synthetic_message(message):
+        # Runtime-injected context (tool images, retrieved context) is not user-authored.
+        categories['other'] += 4
+        _add_content_categories(message.get('content'), categories, 'other', attachments)
+        files = message.get('files')
+        if files:
+            compact = BASE64_DATA_URI_RE.sub('', JSONCodec.dumps(files, ensure_ascii=False))
+            categories['attachments'] += _text_tokens(compact)
+        return categories, attachments
     if role == 'system':
         categories['system'] += 4
         _add_content_categories(message.get('content'), categories, 'system', attachments, is_system=True)
@@ -255,7 +313,7 @@ def analyze_messages(messages: list[dict], model_system: str | None = None) -> t
             categories[key] += value
         for attachment in message_attachments:
             attachments.append({**attachment, 'message_index': index})
-    if model_system:
+    if model_system and not _model_system_is_present(messages, model_system):
         categories['system'] += _text_tokens(model_system)
     return categories, attachments
 
@@ -370,7 +428,7 @@ def resolve_user_keep_turns(global_value: int, metadata: dict | None = None) -> 
 
 
 def _protected_user_indices(messages: list[dict], user_keep_turns: int) -> set[int]:
-    user_indices = [index for index, message in enumerate(messages) if message.get('role') == 'user']
+    user_indices = [index for index, message in enumerate(messages) if is_real_user_message(message)]
     if user_keep_turns > 0:
         return set(user_indices[-user_keep_turns:])
     return set(user_indices)
@@ -384,6 +442,7 @@ def _build_budget_detail(
     protected_tokens: int,
     protected_categories: dict,
     attachments: list[dict],
+    protected_messages: list[dict],
     protected_indices: set[int],
     user_keep_turns: int,
     context_window: int | None,
@@ -429,7 +488,8 @@ def _build_budget_detail(
         f'protected user messages and attachments: {protected_tokens:,} tokens '
         f'(messages {protected_parts["user_messages"]:,}, attachments {protected_parts["attachments"]:,}, '
         f'images {protected_parts["images"]:,}). '
-        'Remove or reduce the largest attachments/messages, or reduce the system prompt/tool definitions.'
+        'Remove or reduce the largest attachments/messages, reduce the system prompt/tool definitions, '
+        'or lower user_keep_turns if omitting older user content is acceptable.'
     )
     return {
         'code': 'context_budget_exceeded',
@@ -440,6 +500,7 @@ def _build_budget_detail(
         'fixed': fixed_parts,
         'protected_user': protected_parts,
         'largest_attachments': largest,
+        'largest_protected_messages': protected_messages[:5],
         'user_keep_turns': user_keep_turns,
         **({'context_window': context_window} if context_window else {}),
         **({'output_reserve': output_reserve} if output_reserve else {}),
@@ -473,12 +534,15 @@ def _tool_groups(messages: list[dict]) -> list[tuple[int, int]]:
 
 def _recent_keep_message_ids(messages: list[dict]) -> set[int]:
     keep: set[int] = set()
-    user_indices = [index for index, message in enumerate(messages) if message.get('role') == 'user']
+    user_indices = [index for index, message in enumerate(messages) if is_real_user_message(message)]
     last_user = user_indices[-1] if user_indices else -1
     groups = _tool_groups(messages)
     current_groups = [group for group in groups if group[0] > last_user]
     if current_groups:
         start, end = current_groups[-1]
+        # Keep synthetic follow-ups (for example tool-result images) attached to the active round.
+        while end < len(messages) and is_synthetic_message(messages[end]):
+            end += 1
         keep.update(id(messages[index]) for index in range(start, end))
     if messages and messages[-1].get('role') in ('assistant', 'tool', 'function'):
         keep.add(id(messages[-1]))
@@ -563,27 +627,10 @@ def _drop_old_non_user_messages(messages: list[dict], keep_ids: set[int]) -> tup
     result = []
     changed = False
     for message in messages:
-        if message.get('role') not in ('system', 'user') and id(message) not in keep_ids:
-            changed = True
+        if message.get('role') == 'system' or is_real_user_message(message) or id(message) in keep_ids:
+            result.append(message)
             continue
-        result.append(message)
-    return result, changed
-
-
-def _truncate_large_tool_outputs(messages: list[dict], max_chars: int = 8000) -> tuple[list[dict], bool]:
-    changed = False
-    result = []
-    for message in messages:
-        if message.get('role') in ('tool', 'function') and isinstance(message.get('content'), str):
-            content = message['content']
-            if len(content) > max_chars:
-                omitted = len(content) - max_chars
-                message = {
-                    **message,
-                    'content': f'{content[:max_chars]}\n[truncated {omitted} characters to fit context budget]',
-                }
-                changed = True
-        result.append(message)
+        changed = True
     return result, changed
 
 
@@ -591,7 +638,7 @@ def _stub_unprotected_user_messages(messages: list[dict], protected_ids: set[int
     changed = False
     result = []
     for message in messages:
-        if message.get('role') == 'user' and id(message) not in protected_ids:
+        if is_real_user_message(message) and id(message) not in protected_ids:
             message = {
                 key: value for key, value in message.items() if key not in ('files', 'tool_calls', 'function_call')
             }
@@ -601,16 +648,36 @@ def _stub_unprotected_user_messages(messages: list[dict], protected_ids: set[int
     return result, changed
 
 
-def _drop_remaining_non_protected(messages: list[dict], protected_ids: set[int]) -> tuple[list[dict], bool]:
-    result = []
-    changed = False
-    for message in messages:
-        if message.get('role') == 'system' or id(message) in protected_ids:
-            result.append(message)
-            continue
-        # Unprotected user stubs were already compacted; dropping them last frees the remaining budget.
-        changed = True
-    return result, changed
+def _build_active_overflow_detail(
+    *,
+    breakdown: dict,
+    threshold: int,
+    fixed_tokens: int,
+    protected_tokens: int,
+    context_window: int | None,
+    output_reserve: int | None,
+) -> dict:
+    used = breakdown['total']
+    excess = max(0, used - threshold)
+    message = (
+        f'Context budget exceeded after compacting older history: the remaining active context '
+        f'(including protected user content and the current tool round) needs {used:,} tokens, '
+        f'exceeding the compaction threshold of {threshold:,} tokens by {excess:,} tokens. '
+        'Reduce the current tool output/attachments or increase the threshold/model context window.'
+    )
+    return {
+        'code': 'context_budget_exceeded',
+        'reason': 'active_context_exceeds_threshold',
+        'message': message,
+        'threshold': threshold,
+        'used': used,
+        'excess': excess,
+        'fixed_tokens': fixed_tokens,
+        'protected_user_tokens': protected_tokens,
+        'active_context': {key: breakdown.get(key, 0) for key in CONVERSATION_CATEGORY_KEYS},
+        **({'context_window': context_window} if context_window else {}),
+        **({'output_reserve': output_reserve} if output_reserve else {}),
+    }
 
 
 def project_request(
@@ -638,6 +705,19 @@ def project_request(
     fixed_tokens = breakdown['system'] + breakdown['tools'] + breakdown['summary']
     protected_tokens = sum(protected_categories[key] for key in CONVERSATION_CATEGORY_KEYS)
     if fixed_tokens + protected_tokens > threshold:
+        protected_messages = sorted(
+            (
+                {
+                    'message_index': index,
+                    'tokens': sum(per_message[index][0][key] for key in CONVERSATION_CATEGORY_KEYS),
+                    'preview': _content_plain_text(messages[index].get('content'))[:120]
+                    or str(messages[index].get('role'))[:120],
+                }
+                for index in protected_indices
+            ),
+            key=lambda item: item['tokens'],
+            reverse=True,
+        )
         raise ContextBudgetExceededError(
             _build_budget_detail(
                 breakdown=breakdown,
@@ -646,6 +726,7 @@ def project_request(
                 protected_tokens=protected_tokens,
                 protected_categories=protected_categories,
                 attachments=attachments,
+                protected_messages=protected_messages,
                 protected_indices=protected_indices,
                 user_keep_turns=user_keep_turns,
                 context_window=context_window,
@@ -668,7 +749,6 @@ def project_request(
     working = [dict(message) for message in messages]
     protected_ids = {id(working[index]) for index in protected_indices}
     keep_ids = _recent_keep_message_ids(working)
-    omitted_messages = 0
 
     phases = (
         lambda msgs: _elide_old_reasoning(msgs, keep_ids),
@@ -677,28 +757,26 @@ def project_request(
     )
     for phase in phases:
         working, changed = phase(working)
-        if changed:
-            if _working_total(working, tools, model_system) <= threshold:
-                break
-    else:
-        before_drop = len(working)
-        working, changed = _drop_old_non_user_messages(working, keep_ids)
-        omitted_messages += before_drop - len(working)
         if changed and _working_total(working, tools, model_system) <= threshold:
-            pass
-        else:
-            working, changed = _stub_unprotected_user_messages(working, protected_ids)
-            if changed and _working_total(working, tools, model_system) <= threshold:
-                pass
-            else:
-                working, changed = _truncate_large_tool_outputs(working)
-                if changed and _working_total(working, tools, model_system) <= threshold:
-                    pass
-                else:
-                    before_drop = len(working)
-                    working, _ = _drop_remaining_non_protected(working, protected_ids)
-                    omitted_messages += before_drop - len(working)
+            break
+
+    if _working_total(working, tools, model_system) > threshold:
+        working, _ = _drop_old_non_user_messages(working, keep_ids)
+    if _working_total(working, tools, model_system) > threshold and user_keep_turns > 0:
+        working, _ = _stub_unprotected_user_messages(working, protected_ids)
+
     final_breakdown = estimate_request_breakdown(working, tools, model_system)
+    if final_breakdown['total'] > threshold:
+        raise ContextBudgetExceededError(
+            _build_active_overflow_detail(
+                breakdown=final_breakdown,
+                threshold=threshold,
+                fixed_tokens=fixed_tokens,
+                protected_tokens=protected_tokens,
+                context_window=context_window,
+                output_reserve=output_reserve,
+            )
+        )
     return ProjectionResult(
         messages=working,
         breakdown=final_breakdown,
@@ -708,7 +786,7 @@ def project_request(
         changed=working != messages,
         protected_tokens=protected_tokens,
         fixed_tokens=fixed_tokens,
-        omitted_messages=omitted_messages,
+        omitted_messages=max(0, len(messages) - len(working)),
         omitted_categories={
             key: max(0, breakdown.get(key, 0) - final_breakdown.get(key, 0))
             for key in CATEGORY_KEYS

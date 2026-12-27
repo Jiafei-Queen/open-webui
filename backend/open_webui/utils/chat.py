@@ -104,6 +104,20 @@ async def register_temporary_chat_session(redis, chat_id, user_id, session_id, s
     return True
 
 
+INTERNAL_MESSAGE_KEYS = ('_open_webui_synthetic',)
+
+
+def _strip_internal_message_fields(form_data: dict) -> None:
+    messages = form_data.get('messages')
+    if not isinstance(messages, list):
+        return
+    for message in messages:
+        if not isinstance(message, dict):
+            continue
+        for key in INTERNAL_MESSAGE_KEYS:
+            message.pop(key, None)
+
+
 # When the question has been asked, let silence not be the
 # answer. But if the answer must wait, let it come honest.
 async def dispatch_chat_completion(
@@ -124,12 +138,13 @@ async def dispatch_chat_completion(
     request.state.bypass_system_prompt = bypass_system_prompt
 
     if hasattr(request.state, 'metadata'):
-        if 'metadata' not in form_data:
+        if 'metadata' not in form_data or not isinstance(form_data.get('metadata'), dict):
             form_data['metadata'] = request.state.metadata
         else:
+            # Explicit caller metadata wins over request-level defaults.
             form_data['metadata'] = {
-                **form_data['metadata'],
                 **request.state.metadata,
+                **form_data['metadata'],
             }
 
     request_metadata = form_data.get('metadata')
@@ -137,6 +152,7 @@ async def dispatch_chat_completion(
         request_metadata = {}
         form_data['metadata'] = request_metadata
     await ensure_ctx_id(request, request_metadata)
+    _strip_internal_message_fields(form_data)
 
     model_id = form_data['model']
     models = await add_tether_model(request, user, model_id)
