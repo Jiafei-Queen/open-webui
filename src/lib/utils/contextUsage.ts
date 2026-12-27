@@ -309,6 +309,37 @@ export const normalizeContextUsage = (
 	};
 };
 
+/**
+ * Applies a streamed context breakdown event to the current status state.
+ * Invalid or empty events keep the previously normalized usage visible.
+ */
+export const applyContextBreakdownUpdate = (
+	current: ContextUsage | null | undefined,
+	breakdown: ContextBreakdown | null | undefined
+): ContextUsage | null => normalizeContextUsage(breakdown) ?? normalizeContextUsage(current);
+
+/**
+ * Reflects a structured context budget error in the status panel while keeping
+ * the previous threshold and window metadata when the error omits them.
+ */
+export const applyContextBudgetError = (
+	current: ContextUsage | null | undefined,
+	budgetError: ContextBudgetError
+): ContextUsage | null => {
+	const { categories: _categories, breakdown: _breakdown, ...previous } = current ?? {};
+	const threshold = Number(budgetError.threshold) || Number(previous.threshold) || null;
+	const used = Number(budgetError.used) || 0;
+	return normalizeContextUsage({
+		...previous,
+		tokens: used,
+		estimated_tokens: used,
+		threshold,
+		percent: threshold && threshold > 0 ? Math.round((used / threshold) * 100) : null,
+		source: 'estimated',
+		budget_error: budgetError
+	});
+};
+
 export const getContextSegments = (usage: ContextUsage | null | undefined): ContextSegment[] => {
 	const categories = normalizeContextUsage(usage)?.categories ?? getContextCategories(usage);
 	return CONTEXT_SEGMENT_META.map((meta) => ({

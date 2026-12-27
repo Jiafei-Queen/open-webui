@@ -55,6 +55,14 @@ const labels = (t: Translate, name: string): Labels | null => {
 			return [t('Searching chats'), t('Searched chats'), t('Failed to search chats')];
 		case 'view_chat':
 			return [t('Reading chat'), t('Read chat'), t('Failed to read chat')];
+		case 'search_chat_archive':
+			return [
+				t('Searching chat archive'),
+				t('Searched chat archive'),
+				t('Failed to search chat archive')
+			];
+		case 'read_chat_archive':
+			return [t('Reading chat archive'), t('Read chat archive'), t('Failed to read chat archive')];
 		case 'send_message':
 			return [t('Sending message'), t('Sent message'), t('Failed to send message')];
 		case 'search_users':

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+	applyContextBreakdownUpdate,
+	applyContextBudgetError,
 	CONVERSATION_CATEGORY_KEYS,
 	getContextArchived,
 	getContextCategories,
@@ -132,5 +134,67 @@ describe('normalizeContextUsage', () => {
 		expect(Object.values(categories).every((value) => value === 0)).toBe(true);
 		expect(getContextConversationTotal(categories)).toBe(0);
 		expect(CONVERSATION_CATEGORY_KEYS).not.toContain('system');
+	});
+});
+
+describe('context status updates', () => {
+	it('applies a streamed breakdown update and keeps the previous state for invalid events', () => {
+		const initial = normalizeContextUsage({
+			tokens: 500,
+			threshold: 2000,
+			percent: 25,
+			categories: { system: 100, user_messages: 400 }
+		});
+		const updated = applyContextBreakdownUpdate(initial, {
+			estimated_tokens: 1400,
+			threshold: 2000,
+			percent: 70,
+			source: 'estimated',
+			categories: {
+				system: 100,
+				tools: 200,
+				user_messages: 400,
+				tool_results: 700
+			},
+			archived: { count: 2, chars: 800, tokens: 200 }
+		});
+
+		expect(updated?.tokens).toBe(1400);
+		expect(updated?.percent).toBe(70);
+		expect(updated?.categories?.tool_results).toBe(700);
+		expect(updated?.archived).toEqual({ count: 2, chars: 800, tokens: 200 });
+
+		const unchanged = applyContextBreakdownUpdate(updated, null);
+		expect(unchanged?.tokens).toBe(1400);
+		expect(unchanged?.categories?.tool_results).toBe(700);
+	});
+
+	it('applies a structured budget error while preserving threshold and window metadata', () => {
+		const previous = normalizeContextUsage({
+			tokens: 1200,
+			threshold: 4000,
+			percent: 30,
+			context_window: 8192,
+			categories: { system: 100, user_messages: 1100 }
+		});
+		const updated = applyContextBudgetError(previous, {
+			code: 'context_budget_exceeded',
+			message: 'Protected content exceeds the threshold',
+			used: 4500,
+			threshold: 4000,
+			excess: 500,
+			fixed: { system: 100, tools: 50, summary: 0 },
+			protected_user: { user_messages: 4000, attachments: 350, images: 0, other: 0 }
+		});
+
+		expect(updated?.tokens).toBe(4500);
+		expect(updated?.threshold).toBe(4000);
+		expect(updated?.percent).toBe(113);
+		expect(updated?.context_window).toBe(8192);
+		expect(updated?.budget_error?.message).toBe('Protected content exceeds the threshold');
+		expect(updated?.categories?.system).toBe(100);
+		expect(updated?.categories?.tools).toBe(50);
+		expect(updated?.categories?.user_messages).toBe(4000);
+		expect(updated?.categories?.attachments).toBe(350);
 	});
 });

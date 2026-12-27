@@ -31,6 +31,10 @@
 			label: $i18n.t('settings.admin.models.builtinTools.chats.label'),
 			description: $i18n.t('settings.admin.models.builtinTools.chats.description')
 		},
+		context_archive: {
+			label: $i18n.t('settings.admin.models.builtinTools.contextArchive.label'),
+			description: $i18n.t('settings.admin.models.builtinTools.contextArchive.description')
+		},
 		users: {
 			label: $i18n.t('settings.admin.models.builtinTools.users.label'),
 			description: $i18n.t('settings.admin.models.builtinTools.users.description')

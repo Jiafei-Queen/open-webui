@@ -6,6 +6,8 @@
 	import { setChatContext } from './context';
 	import {
 		estimateRequestTokens,
+		applyContextBreakdownUpdate,
+		applyContextBudgetError,
 		captureUsageCheckpoint,
 		getContextBreakdown,
 		normalizeContextUsage
@@ -4675,7 +4677,7 @@
 
 		if (context_breakdown) {
 			message.contextBreakdown = context_breakdown;
-			const normalized = normalizeContextUsage(context_breakdown);
+			const normalized = applyContextBreakdownUpdate(serverContextUsage, context_breakdown);
 			if (normalized) serverContextUsage = normalized;
 		}
 
@@ -6057,22 +6059,7 @@
 		const responseFailed = responseMessage.done && responseMessage.error;
 		const budgetError = getBudgetErrorDetail(error);
 		if (budgetError) {
-			const {
-				categories: _categories,
-				breakdown: _breakdown,
-				...previous
-			} = serverContextUsage ?? {};
-			const threshold = Number(budgetError.threshold) || Number(previous.threshold) || null;
-			const used = Number(budgetError.used) || 0;
-			serverContextUsage = normalizeContextUsage({
-				...previous,
-				tokens: used,
-				estimated_tokens: used,
-				threshold,
-				percent: threshold && threshold > 0 ? Math.round((used / threshold) * 100) : null,
-				source: 'estimated',
-				budget_error: budgetError
-			});
+			serverContextUsage = applyContextBudgetError(serverContextUsage, budgetError);
 		}
 		const errorMessage = getErrorMessage(error, $i18n.t('Server connection failed'));
 		responseMessage.error = { content: errorMessage };
