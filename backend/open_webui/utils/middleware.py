@@ -90,12 +90,7 @@ from open_webui.utils.auth import get_verified_user_by_id
 from open_webui.utils.chat import generate_chat_completion
 from open_webui.utils.chat_id import is_saved_chat_id, is_temporary_chat_id
 from open_webui.utils.code_interpreter import execute_code_jupyter
-from open_webui.utils.context_compaction import (
-    apply_summary_checkpoint,
-    compact_messages,
-    estimate_context_breakdown,
-    split_messages,
-)
+from open_webui.utils.context_compaction import apply_context_projection, apply_summary_checkpoint
 from open_webui.utils.files import (
     FILE_CONTENT_URL_PATTERN,
     convert_markdown_base64_images,
@@ -138,7 +133,6 @@ from open_webui.utils.misc import (
     get_reasoning_details,
     get_response_error_detail,
     get_system_message,
-    get_system_prompt_from_message,
     get_tool_results,
     is_empty_reply,
     is_raster_image_content_type,
@@ -2231,6 +2225,7 @@ MESSAGE_REPLAY_KEYS = (
     'files',
     'contextSummary',
     'contextSummaryReplyId',
+    'contextSummaryCompactAgentic',
     'usage',
     'model',
     'meta',
@@ -2383,6 +2378,7 @@ def process_messages_with_output(
             'contextSummary',
             'context_summary',
             'contextSummaryReplyId',
+            'contextSummaryCompactAgentic',
             'usage',
             'meta',
         ):
@@ -2566,52 +2562,12 @@ async def process_chat_payload(request, form_data, user, metadata, model):
     async def emit_initial_output():
         await event_emitter({'type': 'chat:completion', 'data': {'output': initial_output}})
 
-    async def compact_history(messages: list[dict], summary_form_data: dict | None):
-        """Compact the history, shown in this response's output while it runs; only a failure stays."""
-        split = await split_messages(messages, metadata, chat_system_prompt)
-        item = None
-        # A continued reply keeps its own output, so only a new one shows the compaction.
-        if split.compacted and not metadata.get('assistant_message_id'):
-            item = {'type': 'open_webui:context_compaction', 'id': output_id('cc'), 'status': 'in_progress'}
-            initial_output.append(item)
-            await emit_initial_output()
-        try:
-            result = await compact_messages(
-                request, summary_form_data, user, split, metadata, form_data['model'], request.app.state.MODELS
-            )
-        except Exception:
-            if item:
-                item['status'] = 'failed'
-                await emit_initial_output()
-            raise
-        if item:
-            initial_output.remove(item)
-            await emit_initial_output()
-        return result
-
-    compaction_messages = None
     context_summary = None
     if (is_saved_chat_id(chat_id) or is_temporary_chat_id(chat_id)) and user_message_id:
-        system_message = get_system_message(form_data.get('messages', []))
-        chat_system_prompt = get_system_prompt_from_message(system_message) if system_message else ''
-
         try:
-            # Filters and resumed tool calls must still receive compacted history.
-            if (
-                filter_functions
-                or 'pipeline' in model
-                or model.get('pipe')
-                or get_sorted_filters(form_data['model'], request.app.state.MODELS)
-                or pending_assistant_message is not None
-                or metadata.get('params', {}).get('function_calling') == 'legacy'
-            ):
-                form_data['messages'], context_summary, _ = await compact_history(form_data.get('messages', []), None)
-            else:
-                compaction_messages = form_data.get('messages', [])
-                form_data['messages'], context_summary = await apply_summary_checkpoint(compaction_messages)
+            form_data['messages'], context_summary = await apply_summary_checkpoint(form_data.get('messages', []))
         except Exception:
-            compaction_messages = None
-            log.exception('Context compaction failed; continuing with full chat history')
+            log.exception('Context checkpoint restore failed; continuing with full chat history')
 
     # Compact the full chain, but prepare history separately from the response being resumed.
     if pending_assistant_message is not None:
@@ -2635,7 +2591,6 @@ async def process_chat_payload(request, form_data, user, metadata, model):
         include_file_context=metadata['include_file_context'],
     )
     form_data['messages'] = sanitize_tool_pairs(form_data['messages'])
-    history_messages = [message for message in form_data['messages'] if message.get('role') != 'system']
 
     # Channel prompts quote other members' messages, so they never get this user's variables.
     system_message = get_system_message(form_data.get('messages', []))
@@ -2647,7 +2602,7 @@ async def process_chat_payload(request, form_data, user, metadata, model):
         except Exception:
             pass
 
-    if context_summary and compaction_messages is None:
+    if context_summary:
         form_data['messages'] = add_or_update_system_message(
             f'[CONVERSATION SUMMARY]\n{context_summary}', form_data['messages'], append=True
         )
@@ -3413,39 +3368,6 @@ async def process_chat_payload(request, form_data, user, metadata, model):
 
     metadata.pop('initial_output', None)
     form_data = normalize_messages_for_model(form_data)
-
-    if compaction_messages is not None:
-        summary_form_data = {**form_data}
-        if context_summary:
-            summary_form_data['messages'] = add_or_update_system_message(
-                f'[CONVERSATION SUMMARY]\n{context_summary}',
-                [dict(message) for message in form_data['messages']],
-                append=True,
-            )
-        try:
-            _, context_summary, compacted = await compact_history(compaction_messages, summary_form_data)
-            if compacted:
-                # Compacted messages lead the history this request was built from.
-                compacted_count = len(
-                    sanitize_tool_pairs(
-                        process_messages_with_output(
-                            compacted,
-                            reasoning_format=get_reasoning_format(model),
-                            include_file_context=metadata['include_file_context'],
-                        )
-                    )
-                )
-                compacted_ids = {id(message) for message in history_messages[:compacted_count]}
-                form_data['messages'] = [
-                    message for message in form_data['messages'] if id(message) not in compacted_ids
-                ]
-        except Exception:
-            log.exception('Context compaction failed; continuing with full chat history')
-
-        if context_summary:
-            summary_content = f'[CONVERSATION SUMMARY]\n{context_summary}'
-            form_data['messages'] = add_or_update_system_message(summary_content, form_data['messages'], append=True)
-
     metadata['context_summary'] = context_summary
 
     # Added after compaction: it can summarize away the copy the model had, and it should not summarize this turn's.
@@ -3470,17 +3392,6 @@ async def process_chat_payload(request, form_data, user, metadata, model):
         )
     metadata['initial_output'] = initial_output
 
-    message_id = metadata.get('message_id')
-    if message_id and (is_saved_chat_id(chat_id) or is_temporary_chat_id(chat_id)):
-        context_breakdown = estimate_context_breakdown(
-            form_data, context_summary, ((model.get('info') or {}).get('params') or {}).get('system')
-        )
-        await event_emitter({'type': 'chat:completion', 'data': {'context_breakdown': context_breakdown}})
-        if is_saved_chat_id(chat_id):
-            await Chats.upsert_message_to_chat_by_id_and_message_id(
-                chat_id, message_id, {'contextBreakdown': context_breakdown}, touch=False
-            )
-
     # Inject last so no auxiliary handler sees base64 page images in the message payload.
     retrieved_sources = metadata.get('sources') or sources
     if retrieved_sources:
@@ -3488,6 +3399,23 @@ async def process_chat_payload(request, form_data, user, metadata, model):
             form_data = await inject_retrieved_page_images(form_data, retrieved_sources, model, user)
         except Exception:
             log.exception('Failed to inject retrieved page images')
+
+    # Final request projection enforces protected context budget and produces the detailed breakdown.
+    projection = await apply_context_projection(
+        form_data,
+        metadata,
+        model,
+        model_system=((model.get('info') or {}).get('params') or {}).get('system'),
+    )
+
+    message_id = metadata.get('message_id')
+    if message_id and (is_saved_chat_id(chat_id) or is_temporary_chat_id(chat_id)):
+        context_breakdown = projection.breakdown
+        await event_emitter({'type': 'chat:completion', 'data': {'context_breakdown': context_breakdown}})
+        if is_saved_chat_id(chat_id):
+            await Chats.upsert_message_to_chat_by_id_and_message_id(
+                chat_id, message_id, {'contextBreakdown': context_breakdown}, touch=False
+            )
 
     return form_data, metadata, events, False
 
@@ -6765,76 +6693,6 @@ async def streaming_chat_response_handler(response, ctx):
                                 return request_messages
 
                             new_form_data['messages'] = get_request_messages(messages)
-                            item = None
-                            try:
-                                user_messages = [
-                                    (message, message.get('content'))
-                                    for message in messages
-                                    if user_prompt
-                                    and message.get('role') == 'user'
-                                    and message.get('content') == user_prompt.get('content')
-                                ]
-                                summary_form_data = None
-                                if not filter_functions:
-                                    summary_form_data = normalize_messages_for_model(
-                                        await convert_url_images_to_base64({**new_form_data}, user=user)
-                                    )
-                                try:
-                                    # Summarize the user's text, then restore source context for the model.
-                                    for message, _ in user_messages:
-                                        message['content'] = copy.deepcopy(message.get('content'))
-                                        set_last_user_message_content(
-                                            metadata.get('base_user_prompt') or user_message, [message]
-                                        )
-                                    split = await split_messages(messages, metadata)
-                                    if split.compacted:
-                                        item = {
-                                            'type': 'open_webui:context_compaction',
-                                            'id': output_id('cc'),
-                                            'status': 'in_progress',
-                                        }
-                                        output.append(item)
-                                        await emit_output()
-                                    messages, context_summary, compacted = await compact_messages(
-                                        request,
-                                        summary_form_data,
-                                        user,
-                                        split,
-                                        metadata,
-                                        form_data['model'],
-                                        request.app.state.MODELS,
-                                        bypass_system_prompt=True,
-                                    )
-                                finally:
-                                    for message, content in user_messages:
-                                        message['content'] = content
-                                if compacted:
-                                    if user_prompt is not None and user_prompt not in messages:
-                                        messages.insert(
-                                            1 if messages and messages[0].get('role') == 'system' else 0,
-                                            dict(user_prompt),
-                                        )
-                                    checkpoint = next(
-                                        idx for idx, message in enumerate(messages) if message.get('role') != 'system'
-                                    )
-                                    messages[checkpoint] = {**messages[checkpoint], 'contextSummary': context_summary}
-                                    new_form_data['messages'] = get_request_messages(messages)
-                                    # The progress item becomes the checkpoint later turns resume from.
-                                    item.update(
-                                        status='completed',
-                                        call_id=next(
-                                            message['tool_calls'][0]['id']
-                                            for message in messages
-                                            if message.get('tool_calls')
-                                        ),
-                                        summary=context_summary,
-                                    )
-                                    await emit_output()
-                            except Exception:
-                                if item:
-                                    item['status'] = 'failed'
-                                    await emit_output()
-                                log.exception('Tool loop context compaction failed; keeping the current context')
 
                         new_form_data = await convert_url_images_to_base64(new_form_data, user=user)
 
@@ -6854,6 +6712,12 @@ async def streaming_chat_response_handler(response, ctx):
                         if final_answer_requested:
                             new_form_data = final_answer_payload(new_form_data)
                         new_form_data = normalize_messages_for_model(new_form_data)
+                        await apply_context_projection(
+                            new_form_data,
+                            metadata,
+                            model,
+                            model_system=((model.get('info') or {}).get('params') or {}).get('system'),
+                        )
 
                         res = await generate_chat_completion(
                             request,
@@ -7050,6 +6914,12 @@ async def streaming_chat_response_handler(response, ctx):
                                 )
 
                             new_form_data = normalize_messages_for_model(new_form_data)
+                            await apply_context_projection(
+                                new_form_data,
+                                metadata,
+                                model,
+                                model_system=((model.get('info') or {}).get('params') or {}).get('system'),
+                            )
 
                             res = await generate_chat_completion(
                                 request,

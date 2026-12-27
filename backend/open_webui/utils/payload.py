@@ -47,7 +47,7 @@ def apply_chat_model_params(form_data: dict, preset: dict, controls: dict, model
         'function_calling': params.get('function_calling') or preset.get('function_calling') or 'native',
         'stream_delta_chunk_size': preset.get('stream_delta_chunk_size') or params.get('stream_delta_chunk_size'),
     }
-    for key in ('reasoning_tags', 'compact_token_threshold'):
+    for key in ('reasoning_tags', 'compact_token_threshold', 'compact_user_keep_turns'):
         settings[key] = preset[key] if preset.get(key) is not None else params.get(key)
     return settings
 
@@ -131,6 +131,7 @@ def apply_params_to_form_data(form_data: dict, model: dict, params: dict | None 
         'function_calling': str,
         'reasoning_tags': list,
         'compact_token_threshold': int,
+        'compact_user_keep_turns': int,
         'system': str,
         'note_id': str,
         'tool_approval_mode': str,
@@ -187,6 +188,7 @@ def remove_open_webui_params(params: dict) -> dict:
         'function_calling': str,
         'reasoning_tags': list,
         'compact_token_threshold': int,
+        'compact_user_keep_turns': int,
         'system': str,
         'note_id': str,
         'tool_approval_mode': str,

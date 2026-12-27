@@ -47,3 +47,69 @@ Manual compaction (`POST /api/v1/chats/{id}/compact`) now carries the chat's
 `chat_id` and `ctx_id` into the summary model request. This keeps provider
 session headers populated and prevents upstream errors such as
 `MissingSessionID` when the provider requires a session header.
+
+The summary model must return a valid structured summary. If generation fails
+or returns an invalid/empty response, compaction reports an explicit error and
+does not write a fallback summary. A manual checkpoint keeps user messages and
+the visible assistant reply while stripping the old agentic output from the
+projected request; the stored raw output is not modified.
+
+## Protected user content and context budget
+
+The effective compaction threshold is:
+
+```text
+min(configured threshold, token cap, model context window - output reserve)
+```
+
+`model context window` is read from model/provider metadata or a configured
+`num_ctx`; the output reserve uses an explicit `max_tokens`/`num_predict` value
+when available and otherwise defaults to a bounded reserve.
+
+User messages and their attachments are protected by default. Before a model
+request is sent, the backend compares fixed overhead (system prompt, tool
+definitions, summary) plus protected user content against the effective
+threshold. If that protected content cannot fit, the request fails before
+provider dispatch with a structured `context_budget_exceeded` error containing:
+
+- threshold, used tokens, and excess tokens;
+- fixed overhead by category;
+- protected user message/attachment/image tokens;
+- the largest protected attachments.
+
+No user message or attachment is truncated, rewritten, dropped, or summarized
+to make it fit. User-visible error text comes from the detail's `message` field.
+
+When the full request exceeds the threshold, the request projection first
+mechanically elides old agentic workflow: old reasoning, tool calls/results, and
+intermediate assistant output. User messages remain intact, and the latest
+completed response or current tool round is kept where possible. If more space
+is still required, old assistant replies are replaced with a short placeholder
+and old tool output may be shortened with an explicit truncation marker. The
+stored chat history is never modified by this projection.
+
+### Keeping only recent user turns
+
+`chat.context_compaction.user_keep_turns` (environment:
+`CONTEXT_COMPACTION_USER_KEEP_TURNS`) controls how many recent user turns are
+hard-protected. The default is `0`, meaning all user messages and attachments
+are protected.
+
+When set to `N > 0`, only the latest `N` user messages and their attachments
+remain protected; older user messages may be replaced by an omission marker
+when the request needs space. A model-specific override can be set with the
+`compact_user_keep_turns` parameter. Full archive retrieval for omitted older
+content is planned in the archive phase.
+
+## Detailed context breakdown
+
+`context_breakdown` now includes per-category estimates for:
+
+- `system`, `tools`, `summary`;
+- `user_messages`, `attachments`, `images`;
+- `assistant_replies`, `reasoning`, `tool_calls`, `tool_results`, `other`;
+- legacy `conversation` (the sum of conversation categories) and `total`.
+
+Media parts are estimated with a fixed media token cost instead of counting
+base64 data. Breakdown estimates reflect the final projected request, not the
+raw stored history.

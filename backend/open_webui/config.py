@@ -2418,6 +2418,8 @@ CONTEXT_COMPACTION_RETENTION_PERCENTAGE = min(
     50, max(10, int(os.getenv('CONTEXT_COMPACTION_RETENTION_PERCENTAGE', '40')))
 )
 
+CONTEXT_COMPACTION_USER_KEEP_TURNS = max(0, int(os.getenv('CONTEXT_COMPACTION_USER_KEEP_TURNS', '0')))
+
 CONTEXT_COMPACTION_PROMPT_TEMPLATE = os.getenv('CONTEXT_COMPACTION_PROMPT_TEMPLATE', '')
 
 VISUALIZATION_PROMPT_TEMPLATE = os.getenv('VISUALIZATION_PROMPT_TEMPLATE', '')
@@ -3537,6 +3539,7 @@ DEFAULT_CONFIG = {
     'chat.context_compaction.token_threshold': CONTEXT_COMPACTION_TOKEN_THRESHOLD,
     'chat.context_compaction.token_cap': CONTEXT_COMPACTION_TOKEN_CAP,
     'chat.context_compaction.retention_percentage': CONTEXT_COMPACTION_RETENTION_PERCENTAGE,
+    'chat.context_compaction.user_keep_turns': CONTEXT_COMPACTION_USER_KEEP_TURNS,
     'chat.context_compaction.prompt_template': CONTEXT_COMPACTION_PROMPT_TEMPLATE,
     'chat.visualizations.prompt_template': VISUALIZATION_PROMPT_TEMPLATE,
     'chat.tool_permissions.enable': ENABLE_TOOL_PERMISSIONS,

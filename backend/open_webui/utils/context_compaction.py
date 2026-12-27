@@ -3,14 +3,23 @@ from __future__ import annotations
 import copy
 import logging
 import re
-from dataclasses import dataclass
 from itertools import takewhile
 from typing import Any
 
+from fastapi import HTTPException
 from fastapi.responses import JSONResponse
 from open_webui.models.chats import Chats
 from open_webui.models.config import Config
 from open_webui.utils.chat_id import is_saved_chat_id
+from open_webui.utils.context_projection import (
+    ProjectionResult,
+    estimate_request_breakdown,
+    project_request,
+    resolve_context_window,
+    resolve_effective_threshold,
+    resolve_output_reserve,
+    resolve_user_keep_turns,
+)
 from open_webui.utils.ctx_id import resolve_chat_ctx_id
 from open_webui.utils.json_codec import JSONCodec
 from open_webui.utils.misc import (
@@ -18,8 +27,6 @@ from open_webui.utils.misc import (
     get_content_from_message,
     get_last_user_message,
     get_message_list,
-    get_system_message,
-    get_system_prompt_from_message,
     is_empty_reply,
 )
 from open_webui.utils.payload import apply_params_to_form_data
@@ -47,14 +54,22 @@ OUTPUT_METADATA_KEYS = {
 }
 
 DEFAULT_CONTEXT_COMPACTION_PROMPT = """### Task:
-Summarize the conversation history that will be compacted out of the active chat context.
+Summarize the conversation history being compacted out of the active chat context into a concise work ledger so the assistant can continue reliably.
 
 ### Instructions:
-- Preserve key decisions, user preferences, and constraints.
-- Preserve files, artifacts, tool results, and code changes that matter going forward.
-- Preserve the current task state, unresolved questions, and next steps.
+- Preserve the user's current objective, explicit requirements, constraints, and preferences.
+- Preserve decisions already made, completed work, active work, blockers, next steps, and relevant files, commands, or results.
+- Preserve exact identifiers, paths, commands, error strings, URLs, and important values.
+- Do not rewrite or drop user requirements; only summarize the history that is leaving the active context.
 - Be factual and specific. Do not invent details.
-- Keep the summary concise, but complete enough for the assistant to continue without the removed messages.
+- Use these headings exactly:
+  ## Objective
+  ## Requirements
+  ## Decisions
+  ## Work State
+  ## Next Move
+  ## Relevant Files
+  ## Important Context
 
 ### Previous Summary:
 {{PREVIOUS_SUMMARY}}
@@ -65,118 +80,81 @@ Summarize the conversation history that will be compacted out of the active chat
 ### Recent Messages Kept In Context:
 {{RECENT_MESSAGES}}"""
 
-
-@dataclass(frozen=True)
-class MessageSplit:
-    """A request's messages divided at the compaction boundary."""
-
-    system_messages: list[dict]
-    summary: str | None
-    compacted: list[dict]
-    messages: list[dict]
-
-
-async def split_messages(messages: list[dict], metadata: dict, system_prompt: str = '') -> MessageSplit:
-    """Divide messages at the compaction boundary; under the threshold nothing is compacted."""
-    config = await _load_config()
-    if not config['enable']:
-        return MessageSplit([], None, [], messages)
-
-    system_messages = [messages[0]] if messages and messages[0].get('role') == 'system' else []
-    messages = messages[1:] if system_messages else messages
-
-    messages, summary = _apply_latest_summary_checkpoint(messages)
-    system_prompt = system_prompt or (get_system_prompt_from_message(system_messages[0]) if system_messages else '')
-    token_threshold = _resolve_token_threshold(config['token_threshold'], config['token_cap'], metadata)
-    if token_threshold <= 0 or _estimate_request_tokens(messages, system_prompt, summary) <= token_threshold:
-        return MessageSplit(system_messages, summary, [], messages)
-
-    # A tool loop's messages carry the turn's summary only in the system message.
-    summary = summary or metadata.get('context_summary')
-    boundary = _find_compaction_boundary(messages, config['retention_percentage'])
-    if not messages[:boundary] or not messages[boundary:]:
-        return MessageSplit(system_messages, summary, [], messages)
-    return MessageSplit(system_messages, summary, messages[:boundary], messages[boundary:])
+SUMMARY_REQUIRED_HEADINGS = (
+    '## Objective',
+    '## Requirements',
+    '## Decisions',
+    '## Work State',
+    '## Next Move',
+    '## Relevant Files',
+    '## Important Context',
+)
 
 
-async def compact_messages(
-    request,
-    form_data: dict | None,
-    user,
-    split: MessageSplit,
+async def apply_context_projection(
+    form_data: dict,
     metadata: dict,
-    model_id: str,
-    models: dict,
-    bypass_system_prompt: bool = False,
-) -> tuple[list[dict], str | None, list[dict]]:
-    """Fold the split's compacted messages into its summary."""
-    if not split.compacted:
-        return [*split.system_messages, *split.messages], split.summary, []
-
-    new_summary = await _generate_summary(
-        request,
-        form_data,
-        user,
-        model_id,
-        models,
-        split.compacted,
-        split.messages,
-        split.summary,
-        (await _load_config())['prompt_template'],
-        bypass_system_prompt,
-        extra_metadata={'chat_id': metadata.get('chat_id'), 'ctx_id': metadata.get('ctx_id')},
+    model: dict | None = None,
+    *,
+    model_system: str | None = None,
+) -> ProjectionResult:
+    """Compute the final projected request view and enforce the protected context budget."""
+    config = await _load_config()
+    threshold = resolve_effective_threshold(
+        config['token_threshold'], config['token_cap'], metadata, model or metadata.get('model')
     )
-
-    chat_id = metadata.get('chat_id')
-    checkpoint = split.messages[0]
-    checkpoint_message_id = checkpoint.get('id') or metadata.get('user_message_id') or metadata.get('message_id')
-    # Usage reported up to the reply before this turn was counted before the summary.
-    reply_id = (metadata.get('user_message') or {}).get('parentId')
-    # Only whole-turn user boundaries correspond to persisted chat checkpoints.
-    if checkpoint.get('role') == 'user' and is_saved_chat_id(chat_id) and checkpoint_message_id:
-        await Chats.upsert_message_to_chat_by_id_and_message_id(
-            chat_id,
-            checkpoint_message_id,
-            {'contextSummary': new_summary, 'contextSummaryReplyId': reply_id},
-            touch=False,
+    params = metadata.get('params') if isinstance(metadata.get('params'), dict) else {}
+    model_ref = model or metadata.get('model')
+    context_window = resolve_context_window(model_ref, params)
+    output_reserve = resolve_output_reserve(model_ref, params, context_window) if context_window else None
+    if model_system is None:
+        model_system = _model_system_prompt(model_ref)
+    messages = form_data.get('messages') or []
+    tools = form_data.get('tools')
+    if config['enable']:
+        result = project_request(
+            messages,
+            threshold=threshold,
+            user_keep_turns=resolve_user_keep_turns(config.get('user_keep_turns', 0), metadata),
+            tools=tools,
+            model_system=model_system,
+            context_window=context_window,
+            output_reserve=output_reserve,
         )
-
-    log.info(
-        'Compacted chat context for chat=%s checkpoint=%s response=%s dropped=%d kept=%d summary_chars=%d',
-        chat_id,
-        checkpoint_message_id,
-        metadata.get('message_id'),
-        len(split.compacted),
-        len(split.messages),
-        len(new_summary),
-    )
-
-    if chat_id and metadata.get('message_id') and checkpoint.get('role') == 'user':
-        from open_webui.socket.main import get_event_emitter
-
-        event_emitter = await get_event_emitter(metadata)
-        await event_emitter(
-            {
-                'type': 'context_compaction',
-                'data': {
-                    'checkpoint_message_id': checkpoint.get('id'),
-                    'context_summary': new_summary,
-                    'context_summary_reply_id': reply_id,
-                },
-            }
+        form_data['messages'] = result.messages
+    else:
+        breakdown = estimate_request_breakdown(messages, tools, model_system)
+        result = ProjectionResult(
+            messages=messages,
+            breakdown=breakdown,
+            threshold=threshold,
+            before_tokens=breakdown['total'],
+            after_tokens=breakdown['total'],
         )
+    result.breakdown['threshold'] = threshold
+    if context_window:
+        result.breakdown['context_window'] = context_window
+    if output_reserve:
+        result.breakdown['output_reserve'] = output_reserve
+    return result
 
-    return [*split.system_messages, *split.messages], new_summary, split.compacted
+
+def _model_system_prompt(model: dict | None) -> str:
+    info = model.get('info') if isinstance(model, dict) and isinstance(model.get('info'), dict) else {}
+    params = info.get('params') if isinstance(info.get('params'), dict) else {}
+    value = params.get('system')
+    return value if isinstance(value, str) else ''
 
 
 async def apply_summary_checkpoint(messages: list[dict]) -> tuple[list[dict], str | None]:
-    if not (await _load_config())['enable']:
+    config = await _load_config()
+    if not config['enable']:
         return messages, None
 
     system_messages = [messages[0]] if messages and messages[0].get('role') == 'system' else []
     messages = messages[1:] if system_messages else messages
 
-    messages, summary = _apply_latest_summary_checkpoint(messages)
+    messages, summary = _apply_latest_summary_checkpoint(messages, config.get('user_keep_turns', 0))
     return [*system_messages, *messages], summary
 
 
@@ -205,7 +183,9 @@ async def compact_chat_branch(request, user, chat: Any, model_id: str, models: d
     if not current_id:
         return {'ok': True, 'compacted': False, 'reason': 'empty'}
 
-    history, summary = _apply_latest_summary_checkpoint(get_message_list(messages_map, current_id))
+    history, summary = _apply_latest_summary_checkpoint(
+        get_message_list(messages_map, current_id), config.get('user_keep_turns', 0)
+    )
     compacted, messages = history[:-1], history[-1:]
     if not compacted:
         return {'ok': True, 'compacted': False, 'reason': 'too_short'}
@@ -223,9 +203,11 @@ async def compact_chat_branch(request, user, chat: Any, model_id: str, models: d
         config['prompt_template'],
         extra_metadata={'chat_id': chat.id, 'ctx_id': ctx_id},
     )
-    await Chats.upsert_message_to_chat_by_id_and_message_id(
-        chat.id, current_id, {'contextSummary': new_summary, 'contextSummaryReplyId': None}, touch=False
-    )
+    checkpoint_update = {'contextSummary': new_summary, 'contextSummaryReplyId': None}
+    if messages[0].get('role') == 'assistant' and messages[0].get('output'):
+        # Projection keeps the visible reply while dropping its old agentic workflow.
+        checkpoint_update['contextSummaryCompactAgentic'] = True
+    await Chats.upsert_message_to_chat_by_id_and_message_id(chat.id, current_id, checkpoint_update, touch=False)
 
     return {
         'ok': True,
@@ -242,6 +224,7 @@ async def _load_config() -> dict:
         'chat.context_compaction.token_threshold',
         'chat.context_compaction.token_cap',
         'chat.context_compaction.retention_percentage',
+        'chat.context_compaction.user_keep_turns',
         'chat.context_compaction.prompt_template',
     )
     token_threshold = _parse_positive_int(values.get('chat.context_compaction.token_threshold')) or 80000
@@ -250,6 +233,7 @@ async def _load_config() -> dict:
         'token_threshold': token_threshold,
         'token_cap': _parse_positive_int(values.get('chat.context_compaction.token_cap')) or token_threshold,
         'retention_percentage': _clamp_retention_percentage(values.get('chat.context_compaction.retention_percentage')),
+        'user_keep_turns': _parse_non_negative_int(values.get('chat.context_compaction.user_keep_turns')),
         'prompt_template': values.get('chat.context_compaction.prompt_template', '') or '',
     }
 
@@ -262,6 +246,14 @@ def _parse_positive_int(value: Any) -> int | None:
     return parsed if parsed > 0 else None
 
 
+def _parse_non_negative_int(value: Any) -> int:
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return 0
+    return max(0, parsed)
+
+
 def _clamp_retention_percentage(value: Any) -> int:
     try:
         parsed = int(value)
@@ -270,9 +262,8 @@ def _clamp_retention_percentage(value: Any) -> int:
     return min(50, max(10, parsed))
 
 
-def _resolve_token_threshold(global_threshold: int, global_cap: int, metadata: dict) -> int:
-    configured_threshold = _parse_positive_int((metadata.get('params') or {}).get('compact_token_threshold'))
-    return min(configured_threshold or global_threshold, global_cap)
+def _resolve_token_threshold(global_threshold: int, global_cap: int, metadata: dict, model: dict | None = None) -> int:
+    return resolve_effective_threshold(global_threshold, global_cap, metadata, model)
 
 
 def _usage_token_count(usage: dict) -> int:
@@ -313,7 +304,7 @@ async def get_chat_context_usage(chat: Any, model_id: str | None = None) -> dict
     if model_id:
         params['model'] = model_id
     threshold = _resolve_token_threshold(config['token_threshold'], config['token_cap'], {'params': params})
-    messages, summary = _apply_latest_summary_checkpoint(messages)
+    messages, summary = _apply_latest_summary_checkpoint(messages, config.get('user_keep_turns', 0))
     return _build_context_usage(_estimate_request_tokens(messages, '', summary), threshold)
 
 
@@ -327,20 +318,16 @@ def _build_context_usage(tokens: int, threshold: int) -> dict:
     }
 
 
-def estimate_context_breakdown(form_data: dict, summary: str | None, model_system: str | None = None) -> dict:
-    """Estimated tokens of the request parts that are not conversation.
-
-    model_system is the model's own system prompt, which provider routes add after this runs.
-    """
-    system_message = get_system_message(form_data.get('messages', []))
-    system_tokens = _estimate_tokens(get_system_prompt_from_message(system_message)) if system_message else 0
-    # The summary rides in the system message as its last block.
-    summary_tokens = _estimate_tokens(f'[CONVERSATION SUMMARY]\n{summary}') if summary else 0
-    return {
-        'system': max(0, system_tokens - summary_tokens) + _estimate_tokens(model_system or ''),
-        'summary': summary_tokens,
-        'tools': _estimate_tokens(form_data.get('tools')),
-    }
+def estimate_context_breakdown(form_data: dict, summary: str | None = None, model_system: str | None = None) -> dict:
+    """Detailed token estimate for the final projected request."""
+    breakdown = estimate_request_breakdown(form_data.get('messages') or [], form_data.get('tools'), model_system)
+    if summary:
+        summary_tokens = _estimate_tokens(f'[CONVERSATION SUMMARY]\n{summary}')
+        if breakdown.get('summary', 0) == 0:
+            breakdown['summary'] = summary_tokens
+            breakdown['total'] += summary_tokens
+            breakdown['estimated_tokens'] = breakdown['total']
+    return breakdown
 
 
 def _get_context_summary_from_message(message: dict) -> str | None:
@@ -348,18 +335,37 @@ def _get_context_summary_from_message(message: dict) -> str | None:
     return value if isinstance(value, str) and value.strip() else None
 
 
-def _apply_latest_summary_checkpoint(messages: list[dict]) -> tuple[list[dict], str | None]:
+def _retained_protected_user_messages(prefix: list[dict], all_messages: list[dict], user_keep_turns: int) -> list[dict]:
+    user_indices = [index for index, message in enumerate(all_messages) if message.get('role') == 'user']
+    if user_keep_turns > 0:
+        protected_user_indices = set(user_indices[-user_keep_turns:])
+    else:
+        protected_user_indices = set(user_indices)
+    prefix_limit = len(prefix)
+    return [message for index, message in enumerate(all_messages[:prefix_limit]) if index in protected_user_indices]
+
+
+def _strip_agentic_output_items(output: list) -> list:
+    return [item for item in output or [] if isinstance(item, dict) and item.get('type') == 'message']
+
+
+def _apply_latest_summary_checkpoint(messages: list[dict], user_keep_turns: int = 0) -> tuple[list[dict], str | None]:
     for idx in range(len(messages) - 1, -1, -1):
         message = messages[idx]
         if value := _get_context_summary_from_message(message):
             # Rerun without the summary so a tool-loop reply keeps its mid-turn trim.
             if message.get('output'):
                 [trimmed_message], _ = _apply_latest_summary_checkpoint(
-                    [{**message, 'contextSummary': None, 'context_summary': None}]
+                    [{**message, 'contextSummary': None, 'context_summary': None}],
+                    user_keep_turns,
                 )
-                message = {**message, 'output': trimmed_message['output']}
+                output = trimmed_message['output']
+                if message.get('contextSummaryCompactAgentic'):
+                    output = _strip_agentic_output_items(output)
+                message = {**message, 'output': output}
+            retained_prefix = _retained_protected_user_messages(messages[:idx], messages, user_keep_turns)
             # A reply compacted on demand, and replies counted before the summary, carry the replaced history's usage.
-            messages = [message, *messages[idx + 1 :]]
+            messages = [*retained_prefix, message, *messages[idx + 1 :]]
             idx = next(
                 (
                     position
@@ -408,8 +414,16 @@ def _apply_latest_summary_checkpoint(messages: list[dict]) -> tuple[list[dict], 
                         {key: value for key, value in earlier_message.items() if key != 'usage'}
                         for earlier_message in messages[: idx + 1]
                     ] + messages[idx + 1 :]
+                leading = messages[max(0, cut_idx - 1) : cut_idx]
+                leading_ids = {id(entry) for entry in leading}
+                retained = [
+                    entry
+                    for entry in _retained_protected_user_messages(messages[:cut_idx], messages, user_keep_turns)
+                    if id(entry) not in leading_ids
+                ]
                 return [
-                    *messages[max(0, cut_idx - 1) : cut_idx],
+                    *retained,
+                    *leading,
                     {
                         **messages[cut_idx],
                         'output': [
@@ -440,22 +454,17 @@ def _reported_tokens(message: dict) -> int:
     return tokens + _estimate_output_tokens(list(outputs))
 
 
-def _find_compaction_boundary(messages: list[dict], retention_percentage: int = 40) -> int:
-    retention_percentage = _clamp_retention_percentage(retention_percentage)
-    keep_count = max(2, len(messages) * retention_percentage // 100)
-    target = max(1, len(messages) - keep_count)
-    if any(message.get('role') == 'tool' for message in messages):
-        # Keep each call/result batch and its following image messages together.
-        boundaries = [
-            idx
-            for idx, message in enumerate(messages)
-            if message.get('role') == 'assistant' and message.get('tool_calls')
-        ][1:]
-    else:
-        boundaries = [idx for idx, message in enumerate(messages) if message.get('role') == 'user'][1:]
-        # The first later user turn stays a valid boundary even inside the retained share.
-        target = max(target, min(boundaries, default=0))
-    return next((idx for idx in reversed(boundaries) if idx <= target), 0)
+def _valid_summary(text: str, require_structure: bool) -> bool:
+    text = text.strip()
+    if not text:
+        return False
+    if not require_structure:
+        return True
+    if len(text) < 20:
+        return False
+    normalized = text.lower()
+    present = sum(1 for heading in SUMMARY_REQUIRED_HEADINGS if heading.lower() in normalized)
+    return present >= 4
 
 
 async def _generate_summary(
@@ -485,6 +494,7 @@ async def _generate_summary(
     if compaction_model_id not in models:
         raise ValueError('No available model for context compaction')
 
+    using_default_template = not summary_prompt_template.strip()
     summary_prompt_template = summary_prompt_template.strip() or DEFAULT_CONTEXT_COMPACTION_PROMPT
     summary_prompt_template = await prompt_template(summary_prompt_template, user)
     boundary_prefix = _message_prefix(messages[0])
@@ -566,7 +576,7 @@ async def _generate_summary(
         except Exception:
             response = None
         text = _response_text(response).strip()
-        if text:
+        if _valid_summary(text, using_default_template):
             return text
 
     prompt = await render_prompt(summary_prompt_template)
@@ -578,17 +588,27 @@ async def _generate_summary(
     }
 
     payload = apply_params_to_form_data(payload, models[compaction_model_id], system_model_params)
-    response = await generate_chat_completion(request, form_data=payload, user=user)
+    try:
+        response = await generate_chat_completion(request, form_data=payload, user=user)
+    except Exception as exc:
+        log.exception('Context compaction summary request failed')
+        raise HTTPException(
+            status_code=400,
+            detail={
+                'code': 'context_compaction_failed',
+                'message': 'Context compaction failed: the summary model request did not complete.',
+            },
+        ) from exc
     text = _response_text(response).strip()
-    if text:
+    if _valid_summary(text, using_default_template):
         return text
-
-    parts = [summary] if summary else []
-    for message in compacted:
-        content = get_content_from_message(message)
-        if content:
-            parts.append(f'- {message.get("role", "unknown")}: {content[:500]}')
-    return '\n'.join(parts)[:4000]
+    raise HTTPException(
+        status_code=400,
+        detail={
+            'code': 'context_compaction_failed',
+            'message': 'Context compaction failed: the summary model returned an empty or invalid summary.',
+        },
+    )
 
 
 def _message_prefix(message: dict) -> str:
