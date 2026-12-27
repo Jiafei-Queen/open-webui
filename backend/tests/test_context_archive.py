@@ -5,6 +5,7 @@ import pytest
 from open_webui.models.chat_context_archive import ChatContextArchiveModel
 from open_webui.tools.builtin import read_chat_archive, search_chat_archive
 from open_webui.utils import context_archive
+from open_webui.utils import context_compaction
 from open_webui.utils.context_archive import (
     get_archive_stats,
     persist_archive_items,
@@ -298,6 +299,7 @@ async def test_archive_search_respects_user_branch_and_cleanup(archive_env, monk
 
     wrong_user = await search_archive_entries('chat-1', 'user-2', 'ancestor')
     assert wrong_user == {'error': 'Chat archive not found or access denied'} or wrong_user.get('total') == 0
+    assert 'error' in await read_archive_entry('chat-1', 'user-2', ancestor.ref)
 
     deleted = await context_archive.delete_message_archive('chat-1', ['a1'])
     assert deleted is None
@@ -337,3 +339,102 @@ def test_process_messages_with_output_tags_source_message_ids():
         ]
     )
     assert [message[SOURCE_MESSAGE_ID_KEY] for message in processed] == ['u1', 'a1', 'a1']
+
+
+@pytest.mark.asyncio
+async def test_temporary_archives_expire_and_chat_cleanup_removes_files(archive_env):
+    fake, archive_root = archive_env
+    await persist_archive_items(
+        'temporary:session:chat',
+        'user-1',
+        [{'kind': 'assistant_reply', 'content': 'temporary reply', 'message_id': 't1'}],
+    )
+    entry = next(row for row in fake.rows.values() if row['chat_id'] == 'temporary:session:chat')
+    file_path = archive_root / entry['storage_key']
+    assert file_path.is_file()
+    entry['created_at'] = 1
+    removed = await context_archive.maybe_cleanup_expired_temporary_archives(force=True)
+    assert removed == 1
+    assert not file_path.exists()
+    assert not fake.rows
+
+    await persist_archive_items(
+        'chat-delete',
+        'user-1',
+        [{'kind': 'assistant_reply', 'content': 'delete me', 'message_id': 'd1'}],
+    )
+    delete_entry = next(row for row in fake.rows.values() if row['chat_id'] == 'chat-delete')
+    delete_path = archive_root / delete_entry['storage_key']
+    assert delete_path.is_file()
+    await context_archive.delete_chat_archive('chat-delete')
+    assert not delete_path.exists()
+    assert not await fake.get_entries('chat-delete', 'user-1')
+
+
+@pytest.mark.asyncio
+async def test_internal_task_projection_does_not_archive_chat_content(monkeypatch):
+    async def load_config():
+        return {
+            'enable': True,
+            'token_threshold': 300,
+            'token_cap': 300,
+            'user_keep_turns': 0,
+            'prompt_template': '',
+        }
+
+    async def fail_persist(*args, **kwargs):
+        raise AssertionError('internal tasks must not archive into the chat')
+
+    async def fail_stats(*args, **kwargs):
+        raise AssertionError('internal tasks must not read chat archive stats')
+
+    monkeypatch.setattr(context_compaction, '_load_config', load_config)
+    monkeypatch.setattr(context_compaction, 'persist_archive_items', fail_persist)
+    monkeypatch.setattr(context_compaction, 'get_archive_stats', fail_stats)
+    payload = {
+        'messages': [
+            {'role': 'system', 'content': 'task system'},
+            {'role': 'user', 'content': 'a' * 1000},
+            {'role': 'assistant', 'content': 'b' * 6000},
+            {'role': 'user', 'content': 'final task prompt'},
+        ]
+    }
+    result = await context_compaction.apply_task_context_projection(
+        payload,
+        {'task': 'title', 'chat_id': 'chat-1', 'user_id': 'user-1'},
+        None,
+    )
+    assert result.archive_items == []
+    assert result.after_tokens <= result.threshold
+    assert '[archived ' not in payload['messages'][2]['content']
+    assert 'omitted' in payload['messages'][2]['content'].lower()
+
+
+def test_legacy_compaction_marker_checkpoint_is_restored():
+    from open_webui.utils.context_compaction import _apply_latest_summary_checkpoint
+
+    messages = [
+        {'id': 'u1', 'role': 'user', 'content': 'earlier user'},
+        {'id': 'a0', 'role': 'assistant', 'content': 'earlier reply'},
+        {'id': 'u2', 'role': 'user', 'content': 'new user'},
+        {
+            'id': 'a1',
+            'role': 'assistant',
+            'content': 'new reply',
+            'output': [
+                {'type': 'function_call', 'call_id': 'c1', 'name': 'run', 'arguments': '{}'},
+                {'type': 'function_call_output', 'call_id': 'c1', 'output': 'result'},
+                {
+                    'type': 'open_webui:context_compaction',
+                    'call_id': 'c2',
+                    'summary': 'legacy checkpoint summary',
+                },
+                {'type': 'function_call', 'call_id': 'c2', 'name': 'next', 'arguments': '{}'},
+            ],
+        },
+    ]
+    retained, summary = _apply_latest_summary_checkpoint(messages, 0)
+    assert summary == 'legacy checkpoint summary'
+    assert [message['id'] for message in retained] == ['u1', 'u2', 'a1']
+    assert all(item.get('type') != 'open_webui:context_compaction' for item in retained[-1]['output'])
+    assert [item.get('type') for item in retained[-1]['output']] == ['function_call']

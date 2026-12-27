@@ -137,6 +137,9 @@ async def summarize_page_image(
     generation_params = dict(params)
     generation_params.setdefault('max_tokens', 1200)
     payload = apply_params_to_form_data(payload, model, generation_params)
+    from open_webui.utils.context_compaction import apply_task_context_projection
+
+    await apply_task_context_projection(payload, payload.get('metadata') or {}, model)
     response = await asyncio.wait_for(
         generate_chat_completion(request, form_data=payload, user=user, bypass_filter=True),
         timeout=PAGE_IMAGE_SUMMARY_TIMEOUT,

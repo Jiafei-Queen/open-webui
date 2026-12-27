@@ -40,6 +40,14 @@ log = logging.getLogger(__name__)
 
 router = APIRouter()
 
+
+async def generate_task_completion(request: Request, payload: dict, user, model: dict | None = None):
+    from open_webui.utils.context_compaction import apply_task_context_projection
+
+    await apply_task_context_projection(payload, payload.get('metadata') or {}, model)
+    return await generate_chat_completion(request, form_data=payload, user=user)
+
+
 SYSTEM_MODEL_CONFIG_KEYS = {
     'SYSTEM_MODEL': 'system_model.default',
     'SYSTEM_MODEL_EXTERNAL': 'system_model.external',
@@ -230,7 +238,7 @@ async def generate_title(request: Request, form_data: dict, user=Depends(get_ver
     payload = apply_system_model_params(payload, models, system_model_id, system_model_params)
 
     try:
-        return await generate_chat_completion(request, form_data=payload, user=user)
+        return await generate_task_completion(request, payload, user, models.get(payload.get('model')))
     except Exception as e:
         log.error('Exception occurred', exc_info=True)
         return JSONResponse(
@@ -286,7 +294,7 @@ async def generate_follow_ups(request: Request, form_data: dict, user=Depends(ge
     payload = apply_system_model_params(payload, models, system_model_id, system_model_params)
 
     try:
-        return await generate_chat_completion(request, form_data=payload, user=user)
+        return await generate_task_completion(request, payload, user, models.get(payload.get('model')))
     except Exception as e:
         log.error('Exception occurred', exc_info=True)
         return JSONResponse(
@@ -340,7 +348,7 @@ async def generate_chat_tags(request: Request, form_data: dict, user=Depends(get
     payload = apply_system_model_params(payload, models, system_model_id, system_model_params)
 
     try:
-        return await generate_chat_completion(request, form_data=payload, user=user)
+        return await generate_task_completion(request, payload, user, models.get(payload.get('model')))
     except Exception as e:
         log.error(f'Error generating chat completion: {e}')
         return JSONResponse(
@@ -388,7 +396,7 @@ async def generate_image_prompt(request: Request, form_data: dict, user=Depends(
     payload = apply_system_model_params(payload, models, system_model_id, system_model_params)
 
     try:
-        return await generate_chat_completion(request, form_data=payload, user=user)
+        return await generate_task_completion(request, payload, user, models.get(payload.get('model')))
     except Exception as e:
         log.error('Exception occurred', exc_info=True)
         return JSONResponse(
@@ -454,7 +462,7 @@ async def generate_queries(request: Request, form_data: dict, user=Depends(get_v
     payload = apply_system_model_params(payload, models, system_model_id, system_model_params)
 
     try:
-        return await generate_chat_completion(request, form_data=payload, user=user)
+        return await generate_task_completion(request, payload, user, models.get(payload.get('model')))
     except Exception as e:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -521,7 +529,7 @@ async def generate_autocompletion(request: Request, form_data: dict, user=Depend
     payload = apply_system_model_params(payload, models, system_model_id, system_model_params)
 
     try:
-        return await generate_chat_completion(request, form_data=payload, user=user)
+        return await generate_task_completion(request, payload, user, models.get(payload.get('model')))
     except Exception as e:
         log.error(f'Error generating chat completion: {e}')
         return JSONResponse(
@@ -565,7 +573,7 @@ async def generate_emoji(request: Request, form_data: dict, user=Depends(get_ver
     payload = apply_system_model_params(payload, models, system_model_id, {'max_tokens': 4})
 
     try:
-        return await generate_chat_completion(request, form_data=payload, user=user)
+        return await generate_task_completion(request, payload, user, models.get(payload.get('model')))
     except Exception as e:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -607,7 +615,7 @@ async def generate_moa_response(request: Request, form_data: dict, user=Depends(
         raise e
 
     try:
-        return await generate_chat_completion(request, form_data=payload, user=user)
+        return await generate_task_completion(request, payload, user, models.get(payload.get('model')))
     except Exception as e:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,

@@ -97,6 +97,14 @@ context) are tagged as synthetic and are not counted as user-authored turns or
 protected user content. Retrieved context is injected as a separate synthetic
 message rather than being folded into the protected user message body.
 
+Internal task calls (title, tags, follow-up, search-query, autocomplete,
+memory review, tool search, and page-image summaries) also pass their payload
+through the same projection budget check, but task metadata prevents them from
+writing chat archive entries. In stateful Responses API tool loops, projection
+is computed over the full conversation view; when projection elides content,
+the continuation falls back to a stateless compacted request so provider-held
+state cannot bypass the budget or restored archive stubs.
+
 ### Keeping only recent user turns
 
 `chat.context_compaction.user_keep_turns` (environment:

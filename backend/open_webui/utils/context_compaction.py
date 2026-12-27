@@ -98,6 +98,7 @@ async def apply_context_projection(
         model_system = _model_system_prompt(model_ref)
     messages = form_data.get('messages') or []
     tools = form_data.get('tools')
+    internal_task = bool(metadata.get('task'))
     chat_id = metadata.get('chat_id') if isinstance(metadata.get('chat_id'), str) else None
     user_id = metadata.get('user_id') if isinstance(metadata.get('user_id'), str) else None
     if config['enable']:
@@ -109,10 +110,10 @@ async def apply_context_projection(
             model_system=model_system,
             context_window=context_window,
             output_reserve=output_reserve,
-            archive_chat_id=chat_id,
+            archive_chat_id=None if internal_task else chat_id,
         )
         form_data['messages'] = result.messages
-        if result.archive_items and chat_id and user_id:
+        if result.archive_items and chat_id and user_id and not internal_task:
             await persist_archive_items(chat_id, user_id, result.archive_items)
     else:
         breakdown = estimate_request_breakdown(messages, tools, model_system)
@@ -131,7 +132,7 @@ async def apply_context_projection(
         result.breakdown['context_window'] = context_window
     if output_reserve:
         result.breakdown['output_reserve'] = output_reserve
-    if config['enable'] and chat_id and user_id:
+    if config['enable'] and chat_id and user_id and not internal_task:
         source_ids = [
             message.get(SOURCE_MESSAGE_ID_KEY) or message.get('id')
             for message in messages
@@ -150,6 +151,17 @@ async def apply_context_projection(
         if archived:
             result.breakdown['archived'] = archived
     return result
+
+
+async def apply_task_context_projection(
+    form_data: dict,
+    metadata: dict | None = None,
+    model: dict | None = None,
+) -> ProjectionResult:
+    """Enforce context budget for internal task calls without touching chat archives."""
+    task_metadata = dict(metadata or {})
+    task_metadata.setdefault('task', 'internal')
+    return await apply_context_projection(form_data, task_metadata, model)
 
 
 def _model_system_prompt(model: dict | None) -> str:

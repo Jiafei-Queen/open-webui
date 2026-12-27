@@ -655,29 +655,35 @@ Conversation:
 {transcript}
 """
 
-    response = await generate_chat_completion(
-        request,
-        form_data={
-            'model': model_id,
-            'messages': [
-                {
-                    'role': 'system',
-                    # LICENSE covers this Open WebUI system identifier.
-                    # Do not alter, remove, obscure, or replace it except as LICENSE permits:
-                    # https://docs.openwebui.com/license.
-                    'content': "You are Open WebUI's private memory reviewer. Return only valid JSON.",
-                },
-                {'role': 'user', 'content': review_prompt},
-            ],
-            'stream': False,
-            'metadata': {
-                'task': 'memory_review',
-                'chat_id': metadata.get('chat_id'),
-                'message_id': metadata.get('message_id'),
+    from open_webui.utils.context_compaction import apply_task_context_projection
+
+    request_payload = {
+        'model': model_id,
+        'messages': [
+            {
+                'role': 'system',
+                # LICENSE covers this Open WebUI system identifier.
+                # Do not alter, remove, obscure, or replace it except as LICENSE permits:
+                # https://docs.openwebui.com/license.
+                'content': "You are Open WebUI's private memory reviewer. Return only valid JSON.",
             },
+            {'role': 'user', 'content': review_prompt},
+        ],
+        'stream': False,
+        'metadata': {
+            'task': 'memory_review',
+            'chat_id': metadata.get('chat_id'),
+            'message_id': metadata.get('message_id'),
         },
-        user=user,
+    }
+    models = getattr(getattr(request, 'app', None), 'state', None)
+    model = getattr(models, 'MODELS', None) if models is not None else None
+    await apply_task_context_projection(
+        request_payload,
+        request_payload['metadata'],
+        model.get(model_id) if isinstance(model, dict) else None,
     )
+    response = await generate_chat_completion(request, form_data=request_payload, user=user)
 
     if not isinstance(response, dict) or not response.get('choices'):
         return []

@@ -91,7 +91,11 @@ from open_webui.utils.chat import generate_chat_completion
 from open_webui.utils.chat_id import is_saved_chat_id, is_temporary_chat_id
 from open_webui.utils.code_interpreter import execute_code_jupyter
 from open_webui.utils.context_archive import CONTEXT_ARCHIVE_SYSTEM_PROMPT, spill_tool_output
-from open_webui.utils.context_compaction import apply_context_projection, apply_summary_checkpoint
+from open_webui.utils.context_compaction import (
+    apply_context_projection,
+    apply_summary_checkpoint,
+    apply_task_context_projection,
+)
 from open_webui.utils.context_projection import SOURCE_MESSAGE_ID_KEY, SYNTHETIC_MESSAGE_KEY
 from open_webui.utils.files import (
     FILE_CONTENT_URL_PATTERN,
@@ -1360,6 +1364,11 @@ async def chat_completion_tools_handler(
     payload = get_tools_function_calling_payload(body['messages'], system_model_id, tools_function_calling_prompt)
 
     try:
+        await apply_task_context_projection(
+            payload,
+            payload.get('metadata') or {},
+            models.get(payload.get('model')) if isinstance(models, dict) else None,
+        )
         response = await generate_chat_completion(request, form_data=payload, user=user)
         log.debug('response=%r', response)
         content = await get_content_from_response(response)
@@ -6706,6 +6715,7 @@ async def streaming_chat_response_handler(response, ctx):
                             'stream': True,
                             'metadata': metadata,
                         }
+                        stateful_projection_base = None
 
                         if ENABLE_RESPONSES_API_STATEFUL and last_response_id:
                             # The provider already holds its reasoning under previous_response_id.
@@ -6718,6 +6728,18 @@ async def streaming_chat_response_handler(response, ctx):
                                 metadata.get('message_id'),
                             )
                             new_form_data['previous_response_id'] = last_response_id
+                            # Projection and budget checks need the full conversation, not only this delta.
+                            stateful_projection_base = [
+                                *messages,
+                                *tag_message_source(
+                                    convert_output_to_messages(
+                                        strip_reasoning_details(strip_tool_images(full_output(), model)),
+                                        raw=True,
+                                        reasoning_format=get_reasoning_format(model),
+                                    ),
+                                    metadata.get('message_id'),
+                                ),
+                            ]
                         else:
                             tool_messages = tag_message_source(
                                 convert_output_to_messages(
@@ -6801,13 +6823,29 @@ async def streaming_chat_response_handler(response, ctx):
                         if final_answer_requested:
                             new_form_data = final_answer_payload(new_form_data)
                         new_form_data = normalize_messages_for_model(new_form_data)
-                        projection = await apply_context_projection(
-                            new_form_data,
-                            metadata,
-                            model,
-                            model_system=await resolve_model_system_prompt(model, metadata, user),
-                        )
-                        new_form_data['messages'] = sanitize_tool_pairs(new_form_data['messages'])
+                        model_system = await resolve_model_system_prompt(model, metadata, user)
+                        if stateful_projection_base is not None:
+                            projection_form_data = {**new_form_data, 'messages': stateful_projection_base}
+                            projection = await apply_context_projection(
+                                projection_form_data,
+                                metadata,
+                                model,
+                                model_system=model_system,
+                            )
+                            if projection.changed:
+                                # Provider-held state cannot reflect elided content; send one compacted stateless request.
+                                new_form_data['messages'] = sanitize_tool_pairs(projection.messages)
+                                new_form_data.pop('previous_response_id', None)
+                            else:
+                                new_form_data['messages'] = sanitize_tool_pairs(new_form_data['messages'])
+                        else:
+                            projection = await apply_context_projection(
+                                new_form_data,
+                                metadata,
+                                model,
+                                model_system=model_system,
+                            )
+                            new_form_data['messages'] = sanitize_tool_pairs(new_form_data['messages'])
                         await publish_context_breakdown(metadata, event_emitter, projection)
 
                         res = await generate_chat_completion(
