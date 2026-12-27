@@ -104,7 +104,12 @@ async def register_temporary_chat_session(redis, chat_id, user_id, session_id, s
     return True
 
 
-INTERNAL_MESSAGE_KEYS = ('_open_webui_synthetic',)
+INTERNAL_MESSAGE_KEYS = (
+    '_open_webui_synthetic',
+    '_open_webui_source_message_id',
+    '_open_webui_source_item_id',
+    '_open_webui_source_index',
+)
 
 
 def _strip_internal_message_fields(form_data: dict) -> None:

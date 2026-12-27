@@ -8,8 +8,10 @@ from fastapi.responses import JSONResponse
 from open_webui.models.chats import Chats
 from open_webui.models.config import Config
 from open_webui.utils.chat_id import is_saved_chat_id
+from open_webui.utils.context_archive import get_archive_stats, persist_archive_items
 from open_webui.utils.context_projection import (
     CATEGORY_KEYS,
+    SOURCE_MESSAGE_ID_KEY,
     ContextBudgetExceededError,
     ProjectionResult,
     estimate_request_breakdown,
@@ -96,6 +98,8 @@ async def apply_context_projection(
         model_system = _model_system_prompt(model_ref)
     messages = form_data.get('messages') or []
     tools = form_data.get('tools')
+    chat_id = metadata.get('chat_id') if isinstance(metadata.get('chat_id'), str) else None
+    user_id = metadata.get('user_id') if isinstance(metadata.get('user_id'), str) else None
     if config['enable']:
         result = project_request(
             messages,
@@ -105,8 +109,11 @@ async def apply_context_projection(
             model_system=model_system,
             context_window=context_window,
             output_reserve=output_reserve,
+            archive_chat_id=chat_id,
         )
         form_data['messages'] = result.messages
+        if result.archive_items and chat_id and user_id:
+            await persist_archive_items(chat_id, user_id, result.archive_items)
     else:
         breakdown = estimate_request_breakdown(messages, tools, model_system)
         result = ProjectionResult(
@@ -124,6 +131,24 @@ async def apply_context_projection(
         result.breakdown['context_window'] = context_window
     if output_reserve:
         result.breakdown['output_reserve'] = output_reserve
+    if config['enable'] and chat_id and user_id:
+        source_ids = [
+            message.get(SOURCE_MESSAGE_ID_KEY) or message.get('id')
+            for message in messages
+            if isinstance(message, dict) and (message.get(SOURCE_MESSAGE_ID_KEY) or message.get('id'))
+        ]
+        try:
+            archived = await get_archive_stats(
+                chat_id,
+                user_id,
+                metadata=metadata,
+                message_ids=[str(item) for item in source_ids] if source_ids else None,
+            )
+        except Exception:
+            log.debug('Unable to read chat archive stats', exc_info=True)
+            archived = None
+        if archived:
+            result.breakdown['archived'] = archived
     return result
 
 
@@ -432,7 +457,22 @@ async def get_chat_context_usage(chat: Any, model_id: str | None = None, model: 
             model,
             model_system=_model_system_prompt(model),
         )
-        return _build_context_usage(projection.after_tokens, projection.threshold, breakdown=projection.breakdown)
+        breakdown = projection.breakdown
+        message_ids = [
+            str(message.get('id')) for message in messages if isinstance(message, dict) and message.get('id')
+        ]
+        try:
+            archived = await get_archive_stats(
+                getattr(chat, 'id', None),
+                getattr(chat, 'user_id', None),
+                message_ids=message_ids or None,
+            )
+        except Exception:
+            log.debug('Unable to read chat archive stats', exc_info=True)
+            archived = None
+        if archived:
+            breakdown = {**breakdown, 'archived': archived}
+        return _build_context_usage(projection.after_tokens, projection.threshold, breakdown=breakdown)
     except ContextBudgetExceededError as error:
         detail = error.detail
         threshold = detail.get('threshold') or resolve_effective_threshold(

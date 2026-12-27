@@ -18,6 +18,11 @@ from open_webui.models.comments import delete_resource_comments
 from open_webui.internal.db import Base, JSONField, get_async_db, get_async_db_context, strip_nul_from_json
 from open_webui.models.access_grants import AccessGrants
 from open_webui.models.automations import AutomationRun
+from open_webui.models.chat_context_archive import (
+    ChatContextArchive,
+    delete_archive_storage_keys,
+    delete_chat_archive_storage,
+)
 from open_webui.models.chat_messages import ChatMessage, ChatMessages
 from open_webui.models.folders import Folders
 from open_webui.models.tags import Tags, delete_resource_tags, get_tag_id, resource_tag_filter
@@ -1455,6 +1460,32 @@ class ChatTable:
                 parent_id = ((history.get('messages') or {}).get(message_id) or {}).get('parentId')
                 deleted_ids = self.delete_message_from_history(history, message_id)
                 await ChatMessages.delete_message_ids_by_chat_id(id, deleted_ids, db=session)
+                archive_keys: list[str] = []
+                if deleted_ids:
+                    archive_keys = [
+                        key
+                        for key in (
+                            await session.execute(
+                                select(ChatContextArchive.storage_key).where(
+                                    and_(
+                                        ChatContextArchive.chat_id == id,
+                                        ChatContextArchive.message_id.in_(deleted_ids),
+                                    )
+                                )
+                            )
+                        )
+                        .scalars()
+                        .all()
+                        if key
+                    ]
+                    await session.execute(
+                        delete(ChatContextArchive).where(
+                            and_(
+                                ChatContextArchive.chat_id == id,
+                                ChatContextArchive.message_id.in_(deleted_ids),
+                            )
+                        )
+                    )
                 if not deleted_ids:
                     chat_item.current_message_id = self.get_current_message_id(chat)
 
@@ -1471,6 +1502,7 @@ class ChatTable:
 
                 updated_chat = ChatModel.model_validate(chat_item).model_copy(update={'chat': chat})
 
+            delete_archive_storage_keys(archive_keys)
             return updated_chat
         except Exception:
             return None
@@ -2998,6 +3030,7 @@ class ChatTable:
                 await session.execute(update(AutomationRun).filter_by(chat_id=id).values(chat_id=None))
                 recipients = await delete_resource_comments('chat', select(Chat.id).filter_by(id=id), db=session)
                 await session.execute(delete(ChatMessage).filter_by(chat_id=id))
+                await session.execute(delete(ChatContextArchive).filter_by(chat_id=id))
                 await delete_resource_tags('chat', select(Chat.id).filter_by(id=id), session)
                 await session.execute(
                     delete(ChatViewState).where(ChatViewState.chat_id.in_(select(Chat.id).filter_by(id=id)))
@@ -3005,6 +3038,7 @@ class ChatTable:
                 await session.execute(delete(Chat).filter_by(id=id))
                 await session.commit()
                 await emit_changes(recipients)
+                delete_chat_archive_storage(id)
 
                 return True and await self.delete_shared_chat_by_chat_id(id, db=session)
         except Exception:
@@ -3018,6 +3052,7 @@ class ChatTable:
                     'chat', select(Chat.id).filter_by(id=id, user_id=user_id), db=session
                 )
                 await session.execute(delete(ChatMessage).filter_by(chat_id=id))
+                await session.execute(delete(ChatContextArchive).filter_by(chat_id=id))
                 await delete_resource_tags('chat', select(Chat.id).filter_by(id=id, user_id=user_id), session)
                 await session.execute(
                     delete(ChatViewState).where(
@@ -3027,6 +3062,7 @@ class ChatTable:
                 await session.execute(delete(Chat).filter_by(id=id, user_id=user_id))
                 await session.commit()
                 await emit_changes(recipients)
+                delete_chat_archive_storage(id)
 
                 return True and await self.delete_shared_chat_by_chat_id(id, db=session)
         except Exception:
@@ -3037,6 +3073,9 @@ class ChatTable:
             async with get_async_db_context(db) as session:
                 await self.delete_shared_chats_by_user_id(user_id, db=session)
 
+                deleted_chat_ids = list(
+                    (await session.execute(select(Chat.id).filter_by(user_id=user_id))).scalars().all()
+                )
                 chat_id_subquery = select(Chat.id).filter_by(user_id=user_id).scalar_subquery()
                 await session.execute(
                     update(AutomationRun)
@@ -3049,6 +3088,9 @@ class ChatTable:
                 await session.execute(
                     delete(ChatMessage).filter(ChatMessage.chat_id.in_(select(Chat.id).filter_by(user_id=user_id)))
                 )
+                await session.execute(
+                    delete(ChatContextArchive).filter(ChatContextArchive.chat_id.in_(chat_id_subquery))
+                )
                 await delete_resource_tags('chat', select(Chat.id).filter_by(user_id=user_id), session)
                 await session.execute(
                     delete(ChatViewState).where(ChatViewState.chat_id.in_(select(Chat.id).filter_by(user_id=user_id)))
@@ -3056,6 +3098,8 @@ class ChatTable:
                 await session.execute(delete(Chat).filter_by(user_id=user_id))
                 await session.commit()
                 await emit_changes(recipients)
+                for chat_id in deleted_chat_ids:
+                    delete_chat_archive_storage(chat_id)
 
                 return True
         except Exception:
@@ -3080,11 +3124,13 @@ class ChatTable:
                         ),
                     ),
                 )
+                deleted_chat_ids = list((await session.execute(chat_ids_stmt)).scalars().all())
                 await session.execute(
                     update(AutomationRun).filter(AutomationRun.chat_id.in_(chat_ids_stmt)).values(chat_id=None)
                 )
                 recipients = await delete_resource_comments('chat', chat_ids_stmt, db=session)
                 await session.execute(delete(ChatMessage).filter(ChatMessage.chat_id.in_(chat_ids_stmt)))
+                await session.execute(delete(ChatContextArchive).filter(ChatContextArchive.chat_id.in_(chat_ids_stmt)))
                 await delete_resource_tags('chat', chat_ids_stmt, session)
                 await session.execute(delete(SharedChatTable).filter(SharedChatTable.chat_id.in_(chat_ids_stmt)))
                 recipients.update(
@@ -3096,6 +3142,8 @@ class ChatTable:
                 await session.execute(delete(Chat).where(Chat.id.in_(chat_ids_stmt)))
                 await session.commit()
                 await emit_changes(recipients)
+                for chat_id in deleted_chat_ids:
+                    delete_chat_archive_storage(chat_id)
 
                 return True
         except Exception:

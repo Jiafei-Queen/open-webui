@@ -12,6 +12,14 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from fastapi import HTTPException
+from open_webui.utils.context_archive_format import (
+    archive_entry_id,
+    archive_ref,
+    estimate_archive_tokens,
+    is_archive_stub,
+    make_archive_stub,
+    summarize_archive_text,
+)
 from open_webui.utils.json_codec import JSONCodec
 
 MEDIA_TOKEN_ESTIMATE = 1000
@@ -20,6 +28,9 @@ SUMMARY_MARKER = '[CONVERSATION SUMMARY]\n'
 ASSISTANT_OMITTED_PLACEHOLDER = '[Earlier assistant reply omitted from active context]'
 USER_OMITTED_PLACEHOLDER = '[Earlier user message omitted from active context]'
 SYNTHETIC_MESSAGE_KEY = '_open_webui_synthetic'
+SOURCE_MESSAGE_ID_KEY = '_open_webui_source_message_id'
+SOURCE_ITEM_ID_KEY = '_open_webui_source_item_id'
+SOURCE_INDEX_KEY = '_open_webui_source_index'
 
 MEDIA_PART_TYPES = {
     'image',
@@ -78,6 +89,7 @@ class ProjectionResult:
     fixed_tokens: int = 0
     omitted_messages: int = 0
     omitted_categories: dict[str, int] = field(default_factory=dict)
+    archive_items: list[dict] = field(default_factory=list)
 
 
 def _empty_categories() -> dict[str, int]:
@@ -557,7 +569,57 @@ def _copy_without_keys(message: dict, keys: tuple[str, ...]) -> dict:
     return {key: value for key, value in message.items() if key not in keys}
 
 
-def _elide_old_reasoning(messages: list[dict], keep_ids: set[int]) -> tuple[list[dict], bool]:
+def _source_message_id(message: dict) -> str | None:
+    value = message.get(SOURCE_MESSAGE_ID_KEY) or message.get('id')
+    return str(value) if value else None
+
+
+def _content_for_archive(content: Any) -> str:
+    if isinstance(content, str):
+        return content
+    text = _content_plain_text(content)
+    if text:
+        return text
+    if content is None:
+        return ''
+    try:
+        encoded = JSONCodec.dumps(content, ensure_ascii=False)
+    except Exception:
+        encoded = str(content)
+    return BASE64_DATA_URI_RE.sub('[inline media]', encoded)
+
+
+def _reasoning_text(message: dict) -> str:
+    parts = []
+    for key in REASONING_KEYS:
+        value = message.get(key)
+        if not value:
+            continue
+        if isinstance(value, str):
+            parts.append(value)
+        else:
+            try:
+                parts.append(JSONCodec.dumps(_strip_encrypted(value), ensure_ascii=False))
+            except Exception:
+                parts.append(str(value))
+    return '\n'.join(part for part in parts if part)
+
+
+def _append_stub_to_content(message: dict, stubs: list[str]) -> dict:
+    stubs = [stub for stub in stubs if stub]
+    if not stubs:
+        return message
+    content = message.get('content')
+    if isinstance(content, list):
+        content = [*content, *[{'type': 'text', 'text': stub} for stub in stubs]]
+    else:
+        existing = content if isinstance(content, str) else ''
+        parts = [existing.strip(), *stubs] if existing and existing.strip() else stubs
+        content = '\n'.join(parts)
+    return {**message, 'content': content}
+
+
+def _elide_old_reasoning(messages: list[dict], keep_ids: set[int], archive_item) -> tuple[list[dict], bool]:
     changed = False
     result = []
     for message in messages:
@@ -568,52 +630,153 @@ def _elide_old_reasoning(messages: list[dict], keep_ids: set[int]) -> tuple[list
             and not message.get('function_call')
             and any(message.get(key) for key in REASONING_KEYS)
         ):
+            reasoning = _reasoning_text(message)
+            entry = archive_item(
+                'reasoning',
+                reasoning,
+                message,
+                source_suffix='reasoning',
+                title='Assistant reasoning',
+                summary=summarize_archive_text(reasoning, max_chars=120),
+            )
             message = _copy_without_keys(message, REASONING_KEYS)
+            if entry and _has_visible_content(message):
+                message = _append_stub_to_content(message, [make_archive_stub(entry)])
             changed = True
         result.append(message)
     return result, changed
 
 
-def _elide_old_tool_groups(messages: list[dict], keep_ids: set[int]) -> tuple[list[dict], bool]:
-    kept_call_ids = {
-        call.get('id')
-        for message in messages
-        if message.get('role') == 'assistant' and id(message) in keep_ids
-        for call in message.get('tool_calls') or []
-        if call.get('id')
-    }
+def _format_tool_call(call: dict) -> str:
+    if not isinstance(call, dict):
+        return str(call)
+    function = call.get('function') if isinstance(call.get('function'), dict) else call
+    name = function.get('name') or call.get('name') or 'tool'
+    arguments = function.get('arguments') if function.get('arguments') is not None else call.get('arguments', '')
+    if not isinstance(arguments, str):
+        try:
+            arguments = JSONCodec.dumps(arguments, ensure_ascii=False)
+        except Exception:
+            arguments = str(arguments)
+    call_id = call.get('id') or call.get('call_id') or ''
+    return f'{name}({arguments})' + (f' [{call_id}]' if call_id else '')
+
+
+def _elide_old_tool_groups(messages: list[dict], keep_ids: set[int], archive_item) -> tuple[list[dict], bool]:
     changed = False
     result = []
-    for message in messages:
+    index = 0
+    while index < len(messages):
+        message = messages[index]
         role = message.get('role')
         if role == 'assistant' and (message.get('tool_calls') or message.get('function_call')):
             if id(message) in keep_ids:
                 result.append(message)
+                index += 1
                 continue
+            end = index + 1
+            while end < len(messages) and messages[end].get('role') in ('tool', 'function'):
+                end += 1
+            group = messages[index:end]
+            calls = message.get('tool_calls') or []
+            if message.get('function_call') and not calls:
+                calls = [message['function_call']]
+            call_names = []
+            for call in calls:
+                if isinstance(call, dict):
+                    function = call.get('function') if isinstance(call.get('function'), dict) else call
+                    name = function.get('name') or call.get('name')
+                    if name:
+                        call_names.append(str(name))
+            tool_names = ','.join(dict.fromkeys(call_names))
+            first_call = calls[0] if calls and isinstance(calls[0], dict) else {}
+            first_call_id = first_call.get('id') or first_call.get('call_id') or None
+
+            reasoning = _reasoning_text(message)
+            reasoning_entry = None
+            if reasoning:
+                reasoning_entry = archive_item(
+                    'reasoning',
+                    reasoning,
+                    message,
+                    source_suffix='reasoning',
+                    title='Assistant reasoning',
+                    summary=summarize_archive_text(reasoning, max_chars=120),
+                )
+
+            archive_lines = []
+            if calls:
+                archive_lines.append('Tool calls:')
+                archive_lines.extend(_format_tool_call(call) for call in calls)
+            result_blocks = []
+            for tool_message in group[1:]:
+                call_id = tool_message.get('tool_call_id') or tool_message.get('name') or ''
+                text = _content_for_archive(tool_message.get('content'))
+                if text:
+                    result_blocks.append(f'[{call_id}]\n{text}' if call_id else text)
+            if result_blocks:
+                archive_lines.append('Tool results:')
+                archive_lines.extend(result_blocks)
+            group_content = '\n'.join(archive_lines)
+            entry = None
+            if group_content:
+                entry = archive_item(
+                    'tool_result' if group[1:] else 'tool_call',
+                    group_content,
+                    message,
+                    source_suffix=':'.join(
+                        str(call.get('id') or call.get('call_id') or '') for call in calls if isinstance(call, dict)
+                    )
+                    or 'tool_round',
+                    tool_name=tool_names or None,
+                    call_id=first_call_id,
+                    title='Archived tool round',
+                    summary=summarize_archive_text(group_content, max_chars=120),
+                )
+            stubs = [make_archive_stub(item) for item in (reasoning_entry, entry) if item]
             stripped = _copy_without_keys(message, ('tool_calls', 'function_call', *REASONING_KEYS))
-            changed = True
+            if stubs:
+                stripped = _append_stub_to_content(
+                    {**stripped, 'content': _content_plain_text(stripped.get('content'))}, stubs
+                )
             if _has_visible_content(stripped):
                 result.append(stripped)
-            continue
-        if role in ('tool', 'function') and id(message) not in keep_ids:
-            call_id = message.get('tool_call_id')
-            if call_id and call_id in kept_call_ids:
-                result.append(message)
-                continue
             changed = True
+            index = end
             continue
+        if role in ('tool', 'function'):
+            if id(message) not in keep_ids:
+                changed = True
+                index += 1
+                continue
         result.append(message)
+        index += 1
     return result, changed
 
 
-def _stub_old_assistant_replies(messages: list[dict], keep_ids: set[int]) -> tuple[list[dict], bool]:
+def _stub_old_assistant_replies(messages: list[dict], keep_ids: set[int], archive_item) -> tuple[list[dict], bool]:
     changed = False
     result = []
     for message in messages:
-        if message.get('role') == 'assistant' and id(message) not in keep_ids and _has_visible_content(message):
+        if (
+            message.get('role') == 'assistant'
+            and id(message) not in keep_ids
+            and _has_visible_content(message)
+            and not is_archive_stub(message.get('content'))
+        ):
+            content = message.get('content')
+            archive_content = _content_for_archive(content)
+            entry = archive_item(
+                'assistant_reply',
+                archive_content,
+                message,
+                source_suffix='reply',
+                title='Assistant reply',
+                summary=summarize_archive_text(archive_content, max_chars=120),
+            )
             message = {
                 **_copy_without_keys(message, REASONING_KEYS),
-                'content': ASSISTANT_OMITTED_PLACEHOLDER,
+                'content': make_archive_stub(entry) if entry else ASSISTANT_OMITTED_PLACEHOLDER,
             }
             message.pop('tool_calls', None)
             message.pop('function_call', None)
@@ -634,15 +797,70 @@ def _drop_old_non_user_messages(messages: list[dict], keep_ids: set[int]) -> tup
     return result, changed
 
 
-def _stub_unprotected_user_messages(messages: list[dict], protected_ids: set[int]) -> tuple[list[dict], bool]:
+def _attachment_archive_text(message: dict) -> str:
+    files = []
+    for file in message.get('files') or []:
+        if not isinstance(file, dict):
+            continue
+        cleaned = {}
+        for key, value in file.items():
+            if isinstance(value, str) and value.startswith('data:'):
+                cleaned[key] = '[inline media omitted]'
+            else:
+                cleaned[key] = value
+        files.append(cleaned)
+    media_parts = []
+    content = message.get('content')
+    if isinstance(content, list):
+        for part in content:
+            if isinstance(part, dict) and part.get('type') in MEDIA_PART_TYPES:
+                media_parts.append({'type': part.get('type'), 'label': _media_label(part)})
+    if not files and not media_parts:
+        return ''
+    payload = {}
+    if files:
+        payload['files'] = files
+    if media_parts:
+        payload['media'] = media_parts
+    return JSONCodec.dumps(payload, ensure_ascii=False)
+
+
+def _stub_unprotected_user_messages(
+    messages: list[dict], protected_ids: set[int], archive_item
+) -> tuple[list[dict], bool]:
     changed = False
     result = []
     for message in messages:
         if is_real_user_message(message) and id(message) not in protected_ids:
+            plain_content = _content_for_archive(message.get('content'))
+            entry = archive_item(
+                'user_message',
+                plain_content,
+                message,
+                source_suffix='message',
+                title='User message',
+                summary=summarize_archive_text(plain_content, max_chars=120),
+            )
+            attachment_text = _attachment_archive_text(message)
+            attachment_entry = None
+            if attachment_text:
+                attachment_entry = archive_item(
+                    'attachment',
+                    attachment_text,
+                    message,
+                    source_suffix='attachments',
+                    title='User attachments',
+                    summary=summarize_archive_text(attachment_text, max_chars=120),
+                )
+            if entry or attachment_entry:
+                stubs = [make_archive_stub(item) for item in (entry, attachment_entry) if item]
+                content = '\n'.join(stubs)
+            else:
+                content = USER_OMITTED_PLACEHOLDER
             message = {
                 key: value for key, value in message.items() if key not in ('files', 'tool_calls', 'function_call')
             }
-            message['content'] = USER_OMITTED_PLACEHOLDER
+            message['content'] = content
             changed = True
         result.append(message)
     return result, changed
@@ -689,6 +907,7 @@ def project_request(
     model_system: str | None = None,
     context_window: int | None = None,
     output_reserve: int | None = None,
+    archive_chat_id: str | None = None,
 ) -> ProjectionResult:
     """Analyze and mechanically compact a processed model request in place-copy."""
 
@@ -749,11 +968,56 @@ def project_request(
     working = [dict(message) for message in messages]
     protected_ids = {id(working[index]) for index in protected_indices}
     keep_ids = _recent_keep_message_ids(working)
+    archive_items: list[dict] = []
+    archived_refs: set[str] = set()
+
+    def archive_item(
+        kind: str,
+        content: Any,
+        message: dict,
+        *,
+        source_suffix: str = '',
+        tool_name: str | None = None,
+        call_id: str | None = None,
+        item_id: str | None = None,
+        title: str | None = None,
+        summary: str | None = None,
+    ) -> dict | None:
+        if not archive_chat_id or not content:
+            return None
+        text = content if isinstance(content, str) else str(content)
+        if not text:
+            return None
+        message_id = _source_message_id(message)
+        source_key = f'{message_id or ""}:{source_suffix or call_id or item_id or kind}'
+        entry_id = archive_entry_id(archive_chat_id, kind, source_key, text)
+        ref = archive_ref(archive_chat_id, entry_id)
+        for existing in archive_items:
+            if existing['ref'] == ref:
+                return existing
+        item = {
+            'id': entry_id,
+            'ref': ref,
+            'kind': kind,
+            'content': text,
+            'message_id': message_id,
+            'item_id': item_id or message.get(SOURCE_ITEM_ID_KEY),
+            'call_id': call_id,
+            'tool_name': tool_name,
+            'title': title,
+            'summary': summary or summarize_archive_text(text, max_chars=120),
+            'chars': len(text),
+            'estimated_tokens': estimate_archive_tokens(text),
+        }
+        if ref not in archived_refs:
+            archived_refs.add(ref)
+            archive_items.append(item)
+        return item
 
     phases = (
-        lambda msgs: _elide_old_reasoning(msgs, keep_ids),
-        lambda msgs: _elide_old_tool_groups(msgs, keep_ids),
-        lambda msgs: _stub_old_assistant_replies(msgs, keep_ids),
+        lambda msgs: _elide_old_reasoning(msgs, keep_ids, archive_item),
+        lambda msgs: _elide_old_tool_groups(msgs, keep_ids, archive_item),
+        lambda msgs: _stub_old_assistant_replies(msgs, keep_ids, archive_item),
     )
     for phase in phases:
         working, changed = phase(working)
@@ -763,7 +1027,7 @@ def project_request(
     if _working_total(working, tools, model_system) > threshold:
         working, _ = _drop_old_non_user_messages(working, keep_ids)
     if _working_total(working, tools, model_system) > threshold and user_keep_turns > 0:
-        working, _ = _stub_unprotected_user_messages(working, protected_ids)
+        working, _ = _stub_unprotected_user_messages(working, protected_ids, archive_item)
 
     final_breakdown = estimate_request_breakdown(working, tools, model_system)
     if final_breakdown['total'] > threshold:
@@ -792,4 +1056,5 @@ def project_request(
             for key in CATEGORY_KEYS
             if breakdown.get(key, 0) > final_breakdown.get(key, 0)
         },
+        archive_items=archive_items,
     )

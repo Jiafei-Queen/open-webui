@@ -90,8 +90,9 @@ from open_webui.utils.auth import get_verified_user_by_id
 from open_webui.utils.chat import generate_chat_completion
 from open_webui.utils.chat_id import is_saved_chat_id, is_temporary_chat_id
 from open_webui.utils.code_interpreter import execute_code_jupyter
+from open_webui.utils.context_archive import CONTEXT_ARCHIVE_SYSTEM_PROMPT, spill_tool_output
 from open_webui.utils.context_compaction import apply_context_projection, apply_summary_checkpoint
-from open_webui.utils.context_projection import SYNTHETIC_MESSAGE_KEY
+from open_webui.utils.context_projection import SOURCE_MESSAGE_ID_KEY, SYNTHETIC_MESSAGE_KEY
 from open_webui.utils.files import (
     FILE_CONTENT_URL_PATTERN,
     convert_markdown_base64_images,
@@ -932,6 +933,20 @@ async def tool_result_with_citations(name, params, result, tool, model, source_i
             # Save markers with this result so later requests replay the same prefix.
             content = f'{content}\n\n{citation_context}'
     return content
+
+
+async def spill_large_tool_content(metadata: dict, tool_name: str, call_id: str | None, content: str) -> str:
+    try:
+        return await spill_tool_output(
+            metadata,
+            tool_name,
+            call_id,
+            content,
+            message_id=metadata.get('message_id') if isinstance(metadata, dict) else None,
+        )
+    except Exception:
+        log.exception('Could not archive oversized tool output; keeping inline result')
+        return content
 
 
 BASE64_IMAGE_DATA_URI_RE = re.compile(r'data:image/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}', re.IGNORECASE)
@@ -2362,7 +2377,16 @@ def process_messages_with_output(
     """
     processed = []
 
+    def tag_source(items, source_message_id):
+        if not source_message_id:
+            return items
+        for item in items:
+            if isinstance(item, dict):
+                item.setdefault(SOURCE_MESSAGE_ID_KEY, str(source_message_id))
+        return items
+
     for message in messages:
+        source_message_id = message.get('id')
         meta = message.get('meta')
         voice = meta.get('voice') if isinstance(meta, dict) else None
         voice = voice if isinstance(voice, dict) else {}
@@ -2388,7 +2412,7 @@ def process_messages_with_output(
             if isinstance(item, dict) and isinstance(item.get('transcript'), str) and item['transcript']
         ]
         if spoken:
-            processed.extend(speech)
+            processed.extend(tag_source(speech, source_message_id))
             continue
         if message.get('role') == 'assistant' and message.get('output'):
             # Use output items for clean OpenAI-format messages
@@ -2399,8 +2423,8 @@ def process_messages_with_output(
                 flatten_tool_images=True,
             )
             if output_messages:
-                processed.extend(output_messages)
-                processed.extend(speech)
+                processed.extend(tag_source(output_messages, source_message_id))
+                processed.extend(tag_source(speech, source_message_id))
                 continue
             if not message.get('content'):
                 continue
@@ -2418,8 +2442,10 @@ def process_messages_with_output(
             'meta',
         ):
             clean_message.pop(key, None)
+        if source_message_id:
+            clean_message[SOURCE_MESSAGE_ID_KEY] = str(source_message_id)
         processed.append(clean_message)
-        processed.extend(speech)
+        processed.extend(tag_source(speech, source_message_id))
 
     if include_file_context:
         add_file_context(processed)
@@ -2427,6 +2453,15 @@ def process_messages_with_output(
         message.pop('files', None)
 
     return processed
+
+
+def tag_message_source(messages: list[dict], source_message_id: str | None) -> list[dict]:
+    if not source_message_id:
+        return messages
+    for message in messages:
+        if isinstance(message, dict):
+            message.setdefault(SOURCE_MESSAGE_ID_KEY, str(source_message_id))
+    return messages
 
 
 def sanitize_tool_pairs(messages: list[dict]) -> list[dict]:
@@ -3268,6 +3303,17 @@ async def process_chat_payload(request, form_data, user, metadata, model):
                 elif name == 'display_file' and tools_dict[name].get('type') == 'terminal':
                     tools_dict[name] = {**tools_dict[name], 'file_tool': tool_dict}
 
+            if 'search_chat_archive' in builtin_tools and not any(
+                isinstance(message.get('content'), str) and '<context_archive>' in message['content']
+                for message in form_data.get('messages', [])
+                if isinstance(message, dict) and message.get('role') == 'system'
+            ):
+                form_data['messages'] = add_or_update_system_message(
+                    CONTEXT_ARCHIVE_SYSTEM_PROMPT,
+                    form_data['messages'],
+                    append=True,
+                )
+
         await filter_user_terminal_tools(request, user, tools_dict, metadata, extra_params)
 
         # Providers reject tool names over 64 characters
@@ -3777,6 +3823,7 @@ async def resume_tool_calls(request, form_data, user, model, metadata, message) 
                 get_last_user_message(form_data['messages']),
                 event_emitter,
             )
+            content = await spill_large_tool_content(metadata, item.get('name', ''), item.get('call_id'), content)
             output_parts = [{'type': 'input_text', 'text': content}]
             item['status'] = 'failed' if _is_tool_result_error(content) else 'completed'
             display_files = []
@@ -6577,19 +6624,23 @@ async def streaming_chat_response_handler(response, ctx):
                             event_emitter,
                         )
 
+                        result_content = await tool_result_with_citations(
+                            tool_function_name,
+                            tool_function_params,
+                            tool_result,
+                            tool,
+                            model,
+                            citation_source_ids,
+                            user_message,
+                            event_emitter,
+                        )
+                        result_content = await spill_large_tool_content(
+                            metadata, tool_function_name, tool_call_id, result_content
+                        )
                         results.append(
                             {
                                 'tool_call_id': tool_call_id,
-                                'content': await tool_result_with_citations(
-                                    tool_function_name,
-                                    tool_function_params,
-                                    tool_result,
-                                    tool,
-                                    model,
-                                    citation_source_ids,
-                                    user_message,
-                                    event_emitter,
-                                ),
+                                'content': result_content,
                                 **({'files': tool_result_files} if tool_result_files else {}),
                                 **({'embeds': tool_result_embeds} if tool_result_embeds else {}),
                             }
@@ -6658,18 +6709,24 @@ async def streaming_chat_response_handler(response, ctx):
 
                         if ENABLE_RESPONSES_API_STATEFUL and last_response_id:
                             # The provider already holds its reasoning under previous_response_id.
-                            new_form_data['messages'] = convert_output_to_messages(
-                                strip_reasoning_details(strip_tool_images(output, model)),
-                                raw=True,
-                                reasoning_format=get_reasoning_format(model),
+                            new_form_data['messages'] = tag_message_source(
+                                convert_output_to_messages(
+                                    strip_reasoning_details(strip_tool_images(output, model)),
+                                    raw=True,
+                                    reasoning_format=get_reasoning_format(model),
+                                ),
+                                metadata.get('message_id'),
                             )
                             new_form_data['previous_response_id'] = last_response_id
                         else:
-                            tool_messages = convert_output_to_messages(
-                                strip_tool_images(output, model),
-                                raw=True,
-                                reasoning_format=get_reasoning_format(model),
-                                flatten_tool_images=True,
+                            tool_messages = tag_message_source(
+                                convert_output_to_messages(
+                                    strip_tool_images(output, model),
+                                    raw=True,
+                                    reasoning_format=get_reasoning_format(model),
+                                    flatten_tool_images=True,
+                                ),
+                                metadata.get('message_id'),
                             )
 
                             # Chat Completions providers don't support multimodal
@@ -6928,11 +6985,14 @@ async def streaming_chat_response_handler(response, ctx):
                                 'metadata': metadata,
                                 'messages': [
                                     *messages,
-                                    *convert_output_to_messages(
-                                        strip_tool_images(output, model),
-                                        raw=True,
-                                        reasoning_format=get_reasoning_format(model),
-                                        flatten_tool_images=True,
+                                    *tag_message_source(
+                                        convert_output_to_messages(
+                                            strip_tool_images(output, model),
+                                            raw=True,
+                                            reasoning_format=get_reasoning_format(model),
+                                            flatten_tool_images=True,
+                                        ),
+                                        metadata.get('message_id'),
                                     ),
                                 ],
                             }
