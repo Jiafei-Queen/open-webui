@@ -50,7 +50,7 @@ def public_model_params(params):
         if controls
         else {}
     )
-    for key in ('compact_token_threshold', 'function_calling'):
+    for key in ('compact_token_threshold', 'compact_user_keep_turns', 'function_calling'):
         if key in params:
             public[key] = params[key]
     return public
@@ -418,7 +418,7 @@ async def get_all_models(request, refresh: bool = False, user: UserModel = None)
     default_params = config.get('models.default_params') or {}
     public_defaults = {
         key: default_params[key]
-        for key in ('compact_token_threshold', 'function_calling')
+        for key in ('compact_token_threshold', 'compact_user_keep_turns', 'function_calling')
         if default_params.get(key) is not None
     }
 

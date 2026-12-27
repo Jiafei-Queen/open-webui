@@ -176,6 +176,7 @@
 		stream_response: null,
 		stream_delta_chunk_size: null,
 		compact_token_threshold: null,
+		compact_user_keep_turns: null,
 		function_calling: null,
 		reasoning_tags: null,
 		seed: null,
@@ -224,6 +225,8 @@
 					params.stream_delta_chunk_size !== null ? params.stream_delta_chunk_size : undefined,
 				compact_token_threshold:
 					params.compact_token_threshold !== null ? params.compact_token_threshold : undefined,
+				compact_user_keep_turns:
+					params.compact_user_keep_turns !== null ? params.compact_user_keep_turns : undefined,
 				function_calling: params.function_calling !== null ? params.function_calling : undefined,
 				reasoning_tags: params.reasoning_tags !== null ? params.reasoning_tags : undefined,
 				seed: (params.seed !== null ? params.seed : undefined) ?? undefined,

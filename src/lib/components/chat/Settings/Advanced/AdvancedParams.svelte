@@ -620,6 +620,34 @@
 				</div>
 			{/if}
 		</div>
+		<div>
+			{@render defaultRow(
+				$i18n.t('settings.personal.general.parameters.contextCompactionUserKeepTurns.label'),
+				$i18n.t('settings.personal.general.parameters.contextCompactionUserKeepTurns.description'),
+				(params?.compact_user_keep_turns ?? null) === null ? $i18n.t('Default') : $i18n.t('Custom'),
+				() =>
+					setParam(
+						'compact_user_keep_turns',
+						(params?.compact_user_keep_turns ?? null) === null ? 0 : null
+					)
+			)}
+			{#if (params?.compact_user_keep_turns ?? null) !== null}
+				<div class="flex mt-0.5 space-x-2">
+					<input
+						class={inputClass}
+						type="number"
+						min="0"
+						step="1"
+						placeholder="0"
+						aria-label={$i18n.t(
+							'settings.personal.general.parameters.contextCompactionUserKeepTurns.label'
+						)}
+						value={params.compact_user_keep_turns}
+						on:change={(event) => setNumber('compact_user_keep_turns', event)}
+					/>
+				</div>
+			{/if}
+		</div>
 	{/if}
 
 	<div>

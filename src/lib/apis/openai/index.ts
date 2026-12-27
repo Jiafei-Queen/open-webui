@@ -13,6 +13,11 @@ export const getErrorMessage = (err: any, fallback = 'Server connection failed')
 			err?.error?.content,
 			err?.error,
 			err?.message,
+			err?.content?.detail?.message,
+			err?.content?.message,
+			err?.content?.detail,
+			err?.content?.error?.message,
+			err?.content?.error,
 			err?.content,
 			err
 		].find((value) => typeof value === 'string' && value.trim()) ?? fallback

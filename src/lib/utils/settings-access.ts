@@ -69,7 +69,7 @@ export function canSearchSetting(
 	}
 	if (
 		key.startsWith('settings.personal.general.parameters.') &&
-		/\.(streamDeltaChunkSize|contextCompactionThreshold|numThread|numGpu|useMmap|useMlock|keepAlive)\./.test(
+		/\.(streamDeltaChunkSize|contextCompactionThreshold|contextCompactionUserKeepTurns|numThread|numGpu|useMmap|useMlock|keepAlive)\./.test(
 			key
 		)
 	)

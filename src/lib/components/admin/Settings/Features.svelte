@@ -102,6 +102,9 @@
 		CONTEXT_COMPACTION_MODEL: $i18n.t('settings.admin.interface.contextCompactionModel.label'),
 		CONTEXT_COMPACTION_TOKEN_THRESHOLD: $i18n.t('settings.admin.interface.tokenThreshold.label'),
 		CONTEXT_COMPACTION_TOKEN_CAP: $i18n.t('settings.admin.interface.tokenCap.label'),
+		CONTEXT_COMPACTION_USER_KEEP_TURNS: $i18n.t(
+			'settings.admin.interface.protectedUserTurns.label'
+		),
 		CONTEXT_COMPACTION_PROMPT_TEMPLATE: $i18n.t(
 			'settings.admin.interface.contextCompactionPrompt.label'
 		),
@@ -591,6 +594,21 @@
 							step="1"
 							class="{inputClass} w-28!"
 							bind:value={chatConfig.CONTEXT_COMPACTION_TOKEN_CAP}
+						/>
+					</AdminSettingRow>
+
+					<AdminSettingRow
+						label={$i18n.t('settings.admin.interface.protectedUserTurns.label')}
+						description={$i18n.t('settings.admin.interface.protectedUserTurns.description')}
+						let:labelId
+					>
+						<input
+							id={`${labelId}-control`}
+							type="number"
+							min="0"
+							step="1"
+							class="{inputClass} w-28!"
+							bind:value={chatConfig.CONTEXT_COMPACTION_USER_KEEP_TURNS}
 						/>
 					</AdminSettingRow>
 

@@ -128,3 +128,23 @@ final projected request, not the raw stored history. `get_chat_context_usage`
 uses the same projection path and model window cap, and breakdown events are
 published again when tool-loop or code-interpreter continuations change the
 projected request.
+
+## Status panel and settings
+
+The chat status panel (`/status` or the header Status menu) renders the backend
+breakdown: fixed overhead (system prompt, tools, summary), conversation
+categories (user messages, attachments, images, assistant messages, reasoning,
+tool calls, tool results, other), an estimate/measured/mixed label, the
+effective compaction threshold and model context window, and optional archived
+item metadata. The total remains anchored to the projected request rather than
+being recomputed from a residual in the browser. Structured
+`context_budget_exceeded` responses are shown in the panel with used/threshold
+tokens and the largest protected attachments; legacy saved breakdowns remain
+readable as a fallback.
+
+Administrators control the global protected turn count with **Protected User
+Turns** in Admin Settings → Interface → Context Compaction
+(`chat.context_compaction.user_keep_turns`, `0` protects all user messages).
+The same value can be overridden per account, chat, or model with the
+`compact_user_keep_turns` parameter in Advanced Parameters; leaving it unset
+uses the server value.

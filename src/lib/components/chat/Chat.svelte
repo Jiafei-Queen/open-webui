@@ -7,7 +7,8 @@
 	import {
 		estimateRequestTokens,
 		captureUsageCheckpoint,
-		getContextBreakdown
+		getContextBreakdown,
+		normalizeContextUsage
 	} from '$lib/utils/contextUsage';
 	import { v4 as uuidv4 } from 'uuid';
 	import { toast } from 'svelte-sonner';
@@ -407,6 +408,7 @@
 		selectedModelIds = selectedModels;
 	}
 	let serverContextUsage = null;
+	let normalizedServerContextUsage: ReturnType<typeof normalizeContextUsage> = null;
 	let contextUsage = null;
 
 	const normalizeSelectedModels = (modelIds: string[] = []) => {
@@ -492,13 +494,14 @@
 		};
 	};
 
+	$: normalizedServerContextUsage = normalizeContextUsage(serverContextUsage);
 	$: contextThreshold = contextCompactionEnabled
 		? (getContextThreshold(
 				atSelectedModel?.id ?? selectedModels.find((id) => id),
 				$models ?? [],
 				params
 			) ??
-			serverContextUsage?.threshold ??
+			normalizedServerContextUsage?.threshold ??
 			null)
 		: null;
 	$: contextWindow = getContextWindow(
@@ -506,8 +509,8 @@
 		$models ?? []
 	);
 	$: contextUsage =
-		getContextUsage(history, $settings?.system ?? '', contextThreshold, contextWindow) ??
-		(contextCompactionEnabled ? serverContextUsage : null);
+		normalizedServerContextUsage ??
+		getContextUsage(history, $settings?.system ?? '', contextThreshold, contextWindow);
 	$: embeddedHeaderTitle = embeddedTitle || $chatTitle || $i18n.t('Chat');
 
 	let selectedToolIds: string[] = [];
@@ -4344,9 +4347,10 @@
 
 	const chatCompletedHandler = async (_chatId, modelId, responseMessageId, messages) => {
 		// Backend handles outlet filters and persistence inline.
-		// Just refresh the sidebar chat list.
+		// Just refresh the sidebar chat list and the completed context breakdown.
 		if ($chatId == _chatId && !$temporaryChat) {
 			await refreshChatList(getAccessToken());
+			void refreshChat();
 		}
 	};
 
@@ -4671,6 +4675,8 @@
 
 		if (context_breakdown) {
 			message.contextBreakdown = context_breakdown;
+			const normalized = normalizeContextUsage(context_breakdown);
+			if (normalized) serverContextUsage = normalized;
 		}
 
 		history.messages[message.id] = message;
@@ -6035,8 +6041,39 @@
 		return res;
 	};
 
+	const getBudgetErrorDetail = (error: any) => {
+		for (const candidate of [error?.content, error?.detail, error?.content?.detail, error]) {
+			if (
+				candidate &&
+				typeof candidate === 'object' &&
+				candidate.code === 'context_budget_exceeded'
+			)
+				return candidate;
+		}
+		return null;
+	};
+
 	const handleOpenAIError = (error, responseMessage) => {
 		const responseFailed = responseMessage.done && responseMessage.error;
+		const budgetError = getBudgetErrorDetail(error);
+		if (budgetError) {
+			const {
+				categories: _categories,
+				breakdown: _breakdown,
+				...previous
+			} = serverContextUsage ?? {};
+			const threshold = Number(budgetError.threshold) || Number(previous.threshold) || null;
+			const used = Number(budgetError.used) || 0;
+			serverContextUsage = normalizeContextUsage({
+				...previous,
+				tokens: used,
+				estimated_tokens: used,
+				threshold,
+				percent: threshold && threshold > 0 ? Math.round((used / threshold) * 100) : null,
+				source: 'estimated',
+				budget_error: budgetError
+			});
+		}
 		const errorMessage = getErrorMessage(error, $i18n.t('Server connection failed'));
 		responseMessage.error = { content: errorMessage };
 		responseMessage.done = true;

@@ -1,6 +1,169 @@
 import { getUsageTokenCount } from '$lib/utils';
 
-export type ContextBreakdown = { system: number; tools: number; summary: number };
+export type ContextCategoryKey =
+	| 'system'
+	| 'tools'
+	| 'summary'
+	| 'user_messages'
+	| 'attachments'
+	| 'images'
+	| 'assistant_replies'
+	| 'reasoning'
+	| 'tool_calls'
+	| 'tool_results'
+	| 'other';
+
+export type ContextCategories = Record<ContextCategoryKey, number>;
+
+export const CONTEXT_CATEGORY_KEYS: ContextCategoryKey[] = [
+	'system',
+	'tools',
+	'summary',
+	'user_messages',
+	'attachments',
+	'images',
+	'assistant_replies',
+	'reasoning',
+	'tool_calls',
+	'tool_results',
+	'other'
+];
+
+export const CONVERSATION_CATEGORY_KEYS: ContextCategoryKey[] = [
+	'user_messages',
+	'attachments',
+	'images',
+	'assistant_replies',
+	'reasoning',
+	'tool_calls',
+	'tool_results',
+	'other'
+];
+
+export type ContextArchived = {
+	count?: number;
+	items?: number;
+	entries?: number;
+	chars?: number;
+	characters?: number;
+	tokens?: number;
+	estimated_tokens?: number;
+};
+
+export type ContextArchivedSummary = {
+	count: number;
+	chars: number;
+	tokens: number;
+};
+
+export type ContextBudgetError = {
+	code?: string;
+	reason?: string;
+	message?: string;
+	threshold?: number;
+	used?: number;
+	excess?: number;
+	fixed?: Partial<Record<'system' | 'tools' | 'summary', number>>;
+	protected_user?: Partial<
+		Record<'user_messages' | 'attachments' | 'images' | 'other' | 'total', number>
+	>;
+	active_context?: Partial<ContextCategories>;
+	fixed_tokens?: number;
+	protected_user_tokens?: number;
+	largest_attachments?: { name?: string; kind?: string; tokens?: number }[];
+	largest_protected_messages?: { tokens?: number; preview?: string; message_index?: number }[];
+	user_keep_turns?: number;
+	context_window?: number | null;
+	output_reserve?: number | null;
+	[key: string]: unknown;
+};
+
+export type ContextBreakdown = {
+	system?: number;
+	tools?: number;
+	summary?: number;
+	conversation?: number;
+	total?: number;
+	estimated_tokens?: number;
+	threshold?: number | null;
+	percent?: number | null;
+	source?: string;
+	context_window?: number | null;
+	output_reserve?: number | null;
+	categories?: Partial<ContextCategories>;
+	archived?: ContextArchived | null;
+	budget_error?: ContextBudgetError | null;
+	[key: string]: unknown;
+} & Partial<Record<ContextCategoryKey, number>>;
+
+export type ContextUsage = {
+	tokens?: number | null;
+	estimated_tokens?: number | null;
+	threshold?: number | null;
+	percent?: number | null;
+	source?: string;
+	context_window?: number | null;
+	output_reserve?: number | null;
+	categories?: Partial<ContextCategories>;
+	breakdown?: ContextBreakdown | null;
+	archived?: ContextArchived | null;
+	budget_error?: ContextBudgetError | null;
+	[key: string]: unknown;
+};
+
+export type ContextSegmentMeta = {
+	key: ContextCategoryKey;
+	labelKey: string;
+	color: string;
+	group: 'fixed' | 'conversation';
+};
+
+export type ContextSegment = ContextSegmentMeta & { tokens: number };
+
+export const CONTEXT_SEGMENT_META: ContextSegmentMeta[] = [
+	// $i18n.t('System prompt')
+	{ key: 'system', labelKey: 'System prompt', color: 'bg-amber-400/80', group: 'fixed' },
+	// $i18n.t('Tools')
+	{ key: 'tools', labelKey: 'Tools', color: 'bg-orange-400/80', group: 'fixed' },
+	// $i18n.t('Summary')
+	{ key: 'summary', labelKey: 'Summary', color: 'bg-teal-400/80', group: 'fixed' },
+	// $i18n.t('User messages')
+	{
+		key: 'user_messages',
+		labelKey: 'User messages',
+		color: 'bg-blue-400/80',
+		group: 'conversation'
+	},
+	// $i18n.t('Attachments')
+	{
+		key: 'attachments',
+		labelKey: 'Attachments',
+		color: 'bg-sky-400/80',
+		group: 'conversation'
+	},
+	// $i18n.t('Images')
+	{ key: 'images', labelKey: 'Images', color: 'bg-violet-400/80', group: 'conversation' },
+	// $i18n.t('Assistant messages')
+	{
+		key: 'assistant_replies',
+		labelKey: 'Assistant messages',
+		color: 'bg-emerald-400/80',
+		group: 'conversation'
+	},
+	// $i18n.t('Reasoning')
+	{ key: 'reasoning', labelKey: 'Reasoning', color: 'bg-fuchsia-400/80', group: 'conversation' },
+	// $i18n.t('Tool call')
+	{ key: 'tool_calls', labelKey: 'Tool call', color: 'bg-cyan-400/80', group: 'conversation' },
+	// $i18n.t('Tool result')
+	{
+		key: 'tool_results',
+		labelKey: 'Tool result',
+		color: 'bg-lime-400/80',
+		group: 'conversation'
+	},
+	// $i18n.t('Other')
+	{ key: 'other', labelKey: 'Other', color: 'bg-base-300 dark:bg-base-600', group: 'conversation' }
+];
 
 type ContextMessage = {
 	content?: unknown;
@@ -18,6 +181,141 @@ type ContextMessage = {
 };
 
 type CheckpointItem = { type?: string; status?: string; call_id?: string; summary?: string };
+
+const toTokenCount = (value: unknown): number => {
+	const numeric = Number(value);
+	return Number.isFinite(numeric) && numeric > 0 ? Math.round(numeric) : 0;
+};
+
+const emptyContextCategories = (): ContextCategories => ({
+	system: 0,
+	tools: 0,
+	summary: 0,
+	user_messages: 0,
+	attachments: 0,
+	images: 0,
+	assistant_replies: 0,
+	reasoning: 0,
+	tool_calls: 0,
+	tool_results: 0,
+	other: 0
+});
+
+export const getContextCategories = (usage: ContextUsage | null | undefined): ContextCategories => {
+	const categories = emptyContextCategories();
+	if (!usage || typeof usage !== 'object') return categories;
+
+	const breakdown = usage.breakdown && typeof usage.breakdown === 'object' ? usage.breakdown : null;
+	const nested = usage.categories ?? breakdown?.categories;
+
+	for (const key of CONTEXT_CATEGORY_KEYS) {
+		categories[key] =
+			toTokenCount(nested?.[key]) || toTokenCount(usage[key]) || toTokenCount(breakdown?.[key]);
+	}
+
+	const conversationTotal = getContextConversationTotal(categories);
+	if (conversationTotal === 0) {
+		// Older responses reported a single conversation bucket; show it as unmatched conversation.
+		const legacy =
+			toTokenCount((nested as Record<string, unknown> | undefined)?.conversation) ||
+			toTokenCount(usage.conversation) ||
+			toTokenCount(breakdown?.conversation);
+		if (legacy > 0) categories.other = legacy;
+	}
+
+	if (Object.values(categories).every((value) => value === 0) && usage.budget_error) {
+		const error = usage.budget_error;
+		if (error.fixed) {
+			categories.system = toTokenCount(error.fixed.system);
+			categories.tools = toTokenCount(error.fixed.tools);
+			categories.summary = toTokenCount(error.fixed.summary);
+		}
+		if (error.protected_user) {
+			categories.user_messages = toTokenCount(error.protected_user.user_messages);
+			categories.attachments = toTokenCount(error.protected_user.attachments);
+			categories.images = toTokenCount(error.protected_user.images);
+			categories.other = toTokenCount(error.protected_user.other);
+		}
+		if (error.active_context) {
+			for (const key of CONVERSATION_CATEGORY_KEYS) {
+				const value = toTokenCount(error.active_context[key]);
+				if (value > 0) categories[key] = value;
+			}
+		}
+	}
+
+	return categories;
+};
+
+export const getContextConversationTotal = (
+	categories: Partial<ContextCategories> | null | undefined
+): number =>
+	CONVERSATION_CATEGORY_KEYS.reduce((total, key) => total + toTokenCount(categories?.[key]), 0);
+
+export const getContextArchived = (
+	usage: ContextUsage | null | undefined
+): ContextArchivedSummary | null => {
+	const raw = usage?.archived ?? usage?.breakdown?.archived;
+	if (!raw || typeof raw !== 'object') return null;
+	const count = toTokenCount(raw.count ?? raw.items ?? raw.entries);
+	const chars = toTokenCount(raw.chars ?? raw.characters);
+	const tokens = toTokenCount(raw.tokens ?? raw.estimated_tokens);
+	if (!count && !chars && !tokens) return null;
+	return { count, chars, tokens };
+};
+
+export const normalizeContextUsage = (
+	usage: ContextUsage | null | undefined
+): ContextUsage | null => {
+	if (!usage || typeof usage !== 'object') return null;
+	const breakdown = usage.breakdown && typeof usage.breakdown === 'object' ? usage.breakdown : null;
+	const categories = getContextCategories(usage);
+	const tokens =
+		toTokenCount(
+			usage.tokens ??
+				usage.estimated_tokens ??
+				usage.total ??
+				breakdown?.tokens ??
+				breakdown?.estimated_tokens ??
+				breakdown?.total
+		) || Object.values(categories).reduce((total, value) => total + value, 0);
+
+	const threshold = toTokenCount(usage.threshold ?? breakdown?.threshold);
+	const rawPercent = Number(usage.percent ?? breakdown?.percent);
+	const percent = Number.isFinite(rawPercent)
+		? Math.max(0, Math.round(rawPercent))
+		: threshold > 0
+			? Math.round((tokens / threshold) * 100)
+			: null;
+	const contextWindow = toTokenCount(usage.context_window ?? breakdown?.context_window);
+	const outputReserve = toTokenCount(usage.output_reserve ?? breakdown?.output_reserve);
+	const source =
+		(typeof usage.source === 'string' && usage.source) ||
+		(typeof breakdown?.source === 'string' && breakdown.source) ||
+		'estimated';
+
+	return {
+		...usage,
+		tokens,
+		estimated_tokens: tokens,
+		threshold: threshold > 0 ? threshold : null,
+		percent,
+		source,
+		context_window: contextWindow > 0 ? contextWindow : null,
+		output_reserve: outputReserve > 0 ? outputReserve : null,
+		categories,
+		archived: getContextArchived(usage),
+		budget_error: usage.budget_error ?? breakdown?.budget_error ?? null
+	};
+};
+
+export const getContextSegments = (usage: ContextUsage | null | undefined): ContextSegment[] => {
+	const categories = normalizeContextUsage(usage)?.categories ?? getContextCategories(usage);
+	return CONTEXT_SEGMENT_META.map((meta) => ({
+		...meta,
+		tokens: toTokenCount(categories[meta.key])
+	})).filter((segment) => segment.tokens > 0);
+};
 
 export const estimateTokens = (value: unknown): number => {
 	if (value === null || value === undefined || value === '') return 0;
@@ -185,6 +483,7 @@ export const estimateRequestTokens = (messages: ContextMessage[], system: string
 	return estimateTokens(system) + estimateTokens(summary) + estimateMessagesTokens(sentMessages);
 };
 
+// Kept for older saved contextBreakdown payloads before detailed categories were reported.
 export const getContextBreakdown = (messages: ContextMessage[], total: number) => {
 	const parts = messages.findLast((message) => message.contextBreakdown)?.contextBreakdown;
 	if (!parts) return null;
@@ -192,10 +491,12 @@ export const getContextBreakdown = (messages: ContextMessage[], total: number) =
 	// each part's estimated share instead of subtracting estimates from it.
 	const [sentMessages, contextSummary] = applyLatestSummaryCheckpoint(messages);
 	const conversation = estimateMessagesTokens(sentMessages);
-	const summaryTokens = estimateTokens(contextSummary) || parts.summary;
-	const scale = total / (parts.system + parts.tools + summaryTokens + conversation || 1);
-	const system = Math.round(parts.system * scale);
-	const tools = Math.round(parts.tools * scale);
+	const summaryTokens = estimateTokens(contextSummary) || Number(parts.summary ?? 0);
+	const scale =
+		total /
+		(Number(parts.system ?? 0) + Number(parts.tools ?? 0) + summaryTokens + conversation || 1);
+	const system = Math.round(Number(parts.system ?? 0) * scale);
+	const tools = Math.round(Number(parts.tools ?? 0) * scale);
 	const summary = Math.round(summaryTokens * scale);
 	return { system, tools, summary, conversation: Math.max(0, total - system - tools - summary) };
 };

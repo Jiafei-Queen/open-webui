@@ -2283,7 +2283,6 @@
 										queuedCount={messageQueue.length}
 										todoCount={chatTodos.length}
 										{chatId}
-										showContextDetails={false}
 									/>
 								</div>
 							</div>

@@ -397,6 +397,7 @@
 				'settings.admin.interface.contextCompaction',
 				'settings.admin.interface.tokenThreshold.',
 				'settings.admin.interface.tokenCap.',
+				'settings.admin.interface.protectedUserTurns.',
 				'settings.admin.interface.sections.tools.',
 				'settings.admin.interface.toolCallLabels.',
 				'settings.admin.interface.toolPermissions',
