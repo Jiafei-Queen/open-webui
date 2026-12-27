@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "سۈرۈشتۈرۈش ھاسىل قىلىش مودېلى",
 	"settings.admin.interface.queryGenerationPrompt.description": "قايتۇرۇش ۋە تور ئىزدەش سۇئاللىرىنى قايتا يېزىش ئۈچۈن ئورتاق تۈرتكە.",
 	"settings.admin.interface.queryGenerationPrompt.label": "ئىزدەش سۇئالى تۈرتكەسى",
-	"settings.admin.interface.retainedMessages.description": "كونا ئۇچۇرلار خۇلاسىلەنگەندىن كېيىن ساقلاپ قېلىنىدىغان يېقىنقى ئۇچۇرلارنىڭ پىرسەنتى.",
-	"settings.admin.interface.retainedMessages.label": "ساقلاپ قېلىنىدىغان ئۇچۇرلار",
 	"settings.admin.interface.retrievalQueryGeneration.description": "ئىشلەتكۈچى تەلەپلىرىنى بىلىم قايتۇرۇش ئۈچۈن قايتا يېزىڭ.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "قايتۇرۇش سۇئالى ھاسىل قىلىش",
 	"settings.admin.interface.sections.chat.title": "سۆھبەت",

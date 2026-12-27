@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Modell för frågegenerering",
 	"settings.admin.interface.queryGenerationPrompt.description": "Gemensam prompt för omskrivning av frågor för hämtning och webbsökning.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Prompt för frågegenerering",
-	"settings.admin.interface.retainedMessages.description": "Procentandel av de senaste meddelandena som bevaras efter att äldre meddelanden har sammanfattats.",
-	"settings.admin.interface.retainedMessages.label": "Bevarade meddelanden",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Skriv om användarens förfrågningar för hämtning från kunskapsbaser.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Generering av hämtningsfrågor",
 	"settings.admin.interface.sections.chat.title": "Chatt",

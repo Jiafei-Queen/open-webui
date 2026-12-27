@@ -4528,8 +4528,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Modello di generazione delle query",
 	"settings.admin.interface.queryGenerationPrompt.description": "Prompt condiviso per la riscrittura delle query di recupero e di ricerca web.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Prompt di Generazione Query",
-	"settings.admin.interface.retainedMessages.description": "Percentuale di messaggi recenti da mantenere dopo il riassunto dei messaggi più vecchi.",
-	"settings.admin.interface.retainedMessages.label": "Messaggi mantenuti",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Riscrivi le richieste dell'utente per il recupero dalla conoscenza.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Generazione di query di recupero ricordo",
 	"settings.admin.interface.sections.chat.title": "Chat",

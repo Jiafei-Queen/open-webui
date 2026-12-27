@@ -4528,8 +4528,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Vaicājumu ģenerēšanas modelis",
 	"settings.admin.interface.queryGenerationPrompt.description": "Kopīga uzvedne izgūšanas un tīmekļa meklēšanas vaicājumu pārrakstīšanai.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Vaicājuma ģenerēšanas uzvedne",
-	"settings.admin.interface.retainedMessages.description": "Neseno ziņojumu procentuālā daļa, ko paturēt pēc vecāko ziņojumu apkopošanas.",
-	"settings.admin.interface.retainedMessages.label": "Paturētie ziņojumi",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Pārrakstīt lietotāju pieprasījumus zināšanu izgūšanai.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Izgūšanas vaicājuma ģenerēšana",
 	"settings.admin.interface.sections.chat.title": "Tērzēšana",

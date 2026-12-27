@@ -4569,8 +4569,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Model za ustvarjanje poizvedb",
 	"settings.admin.interface.queryGenerationPrompt.description": "Skupni poziv za iskanje in prepisovanje poizvedb spletnega iskanja.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Poziv za ustvarjanje poizvedbe",
-	"settings.admin.interface.retainedMessages.description": "Odstotek nedavnih sporočil, ki se ohranijo po povzetku starejših sporočil.",
-	"settings.admin.interface.retainedMessages.label": "Ohranjena sporočila",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Prepiši uporabniške zahteve za iskanje znanja.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Retrieval Query Generation",
 	"settings.admin.interface.sections.chat.title": "Pogovor",

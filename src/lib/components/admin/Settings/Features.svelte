@@ -102,9 +102,6 @@
 		CONTEXT_COMPACTION_MODEL: $i18n.t('settings.admin.interface.contextCompactionModel.label'),
 		CONTEXT_COMPACTION_TOKEN_THRESHOLD: $i18n.t('settings.admin.interface.tokenThreshold.label'),
 		CONTEXT_COMPACTION_TOKEN_CAP: $i18n.t('settings.admin.interface.tokenCap.label'),
-		CONTEXT_COMPACTION_RETENTION_PERCENTAGE: $i18n.t(
-			'settings.admin.interface.retainedMessages.label'
-		),
 		CONTEXT_COMPACTION_PROMPT_TEMPLATE: $i18n.t(
 			'settings.admin.interface.contextCompactionPrompt.label'
 		),
@@ -594,22 +591,6 @@
 							step="1"
 							class="{inputClass} w-28!"
 							bind:value={chatConfig.CONTEXT_COMPACTION_TOKEN_CAP}
-						/>
-					</AdminSettingRow>
-
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.interface.retainedMessages.label')}
-						description={$i18n.t('settings.admin.interface.retainedMessages.description')}
-						let:labelId
-					>
-						<input
-							id={`${labelId}-control`}
-							type="number"
-							min="10"
-							max="50"
-							step="1"
-							class="{inputClass} w-28!"
-							bind:value={chatConfig.CONTEXT_COMPACTION_RETENTION_PERCENTAGE}
 						/>
 					</AdminSettingRow>
 

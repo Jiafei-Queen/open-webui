@@ -4528,8 +4528,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Model za generiranje upita",
 	"settings.admin.interface.queryGenerationPrompt.description": "Zajednički prompt za preoblikovanje upita za dohvat i pretraživanje interneta.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Prompt za generiranje upita",
-	"settings.admin.interface.retainedMessages.description": "Postotak novijih poruka koje se zadržavaju nakon sažimanja starijih poruka.",
-	"settings.admin.interface.retainedMessages.label": "Zadržane poruke",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Preoblikuj korisničke zahtjeve za dohvat znanja.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Generiranje upita za dohvat",
 	"settings.admin.interface.sections.chat.title": "Razgovor",

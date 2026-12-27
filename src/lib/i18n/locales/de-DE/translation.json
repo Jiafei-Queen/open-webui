@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Modell für die Abfragegenerierung",
 	"settings.admin.interface.queryGenerationPrompt.description": "Gemeinsamer Prompt für das Umformulieren von Wissens- und Websuchanfragen.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Abfrage-Generierungs-Prompt",
-	"settings.admin.interface.retainedMessages.description": "Prozentsatz der neuesten Nachrichten, die erhalten bleiben, nachdem ältere Nachrichten zusammengefasst wurden.",
-	"settings.admin.interface.retainedMessages.label": "Beibehaltene Nachrichten",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Formuliert Benutzeranfragen für die Wissenssuche um.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Abfrage-Generierung",
 	"settings.admin.interface.sections.chat.title": "Chat",

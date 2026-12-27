@@ -4528,8 +4528,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Модел за генерисање упита претраге",
 	"settings.admin.interface.queryGenerationPrompt.description": "Заједнички упит за преобликовање упита претраге при проналажењу и веб претрази.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Упит за генерисање упита претраге",
-	"settings.admin.interface.retainedMessages.description": "Проценат недавних порука које се задржавају након сажимања старијих порука.",
-	"settings.admin.interface.retainedMessages.label": "Задржане поруке",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Преобликује захтеве корисника за проналажење знања.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Генерисање упита за проналажење",
 	"settings.admin.interface.sections.chat.title": "Ћаскање",

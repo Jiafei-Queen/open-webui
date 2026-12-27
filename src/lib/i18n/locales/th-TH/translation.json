@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "โมเดลสำหรับสร้างคิวรี",
 	"settings.admin.interface.queryGenerationPrompt.description": "พรอมต์ที่ใช้ร่วมกันสำหรับการเขียนคำค้นหาขึ้นใหม่ในการดึงข้อมูลและการค้นหาเว็บ",
 	"settings.admin.interface.queryGenerationPrompt.label": "พรอมต์สร้างคิวรี",
-	"settings.admin.interface.retainedMessages.description": "เปอร์เซ็นต์ของข้อความล่าสุดที่จะเก็บไว้หลังจากสรุปข้อความที่เก่ากว่าแล้ว",
-	"settings.admin.interface.retainedMessages.label": "ข้อความที่เก็บไว้",
 	"settings.admin.interface.retrievalQueryGeneration.description": "เขียนคำขอของผู้ใช้ขึ้นใหม่สำหรับการดึงข้อมูลจากฐานความรู้",
 	"settings.admin.interface.retrievalQueryGeneration.label": "การสร้างคำค้นสำหรับการดึงข้อมูล",
 	"settings.admin.interface.sections.chat.title": "แชท",

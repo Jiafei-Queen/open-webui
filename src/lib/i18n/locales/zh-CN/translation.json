@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "查询生成模型",
 	"settings.admin.interface.queryGenerationPrompt.description": "用于检索和网络搜索查询重写的共享提示词。",
 	"settings.admin.interface.queryGenerationPrompt.label": "查询生成提示词",
-	"settings.admin.interface.retainedMessages.description": "成更旧消息被摘要后保留的近期消息百分比。",
-	"settings.admin.interface.retainedMessages.label": "保留的消息",
 	"settings.admin.interface.retrievalQueryGeneration.description": "重写用户请求以进行知识检索。",
 	"settings.admin.interface.retrievalQueryGeneration.label": "检索查询生成",
 	"settings.admin.interface.sections.chat.title": "对话",

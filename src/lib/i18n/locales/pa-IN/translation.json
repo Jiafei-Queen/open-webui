@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "ਪੁੱਛਗਿੱਛ ਜਨਰੇਸ਼ਨ ਮਾਡਲ",
 	"settings.admin.interface.queryGenerationPrompt.description": "ਪ੍ਰਾਪਤੀ ਅਤੇ ਵੈੱਬ ਖੋਜ ਦੀਆਂ ਪੁੱਛਗਿੱਛਾਂ ਨੂੰ ਮੁੜ ਲਿਖਣ ਲਈ ਸਾਂਝਾ ਪ੍ਰੰਪਟ।",
 	"settings.admin.interface.queryGenerationPrompt.label": "ਪੁੱਛਗਿੱਛ ਜਨਰੇਸ਼ਨ ਪ੍ਰੰਪਟ",
-	"settings.admin.interface.retainedMessages.description": "ਪੁਰਾਣੇ ਸੁਨੇਹਿਆਂ ਦਾ ਸੰਖੇਪ ਬਣਾਉਣ ਤੋਂ ਬਾਅਦ ਰੱਖੇ ਜਾਣ ਵਾਲੇ ਹਾਲੀਆ ਸੁਨੇਹਿਆਂ ਦੀ ਪ੍ਰਤੀਸ਼ਤਤਾ।",
-	"settings.admin.interface.retainedMessages.label": "ਰੱਖੇ ਗਏ ਸੁਨੇਹੇ",
 	"settings.admin.interface.retrievalQueryGeneration.description": "ਗਿਆਨ ਪ੍ਰਾਪਤੀ ਲਈ ਉਪਭੋਗਤਾ ਦੀਆਂ ਬੇਨਤੀਆਂ ਮੁੜ ਲਿਖੋ।",
 	"settings.admin.interface.retrievalQueryGeneration.label": "ਪ੍ਰਾਪਤੀ ਪੁੱਛਗਿੱਛ ਜਨਰੇਸ਼ਨ",
 	"settings.admin.interface.sections.chat.title": "ਗੱਲਬਾਤ",

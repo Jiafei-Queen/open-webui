@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Mô hình tạo truy vấn",
 	"settings.admin.interface.queryGenerationPrompt.description": "Prompt dùng chung để viết lại truy vấn cho truy xuất và tìm kiếm web.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Prompt Tạo Truy vấn",
-	"settings.admin.interface.retainedMessages.description": "Tỷ lệ phần trăm tin nhắn gần đây được giữ lại sau khi các tin nhắn cũ hơn được tóm tắt.",
-	"settings.admin.interface.retainedMessages.label": "Tin nhắn được giữ lại",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Viết lại yêu cầu của người dùng để truy xuất kiến thức.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Tạo Truy vấn Truy xuất",
 	"settings.admin.interface.sections.chat.title": "Trò chuyện",

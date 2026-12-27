@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "쿼리 생성 모델",
 	"settings.admin.interface.queryGenerationPrompt.description": "검색 및 웹 검색 쿼리 재작성에 공통으로 사용할 프롬프트입니다.",
 	"settings.admin.interface.queryGenerationPrompt.label": "쿼리 생성 프롬프트",
-	"settings.admin.interface.retainedMessages.description": "이전 메시지를 요약한 후 유지할 최근 메시지의 비율입니다.",
-	"settings.admin.interface.retainedMessages.label": "유지할 메시지",
 	"settings.admin.interface.retrievalQueryGeneration.description": "지식 검색에 적합하도록 사용자 요청을 다시 작성합니다.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "검색 쿼리 생성",
 	"settings.admin.interface.sections.chat.title": "채팅",

@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Päringute genereerimise mudel",
 	"settings.admin.interface.queryGenerationPrompt.description": "Ühine sisend pärimise ja veebiotsingu päringute ümberkirjutamiseks.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Päringu genereerimise sisend",
-	"settings.admin.interface.retainedMessages.description": "Pärast vanemate sõnumite kokkuvõtmist säilitatavate hiljutiste sõnumite protsent.",
-	"settings.admin.interface.retainedMessages.label": "Säilitatavad sõnumid",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Kirjuta kasutaja päringud teadmiste pärimiseks ümber.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Pärimise päringu genereerimine",
 	"settings.admin.interface.sections.chat.title": "Vestlus",

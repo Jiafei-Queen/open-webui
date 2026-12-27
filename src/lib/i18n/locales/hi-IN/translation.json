@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "क्वेरी जनरेशन मॉडल",
 	"settings.admin.interface.queryGenerationPrompt.description": "पुनर्प्राप्ति और वेब खोज क्वेरी को दोबारा लिखने के लिए साझा प्रॉम्प्ट.",
 	"settings.admin.interface.queryGenerationPrompt.label": "क्वेरी जनरेशन प्रॉम्प्ट",
-	"settings.admin.interface.retainedMessages.description": "पुराने संदेशों का सारांश बनने के बाद बनाए रखने वाले हालिया संदेशों का प्रतिशत.",
-	"settings.admin.interface.retainedMessages.label": "बनाए रखे गए संदेश",
 	"settings.admin.interface.retrievalQueryGeneration.description": "ज्ञान पुनर्प्राप्ति के लिए उपयोगकर्ता के अनुरोध दोबारा लिखें.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "पुनर्प्राप्ति क्वेरी जनरेशन",
 	"settings.admin.interface.sections.chat.title": "चैट",

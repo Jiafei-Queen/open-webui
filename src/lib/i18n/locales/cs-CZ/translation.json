@@ -4569,8 +4569,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Model pro generování dotazů",
 	"settings.admin.interface.queryGenerationPrompt.description": "Společná instrukce pro přeformulování dotazů pro získávání informací a vyhledávání na webu.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Instrukce pro generování dotazu",
-	"settings.admin.interface.retainedMessages.description": "Procento nejnovějších zpráv, které se zachovají po shrnutí starších zpráv.",
-	"settings.admin.interface.retainedMessages.label": "Zachované zprávy",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Přeformulovat požadavky uživatele pro získání znalostí.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Generování vyhledávacího dotazu",
 	"settings.admin.interface.sections.chat.title": "Konverzace",

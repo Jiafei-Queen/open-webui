@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Model til generering af forespørgsler",
 	"settings.admin.interface.queryGenerationPrompt.description": "Fælles prompt til omskrivning af forespørgsler til videns- og websøgning.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Forespørgsel genererings prompt",
-	"settings.admin.interface.retainedMessages.description": "Procentdel af de seneste beskeder, der bevares, efter at ældre beskeder er opsummeret.",
-	"settings.admin.interface.retainedMessages.label": "Bevarede beskeder",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Omskriv brugeranmodninger til videnssøgning.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Hentnings forespørgsel generering",
 	"settings.admin.interface.sections.chat.title": "Chat",

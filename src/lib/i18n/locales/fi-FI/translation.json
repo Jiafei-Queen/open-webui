@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Kyselyjen luontimalli",
 	"settings.admin.interface.queryGenerationPrompt.description": "Jaettu kehote hakua ja verkkohakukyselyiden uudelleenkirjoittamista varten.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Kyselytulosten luontikehote",
-	"settings.admin.interface.retainedMessages.description": "Viimeisimpien viestien prosenttiosuus, jotka säilytetään vanhempien viestien yhteenvedon jälkeen.",
-	"settings.admin.interface.retainedMessages.label": "Säilytetyt viestit",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Kirjoita käyttäjäpyynnöt uudelleen tiedonhakua varten.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Hakukyselyn luominen",
 	"settings.admin.interface.sections.chat.title": "Keskustelu",

@@ -4528,8 +4528,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Model pentru generarea interogărilor",
 	"settings.admin.interface.queryGenerationPrompt.description": "Prompt comun pentru reformularea interogărilor de regăsire și de căutare web.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Prompt pentru generarea interogărilor",
-	"settings.admin.interface.retainedMessages.description": "Procentul de mesaje recente păstrate după ce mesajele mai vechi sunt rezumate.",
-	"settings.admin.interface.retainedMessages.label": "Mesaje păstrate",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Reformulează cererile utilizatorilor pentru regăsirea cunoștințelor.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Generare interogări de regăsire",
 	"settings.admin.interface.sections.chat.title": "Conversație",

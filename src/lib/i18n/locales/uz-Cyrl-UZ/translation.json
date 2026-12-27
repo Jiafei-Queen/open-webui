@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Сўровни яратиш модели",
 	"settings.admin.interface.queryGenerationPrompt.description": "Маълумот олиш ва веб-қидирув сўровларини қайта ёзиш учун умумий кўрсатма.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Сўровни яратиш таклифи",
-	"settings.admin.interface.retainedMessages.description": "Эски хабарлар умумлаштирилгандан кейин сақланадиган сўнгги хабарлар фоизи.",
-	"settings.admin.interface.retainedMessages.label": "Сақланадиган хабарлар",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Билимларни олиш учун фойдаланувчи сўровларини қайта ифодалаш.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Қидирув сўровларини яратиш",
 	"settings.admin.interface.sections.chat.title": "Чат",

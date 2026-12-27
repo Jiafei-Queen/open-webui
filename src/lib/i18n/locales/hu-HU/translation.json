@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Lekérdezések generálásának modellje",
 	"settings.admin.interface.queryGenerationPrompt.description": "Megosztott prompt a visszakeresési és webes keresési lekérdezések átírásához.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Lekérdezés generálási prompt",
-	"settings.admin.interface.retainedMessages.description": "A régebbi üzenetek összefoglalása után megtartandó legutóbbi üzenetek százalékos aránya.",
-	"settings.admin.interface.retainedMessages.label": "Megőrzött üzenetek",
 	"settings.admin.interface.retrievalQueryGeneration.description": "A felhasználói kérések átírása tudás-visszakereséshez.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Visszakeresési lekérdezés generálása",
 	"settings.admin.interface.sections.chat.title": "Beszélgetés",

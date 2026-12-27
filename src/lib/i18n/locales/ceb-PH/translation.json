@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Modelo sa paghimo og pangutana",
 	"settings.admin.interface.queryGenerationPrompt.description": "Gipaambit nga aghat sa pagsulat pag-usab sa mga pangutana sa pagkuha ug pagpangita sa web.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Aghat sa paghimo og pangutana",
-	"settings.admin.interface.retainedMessages.description": "Porsiyento sa bag-ong mga mensahe nga tipigan human mubuon ang mas karaan nga mga mensahe.",
-	"settings.admin.interface.retainedMessages.label": "Gitipig nga mga mensahe",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Isulat pag-usab ang mga hangyo sa tiggamit alang sa pagkuha sa kahibalo.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Paghimo og pangutana alang sa pagkuha",
 	"settings.admin.interface.sections.chat.title": "Panaghisgot",

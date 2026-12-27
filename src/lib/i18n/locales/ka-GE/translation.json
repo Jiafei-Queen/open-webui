@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "საძიებო მოთხოვნების გენერაციის მოდელი",
 	"settings.admin.interface.queryGenerationPrompt.description": "საერთო მოთხოვნა ძებნის მოთხოვნების გადასაწერად მოძიებისა და ვებში ძებნისთვის.",
 	"settings.admin.interface.queryGenerationPrompt.label": "ძებნის მოთხოვნების გენერაციის მოთხოვნა",
-	"settings.admin.interface.retainedMessages.description": "ბოლო შეტყობინებების პროცენტი, რომელიც ძველი შეტყობინებების შეჯამების შემდეგ შენარჩუნდება.",
-	"settings.admin.interface.retainedMessages.label": "შენარჩუნებული შეტყობინებები",
 	"settings.admin.interface.retrievalQueryGeneration.description": "გადაწერს მომხმარებლის მოთხოვნებს ცოდნის მოძიებისთვის.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "მოძიების მოთხოვნების გენერაცია",
 	"settings.admin.interface.sections.chat.title": "ჩატი",

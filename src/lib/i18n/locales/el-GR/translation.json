@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Μοντέλο δημιουργίας ερωτημάτων",
 	"settings.admin.interface.queryGenerationPrompt.description": "Κοινή προτροπή για την αναδιατύπωση ερωτημάτων ανάκτησης και αναζήτησης στο διαδίκτυο.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Προτροπή Δημιουργίας Ερωτήσεων",
-	"settings.admin.interface.retainedMessages.description": "Ποσοστό των πρόσφατων μηνυμάτων που διατηρούνται αφού συνοψιστούν τα παλαιότερα μηνύματα.",
-	"settings.admin.interface.retainedMessages.label": "Διατηρούμενα μηνύματα",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Αναδιατυπώνει τα αιτήματα των χρηστών για την ανάκτηση γνώσης.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Δημιουργία Ερωτήματος Ανάκτησης",
 	"settings.admin.interface.sections.chat.title": "Συνομιλία",

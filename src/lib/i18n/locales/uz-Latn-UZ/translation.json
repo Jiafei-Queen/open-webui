@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Sörovlarni yaratiş modeli",
 	"settings.admin.interface.queryGenerationPrompt.description": "Qidiruv va veb-qidiruv sörovlarini qayta yoziş uçun umumiy prompt.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Sörov yaratiş prompti",
-	"settings.admin.interface.retainedMessages.description": "Eski xabarlar umumlaştirilgandan keyin saqlanadigan sönggi xabarlar foizi.",
-	"settings.admin.interface.retainedMessages.label": "Saqlanadigan xabarlar",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Bilimlarni qidiriş uçun foydalanuvçi sörovlarini qayta ifodalaş.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Qidiruv sörovlarini yaratiş",
 	"settings.admin.interface.sections.chat.title": "Chat",

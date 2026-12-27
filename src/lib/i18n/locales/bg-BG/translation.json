@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Модел за генериране на заявки",
 	"settings.admin.interface.queryGenerationPrompt.description": "Общ промпт за пренаписване на заявки за извличане и търсене в интернет.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Промпт за генериране на запитвания",
-	"settings.admin.interface.retainedMessages.description": "Процент от последните съобщения, които да се запазят след обобщаване на по-старите.",
-	"settings.admin.interface.retainedMessages.label": "Запазени съобщения",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Пренаписване на потребителските заявки за извличане на знания.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Генериране на заявка за извличане",
 	"settings.admin.interface.sections.chat.title": "Чат",

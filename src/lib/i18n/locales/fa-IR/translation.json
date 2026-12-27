@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "مدل تولید کوئری",
 	"settings.admin.interface.queryGenerationPrompt.description": "پرامپت مشترک برای بازنویسی پرس\u200cوجوهای بازیابی و جستجوی وب.",
 	"settings.admin.interface.queryGenerationPrompt.label": "پرامپت تولید کوئری",
-	"settings.admin.interface.retainedMessages.description": "درصد پیام\u200cهای اخیری که پس از خلاصه شدن پیام\u200cهای قدیمی\u200cتر حفظ می\u200cشوند.",
-	"settings.admin.interface.retainedMessages.label": "پیام\u200cهای حفظ شده",
 	"settings.admin.interface.retrievalQueryGeneration.description": "درخواست\u200cهای کاربر را برای بازیابی دانش بازنویسی کنید.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "تولید کوئری بازیابی",
 	"settings.admin.interface.sections.chat.title": "گفتگو",

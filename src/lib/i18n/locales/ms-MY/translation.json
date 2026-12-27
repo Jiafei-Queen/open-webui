@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Model Penjanaan Pertanyaan",
 	"settings.admin.interface.queryGenerationPrompt.description": "Gesaan bersama untuk menulis semula pertanyaan pengambilan maklumat dan carian web.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Gesaan Penjanaan Pertanyaan",
-	"settings.admin.interface.retainedMessages.description": "Peratusan mesej terbaharu untuk disimpan selepas mesej lama diringkaskan.",
-	"settings.admin.interface.retainedMessages.label": "Mesej Disimpan",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Tulis semula permintaan pengguna untuk mendapatkan semula pengetahuan.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Penjanaan Pertanyaan Pengambilan",
 	"settings.admin.interface.sections.chat.title": "Chat",

@@ -4569,8 +4569,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Модель для генерації запиту",
 	"settings.admin.interface.queryGenerationPrompt.description": "Спільна підказка для переписування запитів пошуку у знаннях і в інтернеті.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Підказка для генерації запиту",
-	"settings.admin.interface.retainedMessages.description": "Відсоток останніх повідомлень, які зберігаються після підсумовування старіших.",
-	"settings.admin.interface.retainedMessages.label": "Збережені повідомлення",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Переписувати запити користувача для пошуку у знаннях.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Генерація запиту для отримання даних",
 	"settings.admin.interface.sections.chat.title": "Чат",

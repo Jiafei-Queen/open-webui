@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Samhail Giniúna Fiosrúchán",
 	"settings.admin.interface.queryGenerationPrompt.description": "Leid chomhroinnte le haghaidh aisghabhála agus athscríobh fiosrúchán cuardaigh gréasáin.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Treoir Giniúna Ceisteanna",
-	"settings.admin.interface.retainedMessages.description": "Céatadán de theachtaireachtaí le déanaí le coinneáil tar éis achoimre a dhéanamh ar theachtaireachtaí níos sine.",
-	"settings.admin.interface.retainedMessages.label": "Teachtaireachtaí Coinnithe",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Athscríobh iarratais úsáideoirí le haghaidh aisghabhála eolais.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Aisghabháil Giniúint Ceist",
 	"settings.admin.interface.sections.chat.title": "Comhrá",

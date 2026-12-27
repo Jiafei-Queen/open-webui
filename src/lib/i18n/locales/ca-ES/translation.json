@@ -4528,8 +4528,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Model de generació de consultes",
 	"settings.admin.interface.queryGenerationPrompt.description": "Indicació compartida per a la recuperació i la reescriptura de consultes de cerca web.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Indicació per a generació de consulta",
-	"settings.admin.interface.retainedMessages.description": "Percentatge de missatges recents que cal conservar després de resumir els missatges més antics.",
-	"settings.admin.interface.retainedMessages.label": "Missatges retinguts",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Reescriure les sol·licituds dels usuaris per a la recuperació de coneixement.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Generació de consultes Retrieval",
 	"settings.admin.interface.sections.chat.title": "Xat",

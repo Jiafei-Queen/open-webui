@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Modell for generering av spørringer",
 	"settings.admin.interface.queryGenerationPrompt.description": "Felles ledetekst for omskriving av spørringer for henting og nettsøk.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Ledetekst for genering av spørringer",
-	"settings.admin.interface.retainedMessages.description": "Prosentandel av nylige meldinger som beholdes etter at eldre meldinger er oppsummert.",
-	"settings.admin.interface.retainedMessages.label": "Beholdte meldinger",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Skriv om brukerforespørsler for henting av kunnskap.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Generering av spørsmål om henting",
 	"settings.admin.interface.sections.chat.title": "Chat",

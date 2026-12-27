@@ -4569,8 +4569,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Model do generowania zapytań",
 	"settings.admin.interface.queryGenerationPrompt.description": "Wspólny prompt do pobierania wiedzy i przekształcania zapytań internetowych.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Prompt generowania zapytania",
-	"settings.admin.interface.retainedMessages.description": "Odsetek ostatnich wiadomości pozostawianych po streszczeniu starszych wiadomości.",
-	"settings.admin.interface.retainedMessages.label": "Zachowane wiadomości",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Przekształcaj żądania użytkownika pod wyszukiwanie w bazie wiedzy.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Generowanie zapytań Retrieval",
 	"settings.admin.interface.sections.chat.title": "Czat",

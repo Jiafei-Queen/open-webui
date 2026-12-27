@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Sorag Döretme Modeli",
 	"settings.admin.interface.queryGenerationPrompt.description": "Maglumat alyş we internetde gözleg soraglaryny gaýtadan ýazmak üçin umumy prompt.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Sorag Döretme Prompty",
-	"settings.admin.interface.retainedMessages.description": "Öňki habarlaryň gysgaça mazmuny düzülenden soň saklanjak soňky habarlaryň göterimi.",
-	"settings.admin.interface.retainedMessages.label": "Saklanýan Habarlar",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Bilimden maglumat almak üçin ulanyjynyň haýyşlaryny gaýtadan ýazyň.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Maglumat Alyş Soragyny Döretme",
 	"settings.admin.interface.sections.chat.title": "Çat",

@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Tamudemt n usirew n tuttriwin",
 	"settings.admin.interface.queryGenerationPrompt.description": "Aneftaɣ yettwabḍan i walus n tira n tuttriwin n unadi d unadi deg Web.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Aneftaɣ n usirew n tuttra",
-	"settings.admin.interface.retainedMessages.description": "Afmiḍi n yiznan ineggura ara d-yeqqimen deffir usegzel n yiznan iqburen.",
-	"settings.admin.interface.retainedMessages.label": "Iznan i d-yeqqimen",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Ales tira n yisuturen n useqdac i unadi n tmussni.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Asirew n tuttra n RAG",
 	"settings.admin.interface.sections.chat.title": "Asqerdec",

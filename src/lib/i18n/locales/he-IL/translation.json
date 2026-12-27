@@ -4528,8 +4528,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "מודל ליצירת שאילתות",
 	"settings.admin.interface.queryGenerationPrompt.description": "הנחיה משותפת לשכתוב שאילתות לאחזור ולחיפוש באינטרנט.",
 	"settings.admin.interface.queryGenerationPrompt.label": "הנחיה ליצירת שאילתות",
-	"settings.admin.interface.retainedMessages.description": "אחוז ההודעות האחרונות שיישמרו לאחר סיכום ההודעות הישנות יותר.",
-	"settings.admin.interface.retainedMessages.label": "הודעות שנשמרות",
 	"settings.admin.interface.retrievalQueryGeneration.description": "שכתוב בקשות משתמשים לצורך אחזור ידע.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "יצירת שאילתות אחזור",
 	"settings.admin.interface.sections.chat.title": "צ'אט",

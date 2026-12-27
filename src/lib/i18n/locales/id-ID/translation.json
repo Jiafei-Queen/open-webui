@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Model Pembuatan Kueri",
 	"settings.admin.interface.queryGenerationPrompt.description": "Prompt bersama untuk penulisan ulang kueri pengambilan dan pencarian web.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Prompt Pembuatan Kueri",
-	"settings.admin.interface.retainedMessages.description": "Persentase pesan terbaru yang disimpan setelah pesan lama diringkas.",
-	"settings.admin.interface.retainedMessages.label": "Pesan yang Disimpan",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Tulis ulang permintaan pengguna untuk pengambilan pengetahuan.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Pembuatan Kueri Pengambilan",
 	"settings.admin.interface.sections.chat.title": "Obrolan",

@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "འདྲི་རྩད་བཟོ་བའི་དཔེ་དབྱིབས།",
 	"settings.admin.interface.queryGenerationPrompt.description": "ལེན་ཚུར་དང་དྲ་བ་འཚོལ་བཤེར་གྱི་འདྲི་རྩད་བསྐྱར་འབྲིའི་ཐུན་མོང་འགུལ་སློང་།",
 	"settings.admin.interface.queryGenerationPrompt.label": "འདྲི་བ་བཟོ་སྐྲུན་གྱི་འགུལ་སློང་།",
-	"settings.admin.interface.retainedMessages.description": "འཕྲིན་རྙིང་པ་བསྡུས་རྗེས་ཉར་རྒྱུའི་ཉེ་དུས་འཕྲིན་གྱི་བརྒྱ་ཆ།",
-	"settings.admin.interface.retainedMessages.label": "ཉར་བའི་འཕྲིན།",
 	"settings.admin.interface.retrievalQueryGeneration.description": "ཤེས་བྱ་ལེན་ཚུར་བྱེད་ཆེད་བེད་སྤྱོད་མཁན་གྱི་རེ་ཞུ་བསྐྱར་འབྲི།",
 	"settings.admin.interface.retrievalQueryGeneration.label": "ལེན་ཚུར་སྒྲུབ་འདྲི་བ་བཟོ་སྐྲུན།",
 	"settings.admin.interface.sections.chat.title": "ཁ་བརྡ།",

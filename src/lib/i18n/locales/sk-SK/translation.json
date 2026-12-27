@@ -4569,8 +4569,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Model na generovanie dopytov",
 	"settings.admin.interface.queryGenerationPrompt.description": "Spoločný prompt na prepisovanie dopytov pre vyhľadávanie v znalostiach a na webe.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Prompt na generovanie dopytov",
-	"settings.admin.interface.retainedMessages.description": "Percento najnovších správ, ktoré sa zachovajú po zhrnutí starších správ.",
-	"settings.admin.interface.retainedMessages.label": "Zachované správy",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Prepisovať požiadavky používateľa na vyhľadávanie v znalostiach.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Generovanie dopytov na vyhľadávanie",
 	"settings.admin.interface.sections.chat.title": "Chat",

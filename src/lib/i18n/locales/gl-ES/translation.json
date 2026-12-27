@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Modelo de xeración de consultas",
 	"settings.admin.interface.queryGenerationPrompt.description": "Prompt compartido para reescribir as consultas de recuperación e de busca na web.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Prompt de xeneración de consulta",
-	"settings.admin.interface.retainedMessages.description": "Porcentaxe de mensaxes recentes que se conservan despois de resumir as mensaxes máis antigas.",
-	"settings.admin.interface.retainedMessages.label": "Mensaxes conservadas",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Reescribe as solicitudes dos usuarios para a recuperación de coñecemento.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "xeneración de consulta de recuperación",
 	"settings.admin.interface.sections.chat.title": "Chat",

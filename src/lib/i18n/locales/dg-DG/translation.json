@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Such Query Generation Model",
 	"settings.admin.interface.queryGenerationPrompt.description": "Shared prompt for retrieval and web-search query rewriting. Much sniff.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Such Query Generation Prompt",
-	"settings.admin.interface.retainedMessages.description": "Percentage of recent messages to keep after older messages are summarized. Such math.",
-	"settings.admin.interface.retainedMessages.label": "Many Retained Messages",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Rewrite user requests for knowledge retrieval. Such find.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Much Retrieval Query Generation",
 	"settings.admin.interface.sections.chat.title": "Chat",

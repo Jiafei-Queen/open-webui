@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Modell til leitisetningsgerð",
 	"settings.admin.interface.queryGenerationPrompt.description": "Felags prompt til heinting og endurskriving av vevleitisetningum.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Prompt til leitisetningsgerð",
-	"settings.admin.interface.retainedMessages.description": "Prosentpartur av nýggjastu boðunum, ið skulu varðveitast, eftir at eldri boð eru samandráttað.",
-	"settings.admin.interface.retainedMessages.label": "Varðveitt boð",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Endurskriva brúkaraumbønir til vitanarheinting.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Gerð av leitisetningi til heinting",
 	"settings.admin.interface.sections.chat.title": "Kjatt",

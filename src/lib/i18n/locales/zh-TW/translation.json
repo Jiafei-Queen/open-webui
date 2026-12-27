@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "查詢生成模型",
 	"settings.admin.interface.queryGenerationPrompt.description": "用於檢索與網路搜尋查詢重寫的共用提示詞。",
 	"settings.admin.interface.queryGenerationPrompt.label": "查詢生成提示詞",
-	"settings.admin.interface.retainedMessages.description": "在較早的訊息被摘要後所保留的近期訊息百分比。",
-	"settings.admin.interface.retainedMessages.label": "保留的訊息",
 	"settings.admin.interface.retrievalQueryGeneration.description": "重寫使用者請求以用於知識庫檢索。",
 	"settings.admin.interface.retrievalQueryGeneration.label": "檢索查詢生成",
 	"settings.admin.interface.sections.chat.title": "對話",

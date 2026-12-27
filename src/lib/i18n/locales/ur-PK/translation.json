@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "استفسار کی تخلیق کا ماڈل",
 	"settings.admin.interface.queryGenerationPrompt.description": "بازیافت اور ویب تلاش کے استفسارات کو دوبارہ لکھنے کے لیے مشترکہ پرامپٹ۔",
 	"settings.admin.interface.queryGenerationPrompt.label": "استفسار کی تخلیق کا پرامپٹ",
-	"settings.admin.interface.retainedMessages.description": "پرانے پیغامات کا خلاصہ بننے کے بعد برقرار رکھے جانے والے حالیہ پیغامات کی شرح فیصد۔",
-	"settings.admin.interface.retainedMessages.label": "برقرار رکھے گئے پیغامات",
 	"settings.admin.interface.retrievalQueryGeneration.description": "علم کی بازیافت کے لیے صارف کی درخواستیں دوبارہ لکھیں۔",
 	"settings.admin.interface.retrievalQueryGeneration.label": "بازیافت استفسار کی تخلیق",
 	"settings.admin.interface.sections.chat.title": "چیٹ",

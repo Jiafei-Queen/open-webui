@@ -4489,8 +4489,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Modelo sa Pagbuo ng Query",
 	"settings.admin.interface.queryGenerationPrompt.description": "Pinagsasaluhang prompt para sa muling pagsulat ng mga query sa retrieval at paghahanap sa web.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Prompt sa Pagbuo ng Query",
-	"settings.admin.interface.retainedMessages.description": "Porsyento ng mga kamakailang mensaheng pananatilihin pagkatapos ibuod ang mas lumang mga mensahe.",
-	"settings.admin.interface.retainedMessages.label": "Mga Pinanatiling Mensahe",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Muling isulat ang mga request ng gumagamit para sa retrieval ng kaalaman.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Pagbuo ng Query para sa Retrieval",
 	"settings.admin.interface.sections.chat.title": "Chat",

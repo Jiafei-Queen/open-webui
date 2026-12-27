@@ -4569,8 +4569,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Užklausų generavimo modelis",
 	"settings.admin.interface.queryGenerationPrompt.description": "Bendras raginimas išgavimo ir interneto paieškos užklausoms perrašyti.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Užklausų generavimo raginimas",
-	"settings.admin.interface.retainedMessages.description": "Naujausių žinučių dalis procentais, išlaikoma apibendrinus senesnes žinutes.",
-	"settings.admin.interface.retainedMessages.label": "Išlaikomos žinutės",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Perrašo naudotojų užklausas žinioms išgauti.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Išgavimo užklausų generavimas",
 	"settings.admin.interface.sections.chat.title": "Pokalbis",

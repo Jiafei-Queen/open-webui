@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Sorgu Oluşturma Modeli",
 	"settings.admin.interface.queryGenerationPrompt.description": "Getirme ve web araması sorgusu yeniden yazımı için paylaşılan prompt.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Sorgu Oluşturma Promptu",
-	"settings.admin.interface.retainedMessages.description": "Eski mesajlar özetlendikten sonra saklanacak son mesajların yüzdesi.",
-	"settings.admin.interface.retainedMessages.label": "Saklanan Mesajlar",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Bilgi getirme için kullanıcı isteklerini yeniden yaz.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Alıntı Sorgu Oluşturma",
 	"settings.admin.interface.sections.chat.title": "Sohbet",

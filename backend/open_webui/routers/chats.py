@@ -15,7 +15,6 @@ from open_webui.utils.machines import (
     template_connection,
 )
 from open_webui.config import (
-    CONTEXT_COMPACTION_RETENTION_PERCENTAGE,
     CONTEXT_COMPACTION_TOKEN_THRESHOLD,
     CONTEXT_COMPACTION_USER_KEEP_TURNS,
     ENABLE_ADMIN_CHAT_ACCESS,
@@ -78,7 +77,6 @@ CHAT_CONFIG_KEYS = {
     'ENABLE_CONTEXT_COMPACTION': 'chat.context_compaction.enable',
     'CONTEXT_COMPACTION_TOKEN_THRESHOLD': 'chat.context_compaction.token_threshold',
     'CONTEXT_COMPACTION_TOKEN_CAP': 'chat.context_compaction.token_cap',
-    'CONTEXT_COMPACTION_RETENTION_PERCENTAGE': 'chat.context_compaction.retention_percentage',
     'CONTEXT_COMPACTION_USER_KEEP_TURNS': 'chat.context_compaction.user_keep_turns',
     'CONTEXT_COMPACTION_PROMPT_TEMPLATE': 'chat.context_compaction.prompt_template',
     'VISUALIZATION_PROMPT_TEMPLATE': 'chat.visualizations.prompt_template',
@@ -283,7 +281,6 @@ class ChatConfigForm(BaseModel):
     ENABLE_CONTEXT_COMPACTION: bool
     CONTEXT_COMPACTION_TOKEN_THRESHOLD: int | None = None
     CONTEXT_COMPACTION_TOKEN_CAP: int | None = None
-    CONTEXT_COMPACTION_RETENTION_PERCENTAGE: int | None = None
     CONTEXT_COMPACTION_USER_KEEP_TURNS: int | None = None
     CONTEXT_COMPACTION_PROMPT_TEMPLATE: str
     VISUALIZATION_PROMPT_TEMPLATE: str = ''
@@ -362,8 +359,6 @@ async def get_chat_config_values() -> dict:
         config['CONTEXT_COMPACTION_MODEL'] = ''
     if config.get('CONTEXT_COMPACTION_TOKEN_CAP') is None:
         config['CONTEXT_COMPACTION_TOKEN_CAP'] = config.get('CONTEXT_COMPACTION_TOKEN_THRESHOLD', 80000)
-    if config.get('CONTEXT_COMPACTION_RETENTION_PERCENTAGE') is None:
-        config['CONTEXT_COMPACTION_RETENTION_PERCENTAGE'] = 40
     if config.get('CONTEXT_COMPACTION_USER_KEEP_TURNS') is None:
         config['CONTEXT_COMPACTION_USER_KEEP_TURNS'] = 0
     auto_config = await get_tool_permissions_auto_config()
@@ -1050,10 +1045,6 @@ async def set_chat_config(form_data: ChatConfigForm, user=Depends(get_admin_user
         threshold = CONTEXT_COMPACTION_TOKEN_THRESHOLD
     threshold = max(1, int(threshold))
     token_cap = max(1, int(form_data.CONTEXT_COMPACTION_TOKEN_CAP or threshold))
-    retention_percentage = form_data.CONTEXT_COMPACTION_RETENTION_PERCENTAGE
-    if retention_percentage is None:
-        retention_percentage = CONTEXT_COMPACTION_RETENTION_PERCENTAGE
-    retention_percentage = min(50, max(10, int(retention_percentage)))
     user_keep_turns = form_data.CONTEXT_COMPACTION_USER_KEEP_TURNS
     if user_keep_turns is None:
         user_keep_turns = CONTEXT_COMPACTION_USER_KEEP_TURNS
@@ -1067,7 +1058,6 @@ async def set_chat_config(form_data: ChatConfigForm, user=Depends(get_admin_user
                 'CONTEXT_COMPACTION_MODEL': form_data.CONTEXT_COMPACTION_MODEL or '',
                 'CONTEXT_COMPACTION_TOKEN_THRESHOLD': threshold,
                 'CONTEXT_COMPACTION_TOKEN_CAP': token_cap,
-                'CONTEXT_COMPACTION_RETENTION_PERCENTAGE': retention_percentage,
                 'CONTEXT_COMPACTION_USER_KEEP_TURNS': user_keep_turns,
                 'TOOL_SEARCH_DEFER_THRESHOLD': tool_search_defer_threshold,
                 'TOOL_SEARCH_ALWAYS_LOADED': tool_search_always_loaded,

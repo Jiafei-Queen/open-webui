@@ -223,7 +223,6 @@ async def _load_config() -> dict:
         'chat.context_compaction.enable',
         'chat.context_compaction.token_threshold',
         'chat.context_compaction.token_cap',
-        'chat.context_compaction.retention_percentage',
         'chat.context_compaction.user_keep_turns',
         'chat.context_compaction.prompt_template',
     )
@@ -232,7 +231,6 @@ async def _load_config() -> dict:
         'enable': bool(values.get('chat.context_compaction.enable', False)),
         'token_threshold': token_threshold,
         'token_cap': _parse_positive_int(values.get('chat.context_compaction.token_cap')) or token_threshold,
-        'retention_percentage': _clamp_retention_percentage(values.get('chat.context_compaction.retention_percentage')),
         'user_keep_turns': _parse_non_negative_int(values.get('chat.context_compaction.user_keep_turns')),
         'prompt_template': values.get('chat.context_compaction.prompt_template', '') or '',
     }
@@ -252,14 +250,6 @@ def _parse_non_negative_int(value: Any) -> int:
     except (TypeError, ValueError):
         return 0
     return max(0, parsed)
-
-
-def _clamp_retention_percentage(value: Any) -> int:
-    try:
-        parsed = int(value)
-    except (TypeError, ValueError):
-        parsed = 40
-    return min(50, max(10, parsed))
 
 
 def _resolve_token_threshold(global_threshold: int, global_cap: int, metadata: dict, model: dict | None = None) -> int:

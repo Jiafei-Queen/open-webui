@@ -4487,8 +4487,6 @@
 	"settings.admin.interface.queryGenerationModel.label": "Kontsultak sortzeko modeloa",
 	"settings.admin.interface.queryGenerationPrompt.description": "Berreskuratze- eta web-bilaketa-kontsultak berridazteko prompt partekatua.",
 	"settings.admin.interface.queryGenerationPrompt.label": "Kontsulta sortzeko prompt-a",
-	"settings.admin.interface.retainedMessages.description": "Mezu zaharrak laburtu ondoren gordeko diren azken mezuen ehunekoa.",
-	"settings.admin.interface.retainedMessages.label": "Gordetako mezuak",
 	"settings.admin.interface.retrievalQueryGeneration.description": "Berridatzi erabiltzaileen eskaerak ezagutza berreskuratzeko.",
 	"settings.admin.interface.retrievalQueryGeneration.label": "Berreskuratze-kontsulten sorrera",
 	"settings.admin.interface.sections.chat.title": "Txata",
