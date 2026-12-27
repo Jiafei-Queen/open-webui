@@ -83,6 +83,8 @@ from open_webui.tools.builtin import (
     search_calendar_events,
     search_channel_messages,
     search_channels,
+    read_chat_archive,
+    search_chat_archive,
     search_chats,
     search_knowledge_bases,
     search_knowledge_files,
@@ -811,6 +813,7 @@ async def get_builtin_tools(
     # Helper to check user-level feature permission (admins always pass)
     user = extra_params.get('__user__', {})
     config = await Config.get_many(
+        'chat.context_compaction.enable',
         'memories.enable',
         'web.search.enable',
         'image_generation.enable',
@@ -965,6 +968,14 @@ async def get_builtin_tools(
     # Chats tools - search chat history
     if is_builtin_tool_enabled('chats'):
         builtin_functions.extend([search_chats, view_chat])
+
+    # Context archive tools - inspect compacted-out content from this chat
+    if (
+        is_builtin_tool_enabled('context_archive')
+        and config.get('chat.context_compaction.enable')
+        and (is_saved_chat_id(metadata.get('chat_id')) or is_temporary_chat_id(metadata.get('chat_id')))
+    ):
+        builtin_functions.extend([search_chat_archive, read_chat_archive])
 
     # Users tools - search the user directory (e.g. to resolve @mentions)
     if is_builtin_tool_enabled('users'):

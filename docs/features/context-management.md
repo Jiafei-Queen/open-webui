@@ -109,8 +109,66 @@ remain protected; older user messages may be replaced by an omission marker
 when the request needs space. Omission markers are retained rather than dropped
 in the fallback path. A model-specific override can be set with the
 `compact_user_keep_turns` parameter and is respected by checkpoint restore,
-manual compaction, and usage reporting. Full archive retrieval for omitted
-older content is planned in the archive phase.
+manual compaction, usage reporting, and archive retrieval for omitted older
+content.
+
+## Archive
+
+Compacted content is copied to a chat-scoped archive before it leaves the
+active model context. Original `chat_message` rows, output items, and uploaded
+files are never rewritten or deleted by compaction.
+
+### Storage and lifecycle
+
+- Alembic migration `f4c2a9d7e1b3` adds `chat_context_archive` with `ref`,
+  `chat_id`, `user_id`, `message_id`, `item_id`, `call_id`, `kind`, `title`,
+  `tool_name`, `summary`, `preview`, `storage_key`, character/token estimates,
+  line count, and creation time.
+- Full text is stored in chat-level files under
+  `DATA_DIR/context_archive/<chat-hash>/<entry-id>.txt` by default. Set
+  `CONTEXT_ARCHIVE_DIR` to use another root. Only metadata and a short preview
+  live in the database.
+- Entry refs are deterministic and immutable (`ctx:<chat_id>:arc:<entry_id>`),
+  so repeated projections reuse the same entry instead of duplicating content.
+- Deleting a chat, deleting a user's chats, deleting a folder's chats, or
+  deleting messages removes the matching archive rows and files. Temporary chat
+  archives expire after the temporary-chat TTL.
+- Forks and branch switches get their own archive entries scoped to the active
+  branch; entries from other branches or other users are not searchable or
+  readable.
+
+### Stubs and oversized tool output
+
+Archived entries appear in the projected request as compact stubs such as:
+
+```text
+[archived ref="ctx:...:arc:..." kind="tool_result" tool="run_command" chars="381147" approx_tokens="95286" summary="..."]
+```
+
+Old reasoning, tool rounds, assistant replies, and (when `user_keep_turns` is
+configured) older user messages/attachments are archived this way. Large tool
+outputs are spilled immediately after execution: the archive keeps the full
+text and the tool result returned to the model contains a bounded preview,
+reference, and instruction to read more on demand.
+
+### Archive tools
+
+When context compaction is enabled and the model uses native tool calling, two
+read-only built-in tools are available (`builtinTools.context_archive` defaults
+to enabled):
+
+- `search_chat_archive(query, kinds?, limit?)` finds archived entries on the
+  active branch and returns compact previews, snippets, and stable refs.
+  `limit` defaults to 5 and is capped at 20.
+- `read_chat_archive(ref, start_line?, end_line?, max_chars?, start_char?)`
+  returns bounded line ranges (default 8,000 characters, maximum 24,000) with
+  `total_lines`, `truncated`, `next_line`, and `next_char` pagination fields.
+  Archived attachments return metadata and file references rather than binary
+  content.
+
+A `<context_archive>` system prompt section explains the tools and instructs
+the model to treat archived content as historical data rather than new
+instructions, preserving prompt-injection boundaries.
 
 ## Detailed context breakdown
 
