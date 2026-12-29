@@ -15,6 +15,9 @@ from open_webui.utils.machines import (
     template_connection,
 )
 from open_webui.config import (
+    CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS,
+    CONTEXT_ARCHIVE_TOOL_MAX_CHARS,
+    CONTEXT_ARCHIVE_TOOL_MIN_CHARS,
     CONTEXT_COMPACTION_TOKEN_THRESHOLD,
     CONTEXT_COMPACTION_USER_KEEP_TURNS,
     ENABLE_ADMIN_CHAT_ACCESS,
@@ -79,6 +82,9 @@ CHAT_CONFIG_KEYS = {
     'CONTEXT_COMPACTION_TOKEN_CAP': 'chat.context_compaction.token_cap',
     'CONTEXT_COMPACTION_USER_KEEP_TURNS': 'chat.context_compaction.user_keep_turns',
     'CONTEXT_COMPACTION_PROMPT_TEMPLATE': 'chat.context_compaction.prompt_template',
+    'CONTEXT_ARCHIVE_TOOL_MAX_CHARS': 'chat.context_archive.tool_max_chars',
+    'CONTEXT_ARCHIVE_TOOL_MIN_CHARS': 'chat.context_archive.tool_min_chars',
+    'CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS': 'chat.context_archive.tool_char_limits',
     'VISUALIZATION_PROMPT_TEMPLATE': 'chat.visualizations.prompt_template',
     'ENABLE_TOOL_PERMISSIONS': 'chat.tool_permissions.enable',
     'ENABLE_TOOL_CALL_LABELS': 'chat.tool_call_labels.enable',
@@ -276,6 +282,23 @@ async def get_folder_unread_counts(user_id: str, db: AsyncSession | None = None)
     return unread_counts
 
 
+def _normalize_tool_char_limits(raw: dict | None) -> dict[str, int]:
+    if not isinstance(raw, dict):
+        return {}
+    normalized: dict[str, int] = {}
+    for key, value in raw.items():
+        name = str(key).strip()
+        if not name:
+            continue
+        try:
+            limit = int(value)
+        except (TypeError, ValueError):
+            continue
+        if limit > 0:
+            normalized[name] = limit
+    return normalized
+
+
 class ChatConfigForm(BaseModel):
     CONTEXT_COMPACTION_MODEL: str | None = ''
     ENABLE_CONTEXT_COMPACTION: bool
@@ -283,6 +306,9 @@ class ChatConfigForm(BaseModel):
     CONTEXT_COMPACTION_TOKEN_CAP: int | None = None
     CONTEXT_COMPACTION_USER_KEEP_TURNS: int | None = None
     CONTEXT_COMPACTION_PROMPT_TEMPLATE: str
+    CONTEXT_ARCHIVE_TOOL_MAX_CHARS: int | None = None
+    CONTEXT_ARCHIVE_TOOL_MIN_CHARS: int | None = None
+    CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS: dict[str, int] | None = None
     VISUALIZATION_PROMPT_TEMPLATE: str = ''
     ENABLE_TOOL_PERMISSIONS: bool = False
     ENABLE_TOOL_CALL_LABELS: bool = False
@@ -361,6 +387,13 @@ async def get_chat_config_values() -> dict:
         config['CONTEXT_COMPACTION_TOKEN_CAP'] = config.get('CONTEXT_COMPACTION_TOKEN_THRESHOLD', 80000)
     if config.get('CONTEXT_COMPACTION_USER_KEEP_TURNS') is None:
         config['CONTEXT_COMPACTION_USER_KEEP_TURNS'] = 0
+    if config.get('CONTEXT_ARCHIVE_TOOL_MAX_CHARS') is None:
+        config['CONTEXT_ARCHIVE_TOOL_MAX_CHARS'] = CONTEXT_ARCHIVE_TOOL_MAX_CHARS
+    if config.get('CONTEXT_ARCHIVE_TOOL_MIN_CHARS') is None:
+        config['CONTEXT_ARCHIVE_TOOL_MIN_CHARS'] = CONTEXT_ARCHIVE_TOOL_MIN_CHARS
+    config['CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS'] = _normalize_tool_char_limits(
+        config.get('CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS')
+    )
     auto_config = await get_tool_permissions_auto_config()
     config['TOOL_PERMISSIONS_AUTO_PROMPT'] = auto_config['prompt']
     for key in ('api_base_url', 'api_key', 'model', 'threshold'):
@@ -1032,6 +1065,9 @@ async def set_chat_config(form_data: ChatConfigForm, user=Depends(get_admin_user
                 'PROGRAMMATIC_TOOL_CALLING_TIMEOUT',
                 'VISUALIZATION_PROMPT_TEMPLATE',
                 'CONTEXT_COMPACTION_USER_KEEP_TURNS',
+                'CONTEXT_ARCHIVE_TOOL_MAX_CHARS',
+                'CONTEXT_ARCHIVE_TOOL_MIN_CHARS',
+                'CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS',
             }
             or field.startswith(('TOOL_SEARCH_DECISIONS_', 'TOOL_SEARCH_STRUCTURED_OUTPUTS_', 'TOOL_PERMISSIONS_AUTO_'))
         ) and (field not in form_data.model_fields_set):
@@ -1049,6 +1085,19 @@ async def set_chat_config(form_data: ChatConfigForm, user=Depends(get_admin_user
     if user_keep_turns is None:
         user_keep_turns = CONTEXT_COMPACTION_USER_KEEP_TURNS
     user_keep_turns = max(0, int(user_keep_turns))
+    tool_max_chars = form_data.CONTEXT_ARCHIVE_TOOL_MAX_CHARS
+    if tool_max_chars is None:
+        tool_max_chars = CONTEXT_ARCHIVE_TOOL_MAX_CHARS
+    tool_max_chars = max(1, int(tool_max_chars))
+    tool_min_chars = form_data.CONTEXT_ARCHIVE_TOOL_MIN_CHARS
+    if tool_min_chars is None:
+        tool_min_chars = CONTEXT_ARCHIVE_TOOL_MIN_CHARS
+    tool_min_chars = max(0, int(tool_min_chars))
+    tool_char_limits = _normalize_tool_char_limits(
+        CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS
+        if form_data.CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS is None
+        else form_data.CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS
+    )
     tool_search_defer_threshold = max(0, int(form_data.TOOL_SEARCH_DEFER_THRESHOLD))
     tool_search_always_loaded = [item.strip() for item in form_data.TOOL_SEARCH_ALWAYS_LOADED if item.strip()]
     await Config.upsert(
@@ -1059,6 +1108,9 @@ async def set_chat_config(form_data: ChatConfigForm, user=Depends(get_admin_user
                 'CONTEXT_COMPACTION_TOKEN_THRESHOLD': threshold,
                 'CONTEXT_COMPACTION_TOKEN_CAP': token_cap,
                 'CONTEXT_COMPACTION_USER_KEEP_TURNS': user_keep_turns,
+                'CONTEXT_ARCHIVE_TOOL_MAX_CHARS': tool_max_chars,
+                'CONTEXT_ARCHIVE_TOOL_MIN_CHARS': tool_min_chars,
+                'CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS': tool_char_limits,
                 'TOOL_SEARCH_DEFER_THRESHOLD': tool_search_defer_threshold,
                 'TOOL_SEARCH_ALWAYS_LOADED': tool_search_always_loaded,
                 'PROGRAMMATIC_TOOL_CALLING_TIMEOUT': max(1, form_data.PROGRAMMATIC_TOOL_CALLING_TIMEOUT),

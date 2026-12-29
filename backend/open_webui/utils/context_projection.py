@@ -15,9 +15,13 @@ from fastapi import HTTPException
 from open_webui.utils.context_archive_format import (
     archive_entry_id,
     archive_ref,
+    count_archive_lines,
     estimate_archive_tokens,
+    extract_archive_footer_attrs,
+    extract_archive_stub,
     is_archive_stub,
     make_archive_stub,
+    strip_archive_footer,
     summarize_archive_text,
 )
 from open_webui.utils.json_codec import JSONCodec
@@ -662,6 +666,48 @@ def _format_tool_call(call: dict) -> str:
     return f'{name}({arguments})' + (f' [{call_id}]' if call_id else '')
 
 
+def _call_name_map(calls: list) -> dict[str, str]:
+    names: dict[str, str] = {}
+    for call in calls:
+        if not isinstance(call, dict):
+            continue
+        function = call.get('function') if isinstance(call.get('function'), dict) else call
+        name = function.get('name') or call.get('name')
+        call_id = call.get('id') or call.get('call_id')
+        if call_id and name:
+            names[str(call_id)] = str(name)
+    return names
+
+
+def _reuse_archived_tool_stub(text: str, tool_name: str | None) -> str | None:
+    existing_stub = extract_archive_stub(text)
+    if existing_stub:
+        return existing_stub
+    footer = extract_archive_footer_attrs(text)
+    if not footer or not footer.get('ref'):
+        return None
+    clean_text = strip_archive_footer(text)
+    try:
+        chars = int(footer.get('chars') or 0) or len(clean_text)
+    except (TypeError, ValueError):
+        chars = len(clean_text)
+    try:
+        lines = int(footer.get('lines') or 0) or None
+    except (TypeError, ValueError):
+        lines = None
+    return make_archive_stub(
+        {
+            'ref': footer['ref'],
+            'kind': 'tool_result',
+            'chars': chars,
+            'line_count': lines,
+            'estimated_tokens': estimate_archive_tokens(clean_text) if clean_text else max(1, chars // 4),
+            'tool_name': tool_name,
+            'summary': summarize_archive_text(clean_text, max_chars=120),
+        }
+    )
+
+
 def _elide_old_tool_groups(messages: list[dict], keep_ids: set[int], archive_item) -> tuple[list[dict], bool]:
     changed = False
     result = []
@@ -681,14 +727,13 @@ def _elide_old_tool_groups(messages: list[dict], keep_ids: set[int], archive_ite
             calls = message.get('tool_calls') or []
             if message.get('function_call') and not calls:
                 calls = [message['function_call']]
-            call_names = []
-            for call in calls:
-                if isinstance(call, dict):
-                    function = call.get('function') if isinstance(call.get('function'), dict) else call
-                    name = function.get('name') or call.get('name')
-                    if name:
-                        call_names.append(str(name))
-            tool_names = ','.join(dict.fromkeys(call_names))
+            call_names_by_id = _call_name_map(calls)
+            call_names = [
+                str((call.get('function') if isinstance(call.get('function'), dict) else call).get('name') or '')
+                for call in calls
+                if isinstance(call, dict)
+            ]
+            tool_names = ','.join(dict.fromkeys(name for name in call_names if name))
             first_call = calls[0] if calls and isinstance(calls[0], dict) else {}
             first_call_id = first_call.get('id') or first_call.get('call_id') or None
 
@@ -704,36 +749,44 @@ def _elide_old_tool_groups(messages: list[dict], keep_ids: set[int], archive_ite
                     summary=summarize_archive_text(reasoning, max_chars=120),
                 )
 
-            archive_lines = []
-            if calls:
-                archive_lines.append('Tool calls:')
-                archive_lines.extend(_format_tool_call(call) for call in calls)
-            result_blocks = []
+            reused_stubs: list[str] = []
+            unarchived_blocks: list[str] = []
             for tool_message in group[1:]:
-                call_id = tool_message.get('tool_call_id') or tool_message.get('name') or ''
+                call_id = str(tool_message.get('tool_call_id') or tool_message.get('name') or '')
                 text = _content_for_archive(tool_message.get('content'))
-                if text:
-                    result_blocks.append(f'[{call_id}]\n{text}' if call_id else text)
-            if result_blocks:
-                archive_lines.append('Tool results:')
-                archive_lines.extend(result_blocks)
-            group_content = '\n'.join(archive_lines)
+                if not text:
+                    continue
+                reused = _reuse_archived_tool_stub(text, call_names_by_id.get(call_id) or tool_names or None)
+                if reused:
+                    reused_stubs.append(reused)
+                else:
+                    unarchived_blocks.append(f'[{call_id}]\n{text}' if call_id else text)
+
             entry = None
-            if group_content:
-                entry = archive_item(
-                    'tool_result' if group[1:] else 'tool_call',
-                    group_content,
-                    message,
-                    source_suffix=':'.join(
-                        str(call.get('id') or call.get('call_id') or '') for call in calls if isinstance(call, dict)
+            if unarchived_blocks or not reused_stubs:
+                archive_lines = []
+                if calls:
+                    archive_lines.append('Tool calls:')
+                    archive_lines.extend(_format_tool_call(call) for call in calls)
+                if unarchived_blocks:
+                    archive_lines.append('Tool results:')
+                    archive_lines.extend(unarchived_blocks)
+                group_content = '\n'.join(archive_lines)
+                if group_content:
+                    entry = archive_item(
+                        'tool_result' if unarchived_blocks else 'tool_call',
+                        group_content,
+                        message,
+                        source_suffix=':'.join(
+                            str(call.get('id') or call.get('call_id') or '') for call in calls if isinstance(call, dict)
+                        )
+                        or 'tool_round',
+                        tool_name=tool_names or None,
+                        call_id=first_call_id,
+                        title='Archived tool round',
+                        summary=summarize_archive_text(group_content, max_chars=120),
                     )
-                    or 'tool_round',
-                    tool_name=tool_names or None,
-                    call_id=first_call_id,
-                    title='Archived tool round',
-                    summary=summarize_archive_text(group_content, max_chars=120),
-                )
-            stubs = [make_archive_stub(item) for item in (reasoning_entry, entry) if item]
+            stubs = [make_archive_stub(item) for item in (reasoning_entry, entry) if item] + reused_stubs
             stripped = _copy_without_keys(message, ('tool_calls', 'function_call', *REASONING_KEYS))
             if stubs:
                 stripped = _append_stub_to_content(
@@ -1009,6 +1062,7 @@ def project_request(
             'title': title,
             'summary': summary or summarize_archive_text(text, max_chars=120),
             'chars': len(text),
+            'line_count': count_archive_lines(text),
             'estimated_tokens': estimate_archive_tokens(text),
         }
         if ref not in archived_refs:
