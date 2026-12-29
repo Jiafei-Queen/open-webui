@@ -256,3 +256,38 @@ async def test_delete_all_user_chats_removes_user_archives_in_shared_and_tempora
     assert (archive_root / next(iter(remaining_keys))).parent.is_dir()
     assert not (archive_root / archive_model._chat_storage_dir('shared-empty')).exists()
     assert not (archive_root / archive_model._chat_storage_dir('temporary:session:s1')).exists()
+
+
+@pytest.mark.asyncio
+async def test_archive_table_prefix_and_call_id_lookup(sqlite_sessions, monkeypatch, tmp_path):
+    from open_webui.models import chat_context_archive as archive_model
+
+    factory = sqlite_sessions
+    monkeypatch.setenv('CONTEXT_ARCHIVE_DIR', str(tmp_path / 'context_archive'))
+
+    @asynccontextmanager
+    async def db_ctx(db=None):
+        if db is not None:
+            yield db
+            return
+        async with factory() as session:
+            yield session
+
+    monkeypatch.setattr(archive_model, 'get_async_db_context', db_ctx)
+
+    entry_id = 'abcdef1234567890fedcba98'
+    storage_key, _, _ = write_archive_text('chat-legacy', entry_id, 'legacy payload')
+    row = _archive_row(entry_id, 'chat-legacy', 'user-1', 'legacy payload', storage_key)
+    row.call_id = 'call-legacy-1'
+    async with factory() as session:
+        session.add(row)
+        await session.commit()
+
+    found_prefix = await archive_model.ChatContextArchives.get_by_id_prefix('chat-legacy', 'user-1', entry_id[:12])
+    assert found_prefix is not None
+    assert found_prefix.ref == f'ctx:chat-legacy:arc:{entry_id}'
+    assert await archive_model.ChatContextArchives.get_by_id_prefix('chat-legacy', 'user-2', entry_id[:12]) is None
+
+    by_call = await archive_model.ChatContextArchives.get_by_call_ids('chat-legacy', 'user-1', ['call-legacy-1'])
+    assert 'call-legacy-1' in by_call
+    assert by_call['call-legacy-1'].id == entry_id

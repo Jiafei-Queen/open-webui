@@ -198,6 +198,144 @@ def read_archive_line_slice(
     }
 
 
+def read_archive_char_slice(
+    storage_key: str | None,
+    offset: int,
+    max_chars: int,
+) -> dict[str, Any]:
+    """Read a bounded global character range from an archive file."""
+    text = read_archive_file(storage_key)
+    if text is None:
+        return {
+            'content': '',
+            'offset': max(0, int(offset or 0)),
+            'end_offset': max(0, int(offset or 0)),
+            'returned_chars': 0,
+            'total_chars': 0,
+            'truncated': False,
+            'next_offset': None,
+            'missing': True,
+        }
+    total_chars = len(text)
+    start = max(0, min(int(offset or 0), total_chars))
+    limit = max(1, int(max_chars))
+    end = min(total_chars, start + limit)
+    content = text[start:end]
+    truncated = end < total_chars
+    return {
+        'content': content,
+        'offset': start,
+        'end_offset': end,
+        'returned_chars': len(content),
+        'total_chars': total_chars,
+        'truncated': truncated,
+        'next_offset': end if truncated else None,
+        'missing': False,
+    }
+
+
+def _find_query_spans(lower_text: str, query: str) -> list[tuple[int, int]]:
+    phrase = query.strip().lower()
+    if not phrase:
+        return []
+    spans: list[tuple[int, int]] = []
+    pos = 0
+    while len(spans) < 50:
+        found = lower_text.find(phrase, pos)
+        if found == -1:
+            break
+        spans.append((found, found + len(phrase)))
+        pos = found + max(1, len(phrase))
+    if spans:
+        return spans
+    terms = [term for term in phrase.split() if term]
+    if len(terms) <= 1:
+        return []
+    for term in terms:
+        pos = 0
+        count = 0
+        while count < 20:
+            found = lower_text.find(term, pos)
+            if found == -1:
+                break
+            spans.append((found, found + len(term)))
+            pos = found + max(1, len(term))
+            count += 1
+    spans.sort()
+    return spans
+
+
+def _merge_windows(spans: list[tuple[int, int]], total_chars: int, context_chars: int) -> list[tuple[int, int]]:
+    merged: list[tuple[int, int]] = []
+    for start, end in spans:
+        win_start = max(0, start - context_chars)
+        win_end = min(total_chars, end + context_chars)
+        if merged and win_start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], win_end))
+        else:
+            merged.append((win_start, win_end))
+    return merged
+
+
+def read_archive_query_windows(
+    storage_key: str | None,
+    query: str,
+    *,
+    context_chars: int = 1500,
+    max_chars: int = 16000,
+) -> dict[str, Any]:
+    """Extract merged context windows matching query inside one archive file."""
+    text = read_archive_file(storage_key)
+    if text is None:
+        return {'content': '', 'matches': [], 'total_matches': 0, 'total_chars': 0, 'truncated': False, 'missing': True}
+    total_chars = len(text)
+    spans = _find_query_spans(text.lower(), query)
+    if not spans:
+        return {
+            'content': '',
+            'matches': [],
+            'total_matches': 0,
+            'total_chars': total_chars,
+            'truncated': False,
+            'missing': False,
+        }
+    windows = _merge_windows(spans, total_chars, max(100, int(context_chars)))
+    limit = max(1, int(max_chars))
+    blocks: list[str] = []
+    match_meta: list[dict[str, int]] = []
+    used = 0
+    truncated = False
+    for win_start, win_end in windows:
+        header = f'--- [offset {win_start}..{win_end} of {total_chars}] ---\n'
+        remaining = limit - used - len(header) - (2 if blocks else 0)
+        if remaining <= 0:
+            truncated = True
+            break
+        snippet = text[win_start:win_end]
+        if len(snippet) > remaining:
+            snippet = snippet[:remaining]
+            actual_end = win_start + len(snippet)
+            truncated = True
+        else:
+            actual_end = win_end
+        blocks.append(f'{header}{snippet}')
+        match_meta.append({'offset': win_start, 'end_offset': actual_end})
+        used += len(header) + len(snippet) + (2 if len(blocks) > 1 else 0)
+        if actual_end < win_end:
+            break
+    if len(match_meta) < len(windows):
+        truncated = True
+    return {
+        'content': '\n\n'.join(blocks),
+        'matches': match_meta,
+        'total_matches': len(spans),
+        'total_windows': len(windows),
+        'total_chars': total_chars,
+        'truncated': truncated,
+        'missing': False,
+    }
+
+
 def _prune_empty_archive_dirs(directory: Path) -> None:
     root = get_archive_root().resolve()
     current = directory
@@ -266,6 +404,57 @@ class ChatContextArchiveTable:
             result = await session.execute(select(ChatContextArchive).where(ChatContextArchive.ref == ref))
             row = result.scalars().first()
             return ChatContextArchiveModel.model_validate(row) if row else None
+
+    async def get_by_id_prefix(
+        self,
+        chat_id: str,
+        user_id: str,
+        id_prefix: str,
+        db: AsyncSession | None = None,
+    ) -> ChatContextArchiveModel | None:
+        prefix = (id_prefix or '').strip()
+        if len(prefix) < 8:
+            return None
+        async with get_async_db_context(db) as session:
+            result = await session.execute(
+                select(ChatContextArchive)
+                .where(
+                    ChatContextArchive.chat_id == chat_id,
+                    ChatContextArchive.user_id == user_id,
+                    ChatContextArchive.id.startswith(prefix),
+                )
+                .limit(2)
+            )
+            rows = result.scalars().all()
+            if len(rows) != 1:
+                return None
+            return ChatContextArchiveModel.model_validate(rows[0])
+
+    async def get_by_call_ids(
+        self,
+        chat_id: str,
+        user_id: str,
+        call_ids: list[str],
+        db: AsyncSession | None = None,
+    ) -> dict[str, ChatContextArchiveModel]:
+        unique_ids = [cid for cid in dict.fromkeys(call_ids) if cid]
+        if not unique_ids:
+            return {}
+        async with get_async_db_context(db) as session:
+            result = await session.execute(
+                select(ChatContextArchive)
+                .where(
+                    ChatContextArchive.chat_id == chat_id,
+                    ChatContextArchive.user_id == user_id,
+                    ChatContextArchive.call_id.in_(unique_ids),
+                )
+                .order_by(ChatContextArchive.created_at.desc())
+            )
+            by_call_id: dict[str, ChatContextArchiveModel] = {}
+            for row in result.scalars().all():
+                if row.call_id and row.call_id not in by_call_id:
+                    by_call_id[row.call_id] = ChatContextArchiveModel.model_validate(row)
+            return by_call_id
 
     @staticmethod
     def _scope_filters(

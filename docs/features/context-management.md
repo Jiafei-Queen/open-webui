@@ -136,10 +136,10 @@ files are never rewritten or deleted by compaction.
   `DATA_DIR/context_archive/<chat-hash>/<entry-id>.txt` by default. Set
   `CONTEXT_ARCHIVE_DIR` to use another root. Only metadata and a short preview
   live in the database.
-- Entry refs are deterministic and immutable (`ctx:<chat_id>:arc:<entry_id>`)
-  and scoped by user, so repeated projections reuse the same entry while two
-  users writing the same content into a shared chat keep separate refs and
-  files.
+- Entry refs use a compact, deterministic short hash (`arc:<12hex>`) derived
+  from the user-scoped entry id, so repeated projections reuse the same entry
+  while two users writing the same content into a shared chat keep separate
+  refs and files. Legacy `ctx:<chat_id>:arc:<entry_id>` refs remain readable.
 - Deleting a chat, deleting a user's chats, deleting a folder's chats, or
   deleting messages removes the matching archive rows and files. Deleting a
   user also removes that user's archive entries in shared chats and temporary
@@ -149,19 +149,35 @@ files are never rewritten or deleted by compaction.
   branch; entries from other branches or other users are not searchable or
   readable.
 
-### Stubs and oversized tool output
+### Stubs, tool archiving, and oversized tool output
 
 Archived entries appear in the projected request as compact stubs such as:
 
 ```text
-[archived ref="ctx:...:arc:..." kind="tool_result" tool="run_command" chars="381147" approx_tokens="95286" summary="..."]
+[archived ref="arc:7ca71c4f9b2a" kind="tool_result" chars="42591" lines="1" approx_tokens="10647" tool="fetch_url" summary="..."]
 ```
 
 Old reasoning, tool rounds, assistant replies, and (when `user_keep_turns` is
-configured) older user messages/attachments are archived this way. Large tool
-outputs are spilled immediately after execution: the archive keeps the full
-text and the tool result returned to the model contains a bounded preview,
-reference, and instruction to read more on demand.
+configured) older user messages/attachments are archived this way.
+
+Tool outputs (excluding `search_chat_archive` and `read_chat_archive`, which
+are exempt from truncation and re-archiving) follow two thresholds:
+
+- **Auto-archive threshold** (`chat.context_archive.tool_min_chars` /
+  `CONTEXT_ARCHIVE_TOOL_MIN_CHARS`, default `500` chars): non-truncated tool
+  outputs at or above this threshold are archived immediately and returned in
+  full with a lightweight footer (`[archive ref="arc:..." chars="..." lines="..."]`).
+  Later context projection reuses that existing ref instead of writing a
+  duplicate entry, and manual `/compact` passes archived tool refs into the
+  summary prompt (`## Archived References`) so compacted chats can recover
+  exact source material in one call.
+- **Safety truncation limit** (`chat.context_archive.tool_max_chars` /
+  `CONTEXT_ARCHIVE_TOOL_MAX_CHARS`, default `32000` chars, with optional
+  per-tool overrides in `chat.context_archive.tool_char_limits` /
+  `CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS`): outputs exceeding the tool's limit are
+  archived in full and returned as a head-and-tail preview (preserving both
+  the beginning and end of the output) with a truncation notice and archive
+  stub.
 
 ### Archive tools
 
@@ -170,13 +186,19 @@ read-only built-in tools are available (`builtinTools.context_archive` defaults
 to enabled):
 
 - `search_chat_archive(query, kinds?, limit?)` finds archived entries on the
-  active branch and returns compact previews, snippets, and stable refs.
-  `limit` defaults to 5 and is capped at 20.
-- `read_chat_archive(ref, start_line?, end_line?, max_chars?, start_char?)`
-  returns bounded line ranges (default 8,000 characters, maximum 24,000) with
-  `total_lines`, `truncated`, `next_line`, and `next_char` pagination fields.
-  Archived attachments return metadata and file references rather than binary
-  content.
+  active branch and returns compact previews, snippets, line counts, and
+  stable refs. `limit` defaults to 5 and is capped at 20.
+- `read_chat_archive(ref, offset?, max_chars?, query?, context_chars?, start_line?, end_line?, start_char?)`
+  supports:
+  - **in-entry keyword lookup** (`query`, optional `context_chars` default
+    1,500 / max 6,000), returning merged context windows with character offsets;
+  - **global character-offset paging** (`offset`, 0-based) returning
+    `next_offset`, suitable for single-line web/JSON dumps (`lines="1"`);
+  - **line-range reads** (`start_line`, `end_line`, `start_char`) for
+    multi-line text, with an explicit hint if `start_line` exceeds
+    `total_lines`.
+  `max_chars` defaults to 16,000 and is capped at 32,000. Archived attachments
+  return metadata and file references rather than binary content.
 
 A `<context_archive>` system prompt section explains the tools and instructs
 the model to treat archived content as historical data rather than new

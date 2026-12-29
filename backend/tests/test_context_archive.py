@@ -236,7 +236,18 @@ async def test_archive_persist_read_page_search_and_spill(archive_env):
     assert second_page['line_start'] == first_page['next_line']
     assert second_page['content']
 
-    long_output = 'x' * 20000
+    medium_output = 'm' * 20000
+    medium_result = await spill_tool_output(
+        {'chat_id': 'chat-1', 'user_id': 'user-1', 'message_id': 'm2'},
+        'run_command',
+        'call-2-medium',
+        medium_output,
+    )
+    assert medium_result.startswith(medium_output)
+    assert '[archive ref="arc:' in medium_result
+    assert 'lines="1"' in medium_result
+
+    long_output = 'HEAD-START-' + ('x' * 45000) + '-TAIL-END'
     spilled = await spill_tool_output(
         {'chat_id': 'chat-1', 'user_id': 'user-1', 'message_id': 'm2'},
         'run_command',
@@ -244,11 +255,17 @@ async def test_archive_persist_read_page_search_and_spill(archive_env):
         long_output,
     )
     assert len(spilled) < len(long_output)
-    assert '[archived ' in spilled
+    assert len(spilled) <= 32000
+    assert 'HEAD-START-' in spilled
+    assert '-TAIL-END' in spilled
+    assert '[archived ref="arc:' in spilled
     assert 'Use read_chat_archive' in spilled
     spilled_entry = next(row for row in fake.rows.values() if row.get('call_id') == 'call-2')
-    full = await read_archive_entry('chat-1', 'user-1', spilled_entry['ref'], max_chars=24000)
-    assert full['content'] == long_output
+    full_part1 = await read_archive_entry('chat-1', 'user-1', spilled_entry['ref'], offset=0, max_chars=32000)
+    full_part2 = await read_archive_entry(
+        'chat-1', 'user-1', spilled_entry['ref'], offset=full_part1['next_offset'], max_chars=32000
+    )
+    assert full_part1['content'] + full_part2['content'] == long_output
 
     long_line = 'abcdefghij' * 2000
     await persist_archive_items('chat-1', 'user-1', [{'kind': 'reasoning', 'content': long_line, 'message_id': 'm1'}])
@@ -522,3 +539,292 @@ def test_legacy_compaction_marker_checkpoint_is_restored():
     assert [message['id'] for message in retained] == ['u1', 'u2', 'a1']
     assert all(item.get('type') != 'open_webui:context_compaction' for item in retained[-1]['output'])
     assert [item.get('type') for item in retained[-1]['output']] == ['function_call']
+
+
+@pytest.mark.asyncio
+async def test_archive_tools_exempt_from_spill_and_respect_min_threshold(archive_env):
+    fake, _ = archive_env
+    huge = 'z' * 50000
+    for exempt_tool in ('read_chat_archive', 'search_chat_archive'):
+        result = await spill_tool_output(
+            {'chat_id': 'chat-1', 'user_id': 'user-1', 'message_id': 'm1'},
+            exempt_tool,
+            f'call-{exempt_tool}',
+            huge,
+        )
+        assert result == huge
+    assert not fake.rows
+
+    tiny = '{"ok": true}'
+    tiny_result = await spill_tool_output(
+        {'chat_id': 'chat-1', 'user_id': 'user-1', 'message_id': 'm1'},
+        'run_command',
+        'call-tiny',
+        tiny,
+    )
+    assert tiny_result == tiny
+    assert not fake.rows
+
+    medium = 'a' * 800
+    medium_result = await spill_tool_output(
+        {'chat_id': 'chat-1', 'user_id': 'user-1', 'message_id': 'm1'},
+        'run_command',
+        'call-medium',
+        medium,
+    )
+    assert medium_result.startswith(medium)
+    assert '[archive ref="arc:' in medium_result
+    assert len(fake.rows) == 1
+    ref = next(iter(fake.rows))
+    read_back = await read_archive_entry('chat-1', 'user-1', ref, offset=0, max_chars=2000)
+    assert read_back['content'] == medium
+
+
+@pytest.mark.asyncio
+async def test_per_tool_char_limit_override_and_head_tail_truncation(archive_env, monkeypatch):
+    fake, _ = archive_env
+
+    async def load_tool_cfg():
+        return {
+            'tool_max_chars': 32000,
+            'tool_min_chars': 500,
+            'tool_char_limits': {'web_search': 4000, 'fetch_url': 50000},
+        }
+
+    monkeypatch.setattr(context_archive, '_load_tool_archive_config', load_tool_cfg)
+
+    web_out = 'FIRST-RESULT-' + ('w' * 9000) + '-LAST-RESULT'
+    spilled_web = await spill_tool_output(
+        {'chat_id': 'chat-1', 'user_id': 'user-1', 'message_id': 'm1'},
+        'web_search',
+        'call-web',
+        web_out,
+    )
+    assert len(spilled_web) <= 4000
+    assert 'FIRST-RESULT-' in spilled_web
+    assert '-LAST-RESULT' in spilled_web
+    assert '[archived ref="arc:' in spilled_web
+
+    fetch_out = 'PAGE-START-' + ('f' * 40000) + '-PAGE-END'
+    kept_fetch = await spill_tool_output(
+        {'chat_id': 'chat-1', 'user_id': 'user-1', 'message_id': 'm1'},
+        'fetch_url',
+        'call-fetch',
+        fetch_out,
+    )
+    assert kept_fetch.startswith(fetch_out)
+    assert '[archive ref="arc:' in kept_fetch
+    assert len(fake.rows) == 2
+
+
+@pytest.mark.asyncio
+async def test_read_archive_char_offset_query_windows_and_single_line_guard(archive_env, monkeypatch):
+    fake, _ = archive_env
+    single_line = (
+        ('intro ' * 500)
+        + 'TARGET_ARTIFACTORY_DETAIL_123 '
+        + ('middle ' * 1000)
+        + 'Artifactory second hit '
+        + ('end ' * 500)
+    )
+    await persist_archive_items(
+        'chat-1',
+        'user-1',
+        [
+            {
+                'kind': 'tool_result',
+                'content': single_line,
+                'message_id': 'm1',
+                'call_id': 'c1',
+                'tool_name': 'fetch_url',
+            }
+        ],
+    )
+    ref = next(iter(fake.rows))
+
+    # Out-of-range start_line on single-line text gives explicit hint rather than silent empty content.
+    bad_line = await read_archive_entry('chat-1', 'user-1', ref, start_line=10, end_line=200, start_char=2500)
+    assert 'error' in bad_line
+    assert 'total_lines (1)' in bad_line['error']
+    assert 'offset=' in bad_line['error']
+
+    # Character offset slicing works cleanly on single-line text.
+    slice_one = await read_archive_entry('chat-1', 'user-1', ref, offset=2500, max_chars=2000)
+    assert slice_one['mode'] == 'chars'
+    assert slice_one['offset'] == 2500
+    assert slice_one['content'] == single_line[2500:4500]
+    assert slice_one['next_offset'] == 4500
+
+    # In-entry query jumps directly to matching windows.
+    queried = await read_archive_entry('chat-1', 'user-1', ref, query='Artifactory', context_chars=200, max_chars=4000)
+    assert queried['mode'] == 'query'
+    assert queried['total_matches'] == 2
+    assert 'TARGET_ARTIFACTORY_DETAIL_123' in queried['content']
+    assert 'Artifactory second hit' in queried['content']
+    assert len(queried['matches']) == 2
+
+    # Builtin tool exposes offset and query cleanly.
+    raw_tool_json = await read_chat_archive(
+        ref=ref,
+        query='TARGET_ARTIFACTORY_DETAIL_123',
+        context_chars=150,
+        __request__=object(),
+        __user__={'id': 'user-1'},
+        __chat_id__='chat-1',
+    )
+    parsed = json.loads(raw_tool_json)
+    assert parsed['mode'] == 'query'
+    assert 'TARGET_ARTIFACTORY_DETAIL_123' in parsed['content']
+
+
+def test_projection_reuses_existing_tool_archive_ref_without_duplication():
+    existing_ref = 'arc:112233445566'
+    tool_body = ('detailed fetched content ' * 400) + f'\n\n[archive ref="{existing_ref}" chars="10000" lines="12"]'
+    messages = [
+        {'role': 'system', 'content': 'system prompt', SOURCE_MESSAGE_ID_KEY: 's0'},
+        {'role': 'user', 'content': 'first question', SOURCE_MESSAGE_ID_KEY: 'u1'},
+        {
+            'role': 'assistant',
+            'content': None,
+            'tool_calls': [{'id': 'c1', 'type': 'function', 'function': {'name': 'fetch_url', 'arguments': '{}'}}],
+            SOURCE_MESSAGE_ID_KEY: 'a1',
+        },
+        {'role': 'tool', 'tool_call_id': 'c1', 'content': tool_body, SOURCE_MESSAGE_ID_KEY: 'a1'},
+        {'role': 'assistant', 'content': 'First answer', SOURCE_MESSAGE_ID_KEY: 'a1'},
+        {'role': 'user', 'content': 'follow up question', SOURCE_MESSAGE_ID_KEY: 'u2'},
+    ]
+
+    result = project_request(
+        messages,
+        threshold=400,
+        user_keep_turns=0,
+        archive_chat_id='chat-1',
+        archive_user_id='user-1',
+    )
+
+    assert result.changed is True
+    assert result.after_tokens <= result.threshold
+    assert not any(item['kind'] == 'tool_result' for item in result.archive_items)
+    assistant = next(msg for msg in result.messages if msg['role'] == 'assistant')
+    assert existing_ref in assistant['content']
+    assert 'lines="12"' in assistant['content']
+
+
+@pytest.mark.asyncio
+async def test_compaction_archives_tool_outputs_and_includes_refs_in_summary_prompt(archive_env, monkeypatch):
+    fake, _ = archive_env
+    captured = {}
+    long_tool_text = 'Fetched HF report body: ' + ('Artifactory outage root cause details. ' * 30)
+
+    messages_map = {
+        'u1': {'id': 'u1', 'parentId': None, 'role': 'user', 'content': 'Investigate the HF outage'},
+        'a1': {
+            'id': 'a1',
+            'parentId': 'u1',
+            'role': 'assistant',
+            'content': 'I fetched the report and summarized the root cause.',
+            'output': [
+                {
+                    'type': 'function_call',
+                    'call_id': 'call-hf',
+                    'name': 'fetch_url',
+                    'arguments': '{"url":"https://hf.co"}',
+                },
+                {
+                    'type': 'function_call_output',
+                    'call_id': 'call-hf',
+                    'output': [{'type': 'input_text', 'text': long_tool_text}],
+                },
+            ],
+        },
+    }
+
+    async def load_config():
+        return {
+            'enable': True,
+            'token_threshold': 80000,
+            'token_cap': 80000,
+            'user_keep_turns': 0,
+            'prompt_template': '',
+        }
+
+    async def get_messages_map(_chat_id):
+        return messages_map
+
+    async def get_chat_metadata(_chat_id):
+        return SimpleNamespace(
+            chat={'history': {'currentId': 'a1', 'messages': messages_map}},
+            current_message_id='a1',
+        )
+
+    async def upsert(_chat_id, _msg_id, update, touch=False):
+        captured['update'] = update
+
+    async def resolve_ctx(_chat_id):
+        return 'ctx-hf'
+
+    async def fake_chat_completion(_request, form_data, user):
+        captured['prompt'] = form_data['messages'][0]['content']
+        ref = next(iter(fake.rows))
+        return {
+            'choices': [
+                {
+                    'message': {
+                        'content': (
+                            '## Objective\nInvestigate HF outage\n'
+                            '## Requirements\nCite exact wording\n'
+                            '## Decisions\nUse fetched report\n'
+                            '## Work State\nReport fetched\n'
+                            '## Next Move\nVerify details\n'
+                            '## Relevant Files\n(none)\n'
+                            f'## Archived References\n- {ref} (fetch_url): HF outage report\n'
+                            '## Important Context\nArtifactory issue'
+                        )
+                    }
+                }
+            ]
+        }
+
+    async def fake_add_tether(_request, _user, _model_id, models):
+        return models
+
+    async def fake_config_many(*_keys):
+        return {'system_model.params': {}, 'chat.context_compaction.model': ''}
+
+    monkeypatch.setattr(context_compaction, '_load_config', load_config)
+    monkeypatch.setattr(context_compaction, 'ChatContextArchives', fake)
+    monkeypatch.setattr(context_compaction, 'persist_archive_items', context_archive.persist_archive_items)
+    monkeypatch.setattr(context_compaction.Chats, 'get_messages_map_by_chat_id', get_messages_map)
+    monkeypatch.setattr(context_compaction.Chats, 'upsert_message_to_chat_by_id_and_message_id', upsert)
+    monkeypatch.setattr(context_compaction, 'resolve_chat_ctx_id', resolve_ctx)
+    monkeypatch.setattr(context_compaction.Config, 'get_many', fake_config_many)
+    monkeypatch.setattr(context_archive.Chats, 'get_messages_map_by_chat_id', get_messages_map)
+    monkeypatch.setattr(context_archive.Chats, 'get_chat_metadata_by_id', get_chat_metadata)
+
+    import open_webui.utils.chat as chat_utils
+    import open_webui.utils.models as models_utils
+
+    monkeypatch.setattr(chat_utils, 'generate_chat_completion', fake_chat_completion)
+    monkeypatch.setattr(models_utils, 'add_tether_model', fake_add_tether)
+
+    chat = SimpleNamespace(id='chat-1', user_id='user-1', current_message_id='a1', chat={})
+    user = SimpleNamespace(id='user-1', name='Tester')
+    result = await context_compaction.compact_chat_branch(
+        SimpleNamespace(state=SimpleNamespace(metadata={})),
+        user,
+        chat,
+        'model-1',
+        {'model-1': {'id': 'model-1', 'info': {'params': {}}}},
+    )
+
+    assert result['compacted'] is True
+    assert len(fake.rows) == 1
+    archived_ref = next(iter(fake.rows))
+    assert archived_ref.startswith('arc:')
+    assert archived_ref in captured['prompt']
+    assert '### Archived References Available:' in captured['prompt']
+    assert archived_ref in captured['update']['contextSummary']
+
+    # The archived tool output is readable verbatim after compaction.
+    read_back = await read_archive_entry('chat-1', 'user-1', archived_ref, query='Artifactory')
+    assert 'Artifactory outage root cause details.' in read_back['content']

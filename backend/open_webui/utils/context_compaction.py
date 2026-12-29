@@ -5,10 +5,26 @@ from typing import Any
 
 from fastapi import HTTPException
 from fastapi.responses import JSONResponse
+from open_webui.models.chat_context_archive import ChatContextArchives
 from open_webui.models.chats import Chats
 from open_webui.models.config import Config
 from open_webui.utils.chat_id import is_saved_chat_id
-from open_webui.utils.context_archive import get_archive_stats, persist_archive_items
+from open_webui.utils.context_archive import (
+    ARCHIVE_EXEMPT_TOOLS,
+    TOOL_OUTPUT_ARCHIVE_MIN_CHARS,
+    get_archive_stats,
+    persist_archive_items,
+)
+from open_webui.utils.context_archive_format import (
+    ARCHIVE_FOOTER_RE,
+    ARCHIVE_STUB_RE,
+    count_archive_lines,
+    extract_archive_footer_attrs,
+    extract_archive_stub,
+    make_tool_archive_footer,
+    strip_archive_footer,
+    summarize_archive_text,
+)
 from open_webui.utils.context_projection import (
     CATEGORY_KEYS,
     SOURCE_MESSAGE_ID_KEY,
@@ -47,6 +63,7 @@ Summarize the conversation history being compacted out of the active chat contex
 - Preserve the user's current objective, explicit requirements, constraints, and preferences.
 - Preserve decisions already made, completed work, active work, blockers, next steps, and relevant files, commands, or results.
 - Preserve exact identifiers, paths, commands, error strings, URLs, and important values.
+- Preserve archive references (e.g. `arc:...`) for high-value tool outputs or reference materials that the assistant may need to inspect verbatim later via `read_chat_archive`; list only important materials with a concise one-line description under `## Archived References`, omitting trivial tool calls.
 - Do not rewrite or drop user requirements; only summarize the history that is leaving the active context.
 - Be factual and specific. Do not invent details.
 - Use these headings exactly:
@@ -56,10 +73,14 @@ Summarize the conversation history being compacted out of the active chat contex
   ## Work State
   ## Next Move
   ## Relevant Files
+  ## Archived References
   ## Important Context
 
 ### Previous Summary:
 {{PREVIOUS_SUMMARY}}
+
+### Archived References Available:
+{{ARCHIVED_REFERENCES}}
 
 ### Messages Being Compacted:
 {{COMPACTED_MESSAGES}}
@@ -74,6 +95,7 @@ SUMMARY_REQUIRED_HEADINGS = (
     '## Work State',
     '## Next Move',
     '## Relevant Files',
+    '## Archived References',
     '## Important Context',
 )
 
@@ -201,7 +223,134 @@ def _parts_text(parts: Any) -> str:
     return ''
 
 
-def _build_agentic_digest(message: dict, max_chars: int = 12000) -> str:
+def _call_names_from_output(output: list) -> dict[str, str]:
+    names: dict[str, str] = {}
+    for item in output:
+        if isinstance(item, dict) and item.get('type') == 'function_call':
+            call_id = item.get('call_id')
+            name = item.get('name')
+            if call_id and name:
+                names[str(call_id)] = str(name)
+    return names
+
+
+def _inline_ref_info(text: str, tool_name: str | None) -> dict[str, Any] | None:
+    stub = extract_archive_stub(text)
+    if stub:
+        match = ARCHIVE_STUB_RE.search(stub)
+        if match:
+            return {
+                'ref': match.group(1),
+                'tool_name': tool_name,
+                'chars': len(text),
+                'line_count': count_archive_lines(text),
+            }
+    footer = extract_archive_footer_attrs(text)
+    if footer and footer.get('ref'):
+        clean = strip_archive_footer(text)
+        try:
+            chars = int(footer.get('chars') or 0) or len(clean)
+        except (TypeError, ValueError):
+            chars = len(clean)
+        try:
+            lines = int(footer.get('lines') or 0) or count_archive_lines(clean)
+        except (TypeError, ValueError):
+            lines = count_archive_lines(clean)
+        return {'ref': footer['ref'], 'tool_name': tool_name, 'chars': chars, 'line_count': lines}
+    return None
+
+
+async def _ensure_compacted_archive_refs(
+    chat_id: str | None,
+    user_id: str | None,
+    messages: list[dict],
+) -> dict[str, dict[str, Any]]:
+    """Collect existing archive refs for tool outputs and archive unarchived ones above threshold."""
+    refs_by_call_id: dict[str, dict[str, Any]] = {}
+    candidates: list[dict[str, Any]] = []
+    lookup_call_ids: list[str] = []
+
+    for message in messages:
+        output = message.get('output')
+        if not isinstance(output, list):
+            continue
+        call_names = _call_names_from_output(output)
+        message_id = message.get('id')
+        for item in output:
+            if not isinstance(item, dict) or item.get('type') != 'function_call_output':
+                continue
+            call_id = str(item.get('call_id') or '')
+            tool_name = call_names.get(call_id, '')
+            text = _parts_text(item.get('output') or item.get('content')).strip()
+            if not text:
+                continue
+            inline = _inline_ref_info(text, tool_name or None)
+            if inline and call_id:
+                refs_by_call_id[call_id] = inline
+                continue
+            if call_id:
+                lookup_call_ids.append(call_id)
+            if len(text) >= TOOL_OUTPUT_ARCHIVE_MIN_CHARS and tool_name not in ARCHIVE_EXEMPT_TOOLS:
+                candidates.append(
+                    {
+                        'kind': 'tool_result',
+                        'content': text,
+                        'message_id': str(message_id) if message_id else None,
+                        'call_id': call_id or None,
+                        'tool_name': tool_name or None,
+                        'title': f'{tool_name} output' if tool_name else 'Tool output',
+                        'summary': summarize_archive_text(text, max_chars=120),
+                        'source_key': call_id or '',
+                    }
+                )
+
+    if not chat_id or not user_id:
+        return refs_by_call_id
+
+    if lookup_call_ids and hasattr(ChatContextArchives, 'get_by_call_ids'):
+        try:
+            existing = await ChatContextArchives.get_by_call_ids(chat_id, user_id, lookup_call_ids)
+        except Exception:
+            existing = {}
+        for call_id, entry in existing.items():
+            refs_by_call_id.setdefault(
+                call_id,
+                {
+                    'ref': entry.ref,
+                    'tool_name': entry.tool_name,
+                    'chars': entry.chars,
+                    'line_count': entry.line_count,
+                    'summary': entry.summary,
+                },
+            )
+
+    to_persist = [item for item in candidates if not item.get('call_id') or item['call_id'] not in refs_by_call_id]
+    if to_persist:
+        try:
+            persisted = await persist_archive_items(chat_id, user_id, to_persist)
+        except Exception:
+            log.debug('Unable to archive tool outputs during compaction', exc_info=True)
+            persisted = []
+        for entry in persisted:
+            call_id = entry.get('call_id')
+            if call_id:
+                refs_by_call_id[str(call_id)] = {
+                    'ref': entry['ref'],
+                    'tool_name': entry.get('tool_name'),
+                    'chars': entry.get('chars', 0),
+                    'line_count': entry.get('line_count'),
+                    'summary': entry.get('summary'),
+                }
+
+    return refs_by_call_id
+
+
+def _build_agentic_digest(
+    message: dict,
+    max_chars: int = 12000,
+    refs_by_call_id: dict[str, dict[str, Any]] | None = None,
+) -> str:
+    refs_by_call_id = refs_by_call_id or {}
     lines = []
     for item in message.get('output') or []:
         if not isinstance(item, dict):
@@ -219,11 +368,34 @@ def _build_agentic_digest(message: dict, max_chars: int = 12000) -> str:
         elif item_type == 'function_call_output':
             text = _parts_text(item.get('output') or item.get('content')).strip()
             if text:
-                lines.append(f'[tool_result] {text[:2000]}')
+                call_id = str(item.get('call_id') or '')
+                ref_info = refs_by_call_id.get(call_id)
+                tag = ''
+                if ref_info and ref_info.get('ref'):
+                    tag = f' {make_tool_archive_footer(ref_info)}'
+                    text = strip_archive_footer(text)
+                lines.append(f'[tool_result]{tag} {text[:2000]}')
     digest = '\n'.join(lines)
     if len(digest) > max_chars:
         digest = f'{digest[:max_chars]}\n[truncated {len(digest) - max_chars} characters]'
     return digest
+
+
+def _annotate_compacted_messages(
+    compacted: list[dict],
+    refs_by_call_id: dict[str, dict[str, Any]],
+) -> list[dict]:
+    annotated: list[dict] = []
+    for message in compacted:
+        if message.get('role') == 'assistant' and message.get('output'):
+            digest = _build_agentic_digest(message, max_chars=4000, refs_by_call_id=refs_by_call_id)
+            if digest:
+                base_content = get_content_from_message(message) or ''
+                combined = f'{base_content}\n[Agentic workflow]\n{digest}' if base_content else digest
+                annotated.append({**message, 'content': combined})
+                continue
+        annotated.append(message)
+    return annotated
 
 
 async def compact_chat_branch(request, user, chat: Any, model_id: str, models: dict) -> dict:
@@ -262,8 +434,18 @@ async def compact_chat_branch(request, user, chat: Any, model_id: str, models: d
     compacted_history = history[:-1]
     protected_user_ids = _protected_user_message_ids(history, user_keep_turns)
     compacted = [message for message in compacted_history if id(message) not in protected_user_ids]
+    user_id = (
+        getattr(user, 'id', None)
+        or (user.get('id') if isinstance(user, dict) else None)
+        or getattr(chat, 'user_id', None)
+    )
+    scan_targets = (
+        [*compacted, checkpoint] if checkpoint.get('role') == 'assistant' and checkpoint.get('output') else compacted
+    )
+    refs_by_call_id = await _ensure_compacted_archive_refs(chat.id, user_id, scan_targets)
+    compacted = _annotate_compacted_messages(compacted, refs_by_call_id)
     if checkpoint.get('role') == 'assistant' and checkpoint.get('output'):
-        digest = _build_agentic_digest(checkpoint)
+        digest = _build_agentic_digest(checkpoint, refs_by_call_id=refs_by_call_id)
         if digest:
             compacted.append({'role': 'assistant', 'content': f'[Compacted agentic workflow]\n{digest}'})
     if not compacted:
@@ -661,6 +843,28 @@ def _prepare_summary_message(message: dict, max_chars: int = 8000) -> dict:
     return {**message, 'content': content}
 
 
+def _collect_archived_references_text(messages: list[dict], max_items: int = 30) -> str:
+    seen: dict[str, str] = {}
+    for message in messages:
+        content = message.get('content')
+        if not isinstance(content, str) or not content:
+            continue
+        for pattern in (ARCHIVE_STUB_RE, ARCHIVE_FOOTER_RE):
+            for match in pattern.finditer(content):
+                ref = match.group(1)
+                if ref and ref not in seen:
+                    seen[ref] = match.group(0)
+                    if len(seen) >= max_items:
+                        break
+            if len(seen) >= max_items:
+                break
+        if len(seen) >= max_items:
+            break
+    if not seen:
+        return '(none)'
+    return '\n'.join(f'- {tag}' for tag in seen.values())
+
+
 async def _generate_summary(
     request,
     user,
@@ -711,7 +915,14 @@ async def _generate_summary(
         prompt = replace_messages_variable(prompt, all_messages)
         prompt = replace_messages_variable(prompt, compacted_messages, 'COMPACTED_MESSAGES')
         prompt = replace_messages_variable(prompt, prepared_messages, 'RECENT_MESSAGES')
-        return prompt_variables_template(prompt, {'{{PREVIOUS_SUMMARY}}': summary or ''})
+        archived_refs_text = _collect_archived_references_text(compacted_messages)
+        return prompt_variables_template(
+            prompt,
+            {
+                '{{PREVIOUS_SUMMARY}}': summary or '',
+                '{{ARCHIVED_REFERENCES}}': archived_refs_text,
+            },
+        )
 
     def prompt_tokens(prompt: str) -> int:
         return estimate_request_breakdown([{'role': 'user', 'content': prompt}], None, summary_model_system)['total']

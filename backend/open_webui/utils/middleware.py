@@ -941,6 +941,8 @@ async def tool_result_with_citations(name, params, result, tool, model, source_i
 
 async def spill_large_tool_content(metadata: dict, tool_name: str, call_id: str | None, content: str) -> str:
     try:
+        if not await Config.get('chat.context_compaction.enable'):
+            return content
         return await spill_tool_output(
             metadata,
             tool_name,
@@ -3832,9 +3834,10 @@ async def resume_tool_calls(request, form_data, user, model, metadata, message) 
                 get_last_user_message(form_data['messages']),
                 event_emitter,
             )
+            is_tool_error = _is_tool_result_error(content)
             content = await spill_large_tool_content(metadata, item.get('name', ''), item.get('call_id'), content)
             output_parts = [{'type': 'input_text', 'text': content}]
-            item['status'] = 'failed' if _is_tool_result_error(content) else 'completed'
+            item['status'] = 'failed' if is_tool_error else 'completed'
             display_files = []
             for file_item in files:
                 if file_item.get('type') == 'image' and file_item.get('url', '').startswith('data:'):
@@ -6643,6 +6646,7 @@ async def streaming_chat_response_handler(response, ctx):
                             user_message,
                             event_emitter,
                         )
+                        is_tool_error = _is_tool_result_error(result_content)
                         result_content = await spill_large_tool_content(
                             metadata, tool_function_name, tool_call_id, result_content
                         )
@@ -6650,6 +6654,7 @@ async def streaming_chat_response_handler(response, ctx):
                             {
                                 'tool_call_id': tool_call_id,
                                 'content': result_content,
+                                'is_error': is_tool_error,
                                 **({'files': tool_result_files} if tool_result_files else {}),
                                 **({'embeds': tool_result_embeds} if tool_result_embeds else {}),
                             }
@@ -6659,7 +6664,9 @@ async def streaming_chat_response_handler(response, ctx):
                     for result in results:
                         output_parts = [{'type': 'input_text', 'text': result.get('content', '')}]
                         local_output_status = (
-                            'failed' if _is_tool_result_error(result.get('content', '')) else 'completed'
+                            'failed'
+                            if result.get('is_error', _is_tool_result_error(result.get('content', '')))
+                            else 'completed'
                         )
                         result_status_by_call_id[result.get('tool_call_id', '')] = local_output_status
 

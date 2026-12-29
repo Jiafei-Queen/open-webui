@@ -2418,6 +2418,37 @@ CONTEXT_COMPACTION_USER_KEEP_TURNS = max(0, int(os.getenv('CONTEXT_COMPACTION_US
 
 CONTEXT_COMPACTION_PROMPT_TEMPLATE = os.getenv('CONTEXT_COMPACTION_PROMPT_TEMPLATE', '')
 
+
+def _parse_context_archive_tool_char_limits(raw: str | None) -> dict[str, int]:
+    if not raw or not raw.strip():
+        return {}
+    try:
+        parsed = JSONCodec.loads(raw)
+    except (JSONCodec.JSONDecodeError, TypeError):
+        log.warning('Invalid CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS JSON; ignoring')
+        return {}
+    if not isinstance(parsed, dict):
+        return {}
+    limits: dict[str, int] = {}
+    for key, value in parsed.items():
+        name = str(key).strip()
+        if not name:
+            continue
+        try:
+            limit = int(value)
+        except (TypeError, ValueError):
+            continue
+        if limit > 0:
+            limits[name] = limit
+    return limits
+
+
+CONTEXT_ARCHIVE_TOOL_MAX_CHARS = max(1, int(os.getenv('CONTEXT_ARCHIVE_TOOL_MAX_CHARS', '32000')))
+CONTEXT_ARCHIVE_TOOL_MIN_CHARS = max(0, int(os.getenv('CONTEXT_ARCHIVE_TOOL_MIN_CHARS', '500')))
+CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS = _parse_context_archive_tool_char_limits(
+    os.getenv('CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS')
+)
+
 VISUALIZATION_PROMPT_TEMPLATE = os.getenv('VISUALIZATION_PROMPT_TEMPLATE', '')
 
 ENABLE_TOOL_SEARCH = os.getenv('ENABLE_TOOL_SEARCH', 'False').lower() == 'true'
@@ -3536,6 +3567,9 @@ DEFAULT_CONFIG = {
     'chat.context_compaction.token_cap': CONTEXT_COMPACTION_TOKEN_CAP,
     'chat.context_compaction.user_keep_turns': CONTEXT_COMPACTION_USER_KEEP_TURNS,
     'chat.context_compaction.prompt_template': CONTEXT_COMPACTION_PROMPT_TEMPLATE,
+    'chat.context_archive.tool_max_chars': CONTEXT_ARCHIVE_TOOL_MAX_CHARS,
+    'chat.context_archive.tool_min_chars': CONTEXT_ARCHIVE_TOOL_MIN_CHARS,
+    'chat.context_archive.tool_char_limits': CONTEXT_ARCHIVE_TOOL_CHAR_LIMITS,
     'chat.visualizations.prompt_template': VISUALIZATION_PROMPT_TEMPLATE,
     'chat.tool_permissions.enable': ENABLE_TOOL_PERMISSIONS,
     'chat.tool_call_labels.enable': ENABLE_TOOL_CALL_LABELS,
