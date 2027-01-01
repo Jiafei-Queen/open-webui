@@ -197,8 +197,8 @@ to enabled):
   - **line-range reads** (`start_line`, `end_line`, `start_char`) for
     multi-line text, with an explicit hint if `start_line` exceeds
     `total_lines`.
-  `max_chars` defaults to 16,000 and is capped at 32,000. Archived attachments
-  return metadata and file references rather than binary content.
+    `max_chars` defaults to 16,000 and is capped at 32,000. Archived attachments
+    return metadata and file references rather than binary content.
 
 A `<context_archive>` system prompt section explains the tools and instructs
 the model to treat archived content as historical data rather than new
