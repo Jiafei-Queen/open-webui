@@ -20,6 +20,7 @@
 	import type { FileComment, CommentResult } from '$lib/utils/comments/types';
 
 	const i18n: any = getContext('i18n');
+	const exporting = Boolean(getContext('exporting'));
 
 	export let url: string | null = null;
 	export let data: ArrayBuffer | Uint8Array | null = null;
@@ -822,7 +823,7 @@
 	});
 </script>
 
-<div class="relative {className}">
+<div class="relative {className}" data-export-pending={loading ? 'true' : undefined}>
 	{#if loading}
 		<div class="absolute inset-0 flex items-center justify-center">
 			<Spinner className="size-5" />
@@ -855,7 +856,7 @@
 		></div>
 	</div>
 
-	{#if !error && pdfDoc}
+	{#if !exporting && !error && pdfDoc}
 		<div
 			class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-0.5 rounded-lg bg-base-0/90 dark:bg-base-850/90 backdrop-blur-sm shadow-lg border border-base-200/60 dark:border-base-700/60 px-1 py-0.5"
 		>

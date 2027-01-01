@@ -24,6 +24,7 @@
 	let markdownEditorRef: MarkdownFileEditor;
 
 	const i18n: any = getContext('i18n');
+	const exporting = Boolean(getContext('exporting'));
 
 	export let selectedFile: string | null = null;
 	export let fileLoading = false;
@@ -237,6 +238,7 @@
 	(fileOfficeSlides !== null && fileOfficeSlides.length > 0)
 		? 'overflow-hidden'
 		: 'overflow-y-auto'} min-h-0 min-w-0 relative h-full"
+	data-export-pending={fileLoading || previewPending ? 'true' : undefined}
 >
 	<!-- File preview -->
 	{#if fileLoading}
@@ -445,6 +447,11 @@
 					{@html sanitizeSvg(fileContent)}
 				</PanzoomContainer>
 			{/key}
+		{:else if exporting}
+			<pre
+				class="m-0 h-full overflow-hidden whitespace-pre-wrap break-words p-3 font-mono text-xs leading-relaxed text-base-700 dark:text-base-300"><code
+					>{codeValue}</code
+				></pre>
 		{:else}
 			<div class="absolute inset-0">
 				<FileCodeEditor
@@ -464,7 +471,7 @@
 		</div>
 	{/if}
 
-	{#if !fileLoading && (fileImageUrl !== null || svgPreview)}
+	{#if !exporting && !fileLoading && (fileImageUrl !== null || svgPreview)}
 		<div
 			class="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border border-base-200/60 bg-base-0/90 px-1 py-0.5 shadow-lg backdrop-blur-sm dark:border-base-700/60 dark:bg-base-850/90"
 		>

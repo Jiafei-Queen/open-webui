@@ -223,10 +223,15 @@
 				const src = img.getAttribute('src') ?? '';
 				if (!resources.localPath(src)) continue;
 				img.dataset.machineResolved = 'true';
+				img.dataset.exportPending = 'true';
 				img.removeAttribute('src');
-				void resolveImage(src).then((url) => {
-					if (alive && url) img.src = url;
-				});
+				void resolveImage(src)
+					.then((url) => {
+						if (alive && url) img.src = url;
+					})
+					.finally(() => {
+						delete img.dataset.exportPending;
+					});
 			}
 		};
 		const observer = new MutationObserver(update);

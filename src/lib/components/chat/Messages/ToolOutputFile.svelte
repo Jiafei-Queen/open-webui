@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getAccessToken } from '$lib/stores/session';
 	import { resolveMachineTarget } from '$lib/apis/machines';
+	import { stripChatPreviewPrefix } from '$lib/utils/chatId';
 	// Keep keys in nested template expressions visible to i18next-parser.
 	// $i18n.t("Terminal unavailable");
 	// $i18n.t("No preview available");
@@ -22,6 +23,7 @@
 	export let modelId: string | null = null;
 
 	const i18n = getContext<Writable<i18nType>>('i18n');
+	const exporting = Boolean(getContext('exporting'));
 
 	let expanded = true;
 	let loading = false;
@@ -57,16 +59,21 @@
 	$: name = String(item?.name || path.split('/').filter(Boolean).at(-1) || 'file');
 	$: targetPage = normalizeDocumentTargetPage(item?.page);
 	$: selector = item?.machine_selector ?? item?.terminal_selector; // terminal_selector: saved before the rename
-	// Follows the machine menu: the card only reaches its file while that machine is selected.
+	// Exported and sidebar previews use a synthetic chatId (`chat-preview-<id>`),
+	// so prefer the session saved with the tool result and fall back to stripping the prefix.
+	$: sessionId =
+		(typeof item?.session_id === 'string' && item.session_id) || stripChatPreviewPrefix(chatId);
+	// Follows the machine menu during interactive chat; exports resolve the file's own machine directly.
 	$: machine =
-		selector && $selectedMachineId === selector
+		selector && (exporting || $selectedMachineId === selector)
 			? resolveMachineTarget(selector, $machines ?? [], getAccessToken(), {
-					chatId,
+					chatId: sessionId || null,
 					modelId: item?.model_id ?? modelId
 				})
 			: null;
 	$: unavailable = !machine && !fileId;
-	$: previewKey = fileId || (machine ? `${machine.baseUrl}|${machine.key}|${path}|${chatId}` : '');
+	$: previewKey =
+		fileId || (machine ? `${machine.baseUrl}|${machine.key}|${path}|${sessionId}` : '');
 
 	$: previewClass = isImage(path)
 		? 'h-[22rem]'
@@ -245,25 +252,27 @@
 			</div>
 		</button>
 
-		<button
-			type="button"
-			class="me-1 flex size-6 shrink-0 items-center justify-center rounded text-base-400 transition-colors hover:text-base-700 disabled:opacity-40 disabled:hover:text-base-400 dark:text-base-500 dark:hover:text-base-200 dark:disabled:hover:text-base-500"
-			disabled={unavailable}
-			on:click|stopPropagation={downloadFile}
-			aria-label={t('Download')}
-		>
-			<Icon name="download" class="size-3.25" />
-		</button>
-		{#if !fileId}
+		{#if !exporting}
 			<button
 				type="button"
 				class="me-1 flex size-6 shrink-0 items-center justify-center rounded text-base-400 transition-colors hover:text-base-700 disabled:opacity-40 disabled:hover:text-base-400 dark:text-base-500 dark:hover:text-base-200 dark:disabled:hover:text-base-500"
 				disabled={unavailable}
-				on:click|stopPropagation={openInFiles}
-				aria-label={t('Open')}
+				on:click|stopPropagation={downloadFile}
+				aria-label={t('Download')}
 			>
-				<Icon name="external-link" class="size-3.25" />
+				<Icon name="download" class="size-3.25" />
 			</button>
+			{#if !fileId}
+				<button
+					type="button"
+					class="me-1 flex size-6 shrink-0 items-center justify-center rounded text-base-400 transition-colors hover:text-base-700 disabled:opacity-40 disabled:hover:text-base-400 dark:text-base-500 dark:hover:text-base-200 dark:disabled:hover:text-base-500"
+					disabled={unavailable}
+					on:click|stopPropagation={openInFiles}
+					aria-label={t('Open')}
+				>
+					<Icon name="external-link" class="size-3.25" />
+				</button>
+			{/if}
 		{/if}
 	</div>
 
@@ -276,7 +285,10 @@
 			<div class="px-4 py-3 text-xs text-red-500 dark:text-red-400">{error}</div>
 		{:else}
 			<div
-				class="{previewClass} max-h-[75vh] min-h-24 resize-y overflow-hidden bg-base-50 dark:bg-base-950"
+				class="{previewClass} max-h-[75vh] min-h-24 {exporting
+					? ''
+					: 'resize-y'} overflow-hidden bg-base-50 dark:bg-base-950"
+				data-export-pending={loading || (path && previewKey !== loadedKey) ? 'true' : undefined}
 			>
 				<FilePreview
 					selectedFile={path}
@@ -290,7 +302,7 @@
 					{fileDocxData}
 					{fileContent}
 					target={fileId ? null : machine}
-					{chatId}
+					chatId={sessionId}
 					{excelWorkbook}
 					{fileOfficeSlides}
 					{currentSlide}

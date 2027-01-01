@@ -138,7 +138,10 @@
 </script>
 
 {#if showFullMessages}
-	<div class="hidden w-full h-full flex-col">
+	<div
+		class="pointer-events-none invisible fixed left-[-99999px] top-0 flex w-[800px] flex-col"
+		aria-hidden="true"
+	>
 		<div id="full-messages-container">
 			<Messages
 				className="h-full flex pt-4 pb-8 w-full"

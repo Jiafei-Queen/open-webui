@@ -4,6 +4,7 @@ const TEMPORARY_CHAT_ID_PREFIX = 'temporary:';
 const LEGACY_TEMPORARY_CHAT_ID_PREFIX = 'local:'; // Legacy temporary chat prefix.
 const CHANNEL_CHAT_ID_PREFIX = 'channel:';
 const FOLDER_SESSION_ID_PREFIX = 'folder:';
+const CHAT_PREVIEW_ID_PREFIX = 'chat-preview-';
 
 export const createTemporaryChatId = (sessionId: string | undefined) => {
 	if (!sessionId) throw new Error('Connect before starting a temporary chat');
@@ -27,3 +28,8 @@ export const folderSessionId = (folderId: string, userId: string) =>
 
 export const isFolderSessionId = (id: string | null | undefined) =>
 	!!id && id.startsWith(FOLDER_SESSION_ID_PREFIX);
+
+export const stripChatPreviewPrefix = (chatId: string | null | undefined) =>
+	chatId?.startsWith(CHAT_PREVIEW_ID_PREFIX)
+		? chatId.slice(CHAT_PREVIEW_ID_PREFIX.length)
+		: (chatId ?? '');

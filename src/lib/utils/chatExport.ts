@@ -1,27 +1,103 @@
-// Resolves once the element has not changed for a second, or after 10 seconds.
-const waitForRender = (element: HTMLElement) =>
+const isExportPending = (element: HTMLElement) => {
+	if (element.querySelector('[data-export-pending="true"]')) {
+		return true;
+	}
+	return Array.from(element.querySelectorAll('img')).some(
+		(img) => Boolean(img.getAttribute('src')) && !img.complete
+	);
+};
+
+// Resolves once async previews finish and the element has not changed for idleMs, or after maxWaitMs.
+export const waitForRender = (
+	element: HTMLElement,
+	{ idleMs = 1000, maxWaitMs = 10000 }: { idleMs?: number; maxWaitMs?: number } = {}
+) =>
 	new Promise<void>((resolve) => {
-		const done = () => {
+		let settled = false;
+		let idleTimer: ReturnType<typeof setTimeout> | undefined;
+		const maxTimer = setTimeout(() => finish(), maxWaitMs);
+		const trackedImages = new Set<HTMLImageElement>();
+
+		const onImageSettled = () => scheduleCheck();
+
+		const cleanupImages = () => {
+			for (const img of trackedImages) {
+				img.removeEventListener('load', onImageSettled);
+				img.removeEventListener('error', onImageSettled);
+			}
+			trackedImages.clear();
+		};
+
+		const finish = () => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(idleTimer);
+			clearTimeout(maxTimer);
 			observer.disconnect();
+			cleanupImages();
 			resolve();
 		};
-		let timer = setTimeout(done, 1000);
-		const observer = new MutationObserver(() => {
-			clearTimeout(timer);
-			timer = setTimeout(done, 1000);
+
+		const trackPendingImages = () => {
+			for (const img of element.querySelectorAll('img')) {
+				if (img.getAttribute('src') && !img.complete && !trackedImages.has(img)) {
+					trackedImages.add(img);
+					img.addEventListener('load', onImageSettled, { once: true });
+					img.addEventListener('error', onImageSettled, { once: true });
+				}
+			}
+		};
+
+		const scheduleCheck = () => {
+			if (settled) return;
+			clearTimeout(idleTimer);
+			trackPendingImages();
+			idleTimer = setTimeout(() => {
+				if (!isExportPending(element)) {
+					finish();
+				} else {
+					trackPendingImages();
+				}
+			}, idleMs);
+		};
+
+		const observer = new MutationObserver(scheduleCheck);
+		observer.observe(element, {
+			childList: true,
+			subtree: true,
+			attributes: true,
+			attributeFilter: ['data-export-pending', 'src']
 		});
-		observer.observe(element, { childList: true, subtree: true });
-		setTimeout(done, 10000);
+		scheduleCheck();
 	});
+
+export const copyCanvasBitmaps = (source: HTMLElement, clone: HTMLElement) => {
+	const sourceCanvases = source.querySelectorAll('canvas');
+	const clonedCanvases = clone.querySelectorAll('canvas');
+	sourceCanvases.forEach((sourceCanvas, index) => {
+		const clonedCanvas = clonedCanvases[index];
+		if (!clonedCanvas || !sourceCanvas.width || !sourceCanvas.height) return;
+		clonedCanvas.width = sourceCanvas.width;
+		clonedCanvas.height = sourceCanvas.height;
+		const context = clonedCanvas.getContext('2d');
+		if (!context) return;
+		try {
+			context.drawImage(sourceCanvas, 0, 0);
+		} catch {
+			// Ignore tainted or uncopyable canvases.
+		}
+	});
+};
 
 export const withChatExportElement = async <T>(
 	container: HTMLElement,
 	render: (element: HTMLElement) => Promise<T>
 ): Promise<T> => {
-	// Equations, diagrams, and multi-model responses render after the messages mount.
+	// Equations, diagrams, file previews, and multi-model responses render after the messages mount.
 	await waitForRender(container);
 
 	const element = container.cloneNode(true) as HTMLElement;
+	copyCanvasBitmaps(container, element);
 	element.classList.add('text-base-1000', 'dark:text-base-0');
 	Object.assign(element.style, { width: '800px', position: 'absolute', left: '-9999px' });
 
